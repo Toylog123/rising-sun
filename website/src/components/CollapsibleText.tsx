@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 /**
  * 长的纪要默认只显示开头几行，点「展开」看全文。
@@ -31,7 +31,7 @@ export default function CollapsibleText({ text }: { text: string }) {
         onClick={() => setOpen((v) => !v)}
         className="mt-1 inline-flex items-center gap-1 text-xs text-accent hover:underline"
       >
-        {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+        {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         {open ? "收起" : `展开全文（${text.length} 字）`}
       </button>
     </div>

@@ -34,7 +34,7 @@ export function timestamp(): string {
 
 import type { Task } from "@/store/tasks";
 import type { Meeting } from "@/store/meetings";
-import { rawUrl, formatBytes } from "@/lib/uploads";
+import { rawUrl, pagesUrl, formatBytes } from "@/lib/uploads";
 
 function fmtMembers(members: { name: string; role?: string; title?: string }[]): string {
   if (members.length === 0) return "_（暂无）_";
@@ -146,6 +146,14 @@ export function meetingsToMarkdown(opts: {
       lines.push("### 纪要");
       lines.push("");
       lines.push(m.notes);
+      lines.push("");
+    }
+    if (m.images && m.images.length > 0) {
+      lines.push("### 关键图示");
+      lines.push("");
+      for (const img of m.images) {
+        lines.push(`- ![${img.caption}](${pagesUrl(img.path)})`);
+      }
       lines.push("");
     }
     if (m.attachments && m.attachments.length > 0) {

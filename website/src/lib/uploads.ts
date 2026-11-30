@@ -44,11 +44,33 @@ export interface MeetingAttachment {
   uploadedAt: string;
 }
 
+/** 组会纪要里的关键图示（从汇报材料里提取的真实图片） */
+export interface MeetingImage {
+  /** 仓库内路径，如 "uploads/meetings/figures/02_折叠结构.webp" */
+  path: string;
+  /** 图注：一句话说明这张图在讲什么 */
+  caption: string;
+  /** 字节数（可选，仅用于展示） */
+  size?: number;
+}
+
 /** 把仓库路径编码成 API / URL 可用的形式（逐段编码，保留 /） */
 export { encodeRepoPath };
 
-/** Pages 直链：Content-Type 为 application/pdf，可 iframe 内嵌预览 */
+/**
+ * Pages 直链：Content-Type 为 application/pdf，可 iframe 内嵌预览。
+ *
+ * 开发模式例外：仓库根的 uploads/ 图片/附件还没推到 Pages，线上路径会 404，
+ * 所以 dev 下改指向本地 dev server 能提供的一个特殊前缀（见 vite 配置），
+ * 让预览里能看到真实图片；打包后（import.meta.env.PROD）仍走 Pages 直链。
+ */
 export function pagesUrl(path: string): string {
+  // import.meta.env 只在 vite 构建/开发时注入，node 单测里没有，需容错
+  const isDev = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV === true;
+  if (isDev) {
+    // vite base 是 /rising-sun/，静态中间件也挂在这个前缀下
+    return `/rising-sun/__local_uploads__/${encodeRepoPath(path)}`;
+  }
   return `https://${OWNER}.github.io/${REPO}/${encodeRepoPath(path)}`;
 }
 

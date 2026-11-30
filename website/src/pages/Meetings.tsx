@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Pencil, Calendar, Users, FlaskConical, FileText, Download, Paperclip, Eye, AlertCircle, GraduationCap } from "lucide-react";
+import { Plus, Pencil, Calendar, Users, FlaskConical, FileText, Download, Paperclip, Eye, AlertCircle, GraduationCap, Images } from "lucide-react";
 import { useMeetingStore, type Meeting } from "@/store/meetings";
 import MeetingEditor from "@/components/MeetingEditor";
 import PdfPreview from "@/components/PdfPreview";
 import CollapsibleText from "@/components/CollapsibleText";
+import ImageLightbox from "@/components/ImageLightbox";
+import FigureCarousel from "@/components/FigureCarousel";
 import { downloadText, timestamp, meetingsToMarkdown } from "@/lib/download";
 import { formatBytes, type MeetingAttachment } from "@/lib/uploads";
 
@@ -19,6 +21,7 @@ export default function Meetings() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<Meeting | null>(null);
   const [preview, setPreview] = useState<MeetingAttachment | null>(null);
+  const [lightbox, setLightbox] = useState<{ key: string; index: number } | null>(null);
   const [speakerFilter, setSpeakerFilter] = useState<string | null>(null);
 
   // 进页面自动拉一次远端，保证看到的是仓库里最新的记录
@@ -213,6 +216,20 @@ export default function Meetings() {
                 </div>
               )}
 
+              {/* 关键图示：单栏轮播，点击放大看大图 */}
+              {m.images && m.images.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-wash">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-faint mb-2">
+                    <Images size={12} />
+                    关键图示 <span className="font-normal">· 共 {m.images.length} 张，点击放大</span>
+                  </div>
+                  <FigureCarousel
+                    images={m.images}
+                    onOpen={(idx) => setLightbox({ key: m.id, index: idx })}
+                  />
+                </div>
+              )}
+
               {m.attachments && m.attachments.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-wash">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-faint mb-2">
@@ -248,6 +265,15 @@ export default function Meetings() {
       />
 
       <PdfPreview attachment={preview} onClose={() => setPreview(null)} />
+
+      {lightbox && (
+        <ImageLightbox
+          images={meetings.find((m) => m.id === lightbox.key)?.images ?? []}
+          index={lightbox.index}
+          onIndexChange={(next) => setLightbox(next === null ? null : { ...lightbox, index: next })}
+          title={meetings.find((m) => m.id === lightbox.key)?.topic}
+        />
+      )}
     </div>
   );
 }

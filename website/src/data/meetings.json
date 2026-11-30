@@ -5,7 +5,7 @@
       "date": "2026-11-27",
       "speaker": "周雨时",
       "topic": "韬定律与逻辑折叠：τ 时间缩微与 3D 折叠芯片技术调研",
-      "notes": "性质：技术调研汇报（产业前沿动态），主题为华为「韬定律（τ 定律）」与「逻辑折叠（Logic Folding）」，并以麒麟 9030 Pro 折叠芯片为案例做解析，最后讨论可切入方向。共 17 页。\n\n一、韬定律：概念与内涵\n· 官方定义：以「时间（τ）缩微」替代「几何缩微」，持续压缩信号传播时延，而非继续缩小器件尺寸。四层分解 τ=f(器件,电路,芯片,系统)，跨 12 个数量级；代际规则 τ(n+1)=τ(n)/α，α 由具体芯片类型决定。\n· 背景——三条曲线同时变平：电压（Dennard 缩放 2005 年失效，进入「暗硅」时代）、尺寸（速度饱和使本征延迟线性化、互连 RC 主导延迟）、成本（2 nm 设计预算 >10 亿美元/颗、单管成本走平）。对国内厂商：缺乏 EUV 工艺，节点被限制。\n\n二、逻辑折叠的界定（折叠 ≠ 封装 ≠ 堆叠）\n· 唯一判据：改的是「芯片之间靠多近」，还是「信号本身要走多远」。作用对象：封装作用于已成形 die、折叠作用于单 die 内部的逻辑门；发生时机：封装在流片之后、折叠在设计阶段即按三维构想布局布线；真 3D 判据：模块内标准单元能否跨层自由分布。\n· 工程定义：把逻辑单元与存储单元划分到垂直堆叠的有源层，联合优化性能/功耗/面积，两层表现得如同一层连续的互连结构。\n· 关键工艺参数：齿比 <3（键合间距 ÷ 顶层金属间距 720 nm，理想≈1）；混合键合 1.5 µm（Cu-Cu 直连，>5000 万点、套刻 <0.5 µm）；TSV 与良率（CD/KOZ <1.5 µm，智能冗余使良率≈100%）。\n\n三、案例：麒麟 9030 Pro（同一节点、一代半）\n· 等性能口径：9030 Pro @1.1V/2.75GHz vs 麒麟 2026 @0.9V/2.5GHz。密度 +53.5%（155→238 MTr/mm²，约等于省掉两个制程节点、三年时间）；功耗 −41%（归一化功耗 1→0.59，功耗密度 0.944）；面积 0.625×（最高频 2.75→3.1 GHz）。\n· 分模块收益：NPU −66%（29 TOPS 等性能，频率 −63%、0.55V、密度 −73%）；GPU −58%（同 61 FPS 下电压 −200 mV，满载帧率 +42%）；CPU −41%（HNX 同分、满载 +18%，密度收益最小）。\n\n四、芯片解析\n· 两片约 120.6 mm² 裸片面对面堆叠，1.5 µm 键合、约 8 万根 TSV；投影面积 241.3 mm²（+70.3%），总硅面积约 2×。\n· 上层 Logic Die（计算层）：CPU、GPU、NPU、ISP、DSP、Modem 的逻辑全部在此，几乎无规则阵列，只有 tag、控制器与逻辑。\n· 下层 SRAM Die（并非纯存储）：6×GPU Cache、CPU L2/L3、4×NPU Cache、Modem/ISP 缓存全部在此；模拟下沉（LPDDR5X PHY×4、CSI×5、DSI×2、UFS/PCIe PHY）。\n· 折叠①CPU 大核：上层放整数/浮点执行、Load-Store、FPU 与 L2/L3 tag，下层放 L2 数据阵列 3 MiB + 共享 L3 8 MiB；L2 命中从「横向数百 µm」变「垂直几 µm」，但大核串行只能拿线性收益。\n· 折叠②GPU 与 NPU 规则对位：Logic 与 Cache 一一对位；NPU 功耗 −66%、满载 70 TOPS、12 MiB SLC 做成跨模块共享池；GPU 渲染 +40%、功耗 −45%（第三方实测能效已超台积电 N3P 的 Tensor G6）。\n\n五、收益与代价\n· 密度 155→238 MTr/mm²（+53.5%）、硅面积约 2×；时延关键路径 −30%、125 TB/s，代价是垂直互连的 RC 与 KOZ 排斥区；功耗等性能 −41%、NPU −66%，但满载时功耗密度会反超平面前代；良率靠智能冗余≈100%，双层自然良率 0.9×0.9≈0.81。\n\n六、方向与机会\n· 时间表：键合间距 1.5 µm→1 µm→720 nm→480 nm，层数 2→3/4，P 核 3.1→5 GHz（2031）；密度 238→400+ MTr/mm²，2031 达 1.4 nm 等效密度；AI 侧更晚（昇腾 990 约 2030 才引入折叠，2035 集成度 >100×）。两个使能：低温键合放松热预算、TSV 下沉 M6 释放 >30% 布线。\n· 五条并行渠道（论文 / 竞赛 / 论坛 / 开源 / 专利）：竞赛有韬智能杯（南大 LAMDA）、创芯大赛海思赛题（F2F 3D-IC 全局布线）；论坛有 IDAS 韬设计技术论坛 7 场、黄宇《τ 定律对 EDA 的挑战》；开源有太维 TaiWei（目前唯一能跑通的国产真 3D RTL-to-GDS 流程）。\n· 核心瓶颈：没有好用的 3D EDA —— 海思称有针对 3D 设计的 EDA 但未开源；军科方案为每层独立设计再逐层堆叠（可行性/效率存疑）；Lim（USC）指出商用 3D 工具本质是 2.5D 封装工具，Innovus/ICC2 的 DEF 只允许一层晶体管。\n· 待办：会上提议一起看竞赛赛题原文（创芯大赛 F2F 3D-IC 全局布线）；具体分工待后续确定。",
+      "notes": "技术调研汇报，主题为华为「韬定律（τ 定律）」与「逻辑折叠（Logic Folding）」，以麒麟 9030 Pro 为案例，共 17 页。\n\n韬定律以「时间缩微」替代「几何缩微」延续演进；逻辑折叠把逻辑与存储单元分到垂直堆叠有源层，判据是「信号走多远」而非「芯片靠多近」，关键工艺为 1.5 µm 混合键合与 TSV。麒麟 9030 Pro 在同一节点实现密度 +53.5%、功耗 −41%，两片裸片面对面堆叠，分别折叠 CPU 大核与 GPU/NPU；收益是时延 −30%、良率≈100%，代价是互连 RC 与满载功耗密度上升。\n\n方向：3D EDA 工具缺位是可切入瓶颈，提出论文/竞赛/论坛/开源/专利五条渠道。待办：一起看赛题原文，具体分工待定。",
       "attachments": [
         {
           "name": "周雨时_韬定律与逻辑折叠.pdf",
@@ -15,22 +15,139 @@
           "uploadedAt": "2026-11-30T01:09:00.000Z"
         }
       ],
-      "updatedAt": "2026-11-30T01:08:24.000Z"
+      "updatedAt": "2026-11-30T03:06:04.488Z",
+      "images": [
+        {
+          "path": "uploads/meetings/figures/01_时间尺度.webp",
+          "caption": "韬定律：时间尺度跨 12 个数量级（ps 器件 → s 系统）",
+          "size": 15360
+        },
+        {
+          "path": "uploads/meetings/figures/02_折叠结构.webp",
+          "caption": "逻辑折叠结构：Logic Die / SRAM Die 垂直堆叠 + 混合键合 + TSV",
+          "size": 25600
+        },
+        {
+          "path": "uploads/meetings/figures/03_芯片版图.webp",
+          "caption": "麒麟 9030 Pro 双 Die 版图：主 Die 与副 Die 的功能分区",
+          "size": 48128
+        },
+        {
+          "path": "uploads/meetings/figures/04_功耗降幅.webp",
+          "caption": "等性能下功耗降幅：NPU −66% / GPU −58% / CPU 大核 −41%",
+          "size": 19456
+        },
+        {
+          "path": "uploads/meetings/figures/05_公开路线图.webp",
+          "caption": "逻辑折叠公开路线图：1.5 µm → 480 nm，2031 达 1.4 nm 等效密度",
+          "size": 26624
+        },
+        {
+          "path": "uploads/meetings/figures/06_五条渠道.webp",
+          "caption": "五条并行渠道时间线：论文 / 论坛 / 竞赛 / 开源 / 专利",
+          "size": 13312
+        },
+        {
+          "path": "uploads/meetings/figures/07_芯片代际.webp",
+          "caption": "麒麟各代芯片对比：9030 Pro / 2026 / 2025",
+          "size": 34816
+        },
+        {
+          "path": "uploads/meetings/figures/08_性能变化.webp",
+          "caption": "等效晶体管数与单核性能变化：频率 1.3× / 核心 1.5× / AI 加速 10×",
+          "size": 13312
+        },
+        {
+          "path": "uploads/meetings/figures/09_时延对比.webp",
+          "caption": "互连时延与传播速度对比：折叠把长距离互连变为垂直短距",
+          "size": 33792
+        },
+        {
+          "path": "uploads/meetings/figures/10_架构变化.webp",
+          "caption": "芯片架构变化：从平面布局到垂直分层的逻辑/存储划分",
+          "size": 25600
+        },
+        {
+          "path": "uploads/meetings/figures/11_DSP反例.webp",
+          "caption": "DSP 反例：面积缩得比功耗快（−40%），功耗密度反而上升 24%",
+          "size": 22528
+        },
+        {
+          "path": "uploads/meetings/figures/12_版图总览1.webp",
+          "caption": "麒麟 9030 Pro 版图总览（一）：Logic Die 与 SRAM Die 的功能分区",
+          "size": 102400
+        },
+        {
+          "path": "uploads/meetings/figures/13_版图总览2.webp",
+          "caption": "麒麟 9030 Pro 版图总览（二）：逻辑层与存储层的对位关系",
+          "size": 187392
+        },
+        {
+          "path": "uploads/meetings/figures/14_3D剖面1.webp",
+          "caption": "3D 折叠物理剖面：两层裸片面对面键合与 TSV 互连",
+          "size": 83968
+        },
+        {
+          "path": "uploads/meetings/figures/15_3D剖面2.webp",
+          "caption": "3D 折叠物理剖面（局部放大）：混合键合点与垂直互连",
+          "size": 63488
+        },
+        {
+          "path": "uploads/meetings/figures/16_折叠收益.webp",
+          "caption": "Logic / Cache 折叠收益：CPU 与 NPU 的模块级分工",
+          "size": 17408
+        },
+        {
+          "path": "uploads/meetings/figures/17_版图细节1.webp",
+          "caption": "版图细节：上层逻辑阵列与下层 SRAM 阵列的对应关系",
+          "size": 88064
+        },
+        {
+          "path": "uploads/meetings/figures/18_版图细节2.webp",
+          "caption": "版图细节（局部）：存储阵列与逻辑单元的垂直对齐",
+          "size": 56320
+        },
+        {
+          "path": "uploads/meetings/figures/19_NPU折叠.webp",
+          "caption": "NPU 折叠：规则阵列与 Cache 一一对位，功耗 −66%",
+          "size": 27648
+        },
+        {
+          "path": "uploads/meetings/figures/20_GPU折叠.webp",
+          "caption": "GPU 折叠：渲染单元与 Cache 对位，能效大幅提升",
+          "size": 20480
+        },
+        {
+          "path": "uploads/meetings/figures/21_大核折叠.webp",
+          "caption": "CPU 大核折叠：执行单元在上、L2/L3 数据阵列在下",
+          "size": 26624
+        },
+        {
+          "path": "uploads/meetings/figures/22_缓存分区.webp",
+          "caption": "缓存分区细节：L2 / L3 / SLC 在两层间的分布",
+          "size": 38912
+        },
+        {
+          "path": "uploads/meetings/figures/23_时间表.webp",
+          "caption": "五条渠道推进时间表：从论文预印到专利申请的完整节奏",
+          "size": 17408
+        }
+      ]
     },
     {
       "id": "m-2026-11-13",
       "date": "2026-11-13",
       "speaker": "课题组全体",
       "topic": "ICCAD CAD Contest 竞赛课题讨论与文献调研分工",
-      "notes": "会议形式：全体成员集体讨论（非单人汇报），围绕是否参与 ICCAD CAD Contest、可选赛题方向与后续文献调研分工展开。\n\n一、竞赛与资料概况\n· ICCAD CAD Contest（CAD 竞赛）历年赛题以 EDA 单点问题为对象，官方 Invited Paper 给出权威的问题定义与评估基准，适合作为选题清单。\n· 组内已归档竞赛相关论文 44 篇 PDF（22 篇原文 + 22 篇中文翻译），另有 4 份元数据索引，按「获奖队伍论文 / 赛题同领域文献 / 背景文献」三类整理。本地路径：D:/BaiduSyncdisk/01_Papers/00_Summary/02_文献阅读/03_文献/06_ICCAD竞赛/（总览见 README_索引.md）。\n· 获奖队伍论文 6 篇（2021–2025）：CFIRSTNET（2023 PC 静态 IR Drop 冠军）、Global/Local Attention Inception U-Net（2021 PB IR Drop 季军）、两篇 Die-to-Die 3D Placement（2022 PB 季军，Bei Yu 组）、RPolyPlan 布局/合法化框架（2021 PB 荣誉提名）、APB 多阶段错误诊断（2025 PB 冠军）。\n\n二、候选赛题方向（按归档文献完备度排序）\n1. 静态 IR Drop 估计（2023 Problem C）：资料最完整、可直接对标。技术路线从 CNN/U-Net（CFIRSTNET、WACA-UNet）演进到多模态大模型（LMM-IR），并有获奖队伍续作，属「ML 预测 + 可解释性」成熟赛道。\n2. 硬件木马检测（2025 Problem A）：论文最多（9 篇同领域 + 2 篇背景），从 GNN、对比学习到 AIG 与可解释性全覆盖，适合做综述或改进型研究。\n3. 3D Placement / Floorplanning（2022 B / 2023 D）：获奖队伍的解析式方法可对标，属 EDA 核心问题。\n4. 其它：逻辑功能匹配（2022 A）、APB 错误诊断（2025 PB 冠军）、TinyML 竞赛等。\n\n三、后续分工：各成员结合本人研究方向，从归档文献中认领对应赛题研读。具体认领分配待后续确定。\n\n待办：下次组会前完成相关方向的文献研读，具体分工另行安排。",
-      "updatedAt": "2026-11-20T02:23:48.000Z"
+      "notes": "全体成员集体讨论是否参与 ICCAD CAD Contest 及选题方向。组内已归档竞赛论文 44 篇 + 4 份索引，含 6 篇获奖队伍论文（2021–2025）。候选方向按资料完备度排序：静态 IR Drop 估计（2023 Problem C，资料最全、可直接对标）、硬件木马检测（2025 Problem A，论文最多）、3D Placement / Floorplanning（EDA 核心问题），另有逻辑功能匹配、APB 错误诊断等。待办：各成员结合方向认领文献研读，具体分工待定。",
+      "updatedAt": "2026-11-30T03:09:35.275Z"
     },
     {
       "id": "m-2026-11-06",
       "date": "2026-11-06",
       "speaker": "佟亚龙",
       "topic": "RSECO：基于重综合的掩膜前时序 ECO 框架",
-      "notes": "论文：RSECO — A Resynthesis-Based Pre-Mask Timing ECO Framework（国防科大，汇报人第一作者，通信作者刘畅）。\n\n问题：掩膜前时序违例只能人工重画，常规 ECO 受面积与插缓冲限制，整体重综合又牵动扫描链与时钟树。\n做法：用功能等价的重综合网表作补丁 —— SAT 判等价线网 → 关键路径处最小割切割 → 以 G_L 替换 F_L 得 F′，功能全程不变。切割失败时惩罚误判边、重算权重反馈重试（上限 50 轮，实际 11 轮）。\n结果（8 个工业案例）：WNS 平均改善 88.16%，TNS 改善 90.49%；补丁占门数 13.84%（传统 ECO 16.15%）；关掉反馈重试只有 3/8 成功。\n局限：松弛用级数近似、切割失败需回退、搜索复杂度不受控、runtime 口径不清、案例非公开基准。\n待确认：结果页「8/8 案例 TNS=0」与「2/8 完全消除」并存，且 Industry1/7 的 TNS 反而增大，两处口径需向作者确认。",
+      "notes": "论文汇报：RSECO（国防科大，汇报人第一作者，通信作者刘畅）。针对掩膜前时序违例，用功能等价的重综合网表作补丁——SAT 判等价线网 → 关键路径最小割 → G_L 替换 F_L，切割失败则反馈重试（上限 50 轮，实际 11 轮）。8 个工业案例：WNS 平均改善 88.16%、TNS 改善 90.49%，补丁占门数 13.84%（传统 ECO 16.15%）；关掉反馈重试只有 3/8 成功。局限：松弛用级数近似、搜索复杂度不受控、案例非公开基准。待确认：TNS=0 与「2/8 完全消除」口径并存，Industry1/7 的 TNS 反而增大。",
       "attachments": [
         {
           "name": "佟亚龙_RSECO：基于重综合的掩膜前时序ECO框架.pdf",
@@ -40,14 +157,41 @@
           "uploadedAt": "2026-11-09T13:45:00.000Z"
         }
       ],
-      "updatedAt": "2026-11-10T00:40:09.762Z"
+      "updatedAt": "2026-11-30T03:09:35.276Z",
+      "images": [
+        {
+          "path": "uploads/meetings/figures/rseco_01_总览.jpg",
+          "caption": "RSECO：基于重综合的掩膜前时序 ECO 框架总览",
+          "size": 114688
+        },
+        {
+          "path": "uploads/meetings/figures/rseco_02_框架主线.jpg",
+          "caption": "方法框架：功能等价重综合网表作补丁，SAT 判等价 + 最小割替换",
+          "size": 107520
+        },
+        {
+          "path": "uploads/meetings/figures/rseco_03_形式化定义.jpg",
+          "caption": "形式化定义：F_L 与 G_L 的等价替换与功能不变证明",
+          "size": 90112
+        },
+        {
+          "path": "uploads/meetings/figures/rseco_04_主结果.jpg",
+          "caption": "主实验结果：8 个工业案例的 WNS / TNS 改善柱状图",
+          "size": 109568
+        },
+        {
+          "path": "uploads/meetings/figures/rseco_05_总结.jpg",
+          "caption": "总结：WNS 平均改善 88.16%，TNS 改善 90.49%，补丁占门数 13.84%",
+          "size": 92160
+        }
+      ]
     },
     {
       "id": "m-2026-10-30",
       "date": "2026-10-30",
       "speaker": "谢俊杰",
       "topic": "SEU 故障分析与加固优化：DMBF 与 ZACHO",
-      "notes": "性质：文献调研 + 开题方案汇报。\n\n背景：时序单元被粒子击中形成 SEU、组合逻辑形成 SET；三种固有屏蔽只能间歇生效，故仍需设计级加固。寄存器是首要加固目标，难点在于加固收益随当前配置变化。\nDMBF（IEEE TCASI 2023，复旦）：多目标贝叶斯优化选加固单元。K-means 按「加固性价比」聚类降维（面积/时延/SER 需 z-score 归一化）→ Pros-Cons Enclosing 排序平滑数据 → 温度计式实数编码把 0/1 离散转连续 → NSGA-II 出候选、BNN 的 LCB 选点，每轮只真跑一次仿真并回灌重训。\nZACHO（IEEE TVLSI 2026）：改为序贯决策，每步加一个 FF，收益会随网表变化漂移，用掩码在机制上保证不超预算；合成电路训练策略，代理模型把一次 EDA 流程换成一次 MLP 推理（面积 >99.9%、功耗 >99.2%、SER 95.0%–98.3%）。\n关键数字：ZACHO 平均超体积比 DMBF 高 19.58%；推理加速 s1423 83.6×、s5378 63.5×、s9234 70.1×（加速的是推理不是训练）。\n风险：零样本泛化依赖代理模型在真实电路上重训；严格约束场景需按预测精度加安全裕量。",
+      "notes": "文献调研 + 开题汇报，主题是 SEU 设计级加固。DMBF（TCASI 2023）：多目标贝叶斯优化选加固单元，K-means 聚类降维 → Pros-Cons 排序 → 温度计编码 → NSGA-II + BNN 选点，每轮只真跑一次仿真。ZACHO（TVLSI 2026）：改为序贯决策，用掩码保证不超预算，代理模型把 EDA 流程换成 MLP 推理（面积 >99.9%、功耗 >99.2%、SER 95%–98%）。关键：ZACHO 平均超体积比 DMBF 高 19.58%，推理加速 63–84×（加速的是推理不是训练）。风险：零样本泛化需在真实电路上重训，严格约束场景要加安全裕量。",
       "attachments": [
         {
           "name": "谢俊杰_SEU故障分析与加固优化：DMBF与ZACHO.pdf",
@@ -57,14 +201,56 @@
           "uploadedAt": "2026-11-09T14:05:00.000Z"
         }
       ],
-      "updatedAt": "2026-11-10T00:40:09.763Z"
+      "updatedAt": "2026-11-30T03:09:35.276Z",
+      "images": [
+        {
+          "path": "uploads/meetings/figures/seu_01_研究背景.jpg",
+          "caption": "研究背景：SEU/SET 故障与三种固有屏蔽，寄存器是首要加固目标",
+          "size": 83968
+        },
+        {
+          "path": "uploads/meetings/figures/seu_02_背景总览.jpg",
+          "caption": "研究背景总览：时序单元 SEU 与组合逻辑 SET 的加固思路",
+          "size": 115712
+        },
+        {
+          "path": "uploads/meetings/figures/seu_03_DMBF聚类.jpg",
+          "caption": "DMBF 第一步：K-means 按「加固性价比」聚类降维",
+          "size": 96256
+        },
+        {
+          "path": "uploads/meetings/figures/seu_04_温度计编码.jpg",
+          "caption": "DMBF 第二步：温度计式实数编码把 0/1 离散决策转连续",
+          "size": 88064
+        },
+        {
+          "path": "uploads/meetings/figures/seu_05_NSGA2.jpg",
+          "caption": "DMBF 第三步：NSGA-II 出候选 + BNN 的 LCB 选点",
+          "size": 88064
+        },
+        {
+          "path": "uploads/meetings/figures/seu_06_代理模型.jpg",
+          "caption": "ZACHO：代理模型把一次 EDA 流程换成一次 MLP 推理",
+          "size": 98304
+        },
+        {
+          "path": "uploads/meetings/figures/seu_07_加速比.jpg",
+          "caption": "加速比对比：s1423 / s5378 / s9234 推理加速 60–80×",
+          "size": 104448
+        },
+        {
+          "path": "uploads/meetings/figures/seu_08_实验数据.jpg",
+          "caption": "实验数据柱状图：ZACHO 平均超体积比 DMBF 高 19.58%",
+          "size": 92160
+        }
+      ]
     },
     {
       "id": "m-2026-10-23",
       "date": "2026-10-23",
       "speaker": "肖睿颿",
       "topic": "学习驱动的宏单元布局：六篇论文的搜索、迁移与跨阶段优化",
-      "notes": "六篇论文综述（2025–2026），主线是「学什么 / 需要什么数据 / 优化到哪个阶段」。\nAutoDMP（ISPD'23）多目标搜索调 DREAMPlace 参数，1000 样本→5 候选→后端 PPA 验证；ChiPFormer（ICML'23）专家轨迹离线预训 + 少量在线微调，300 次微调已优于多数 3000 次在线基线；EfficientPlace（ICML'24）保留有效前缀续搜，平均 2.2h vs 6.9h；EAGAT+HER（TODAES'24）O-tree + 图注意力建模拓扑与结构；LaMPlace（ICLR'25）学跨阶段评价函数、在线快速比较指标增量；Diffusion Placement（ICML'25）合成数据训并行生成模型，混合尺寸布局 HPWL 约为 ChiPFormer 的三分之一。\n评测口径提醒：宏布局只看得见 mHPWL/面积/非重叠，忽略标准单元与布线；任何结果都要同时说明任务、约束、后端流程与计算预算。\n可切入方向（未实施）：生成候选 → 跨阶段指标筛选 → 统一后端验证。\n口径风险：跨论文数值不可直接横比（宏位置约束、评价阶段、计算成本、泛化设置、统计可靠性五类不同）；LaMPlace 总体时序百分比对应不一致，引用需回原表核对。",
+      "notes": "六篇论文综述（2025–2026），主线是「学什么 / 需要什么数据 / 优化到哪个阶段」。AutoDMP 调 DREAMPlace 参数；ChiPFormer 专家轨迹离线预训练 + 少量微调；EfficientPlace 保留有效前缀续搜（2.2h vs 6.9h）；EAGAT+HER 用图注意力建模拓扑；LaMPlace 学跨阶段评价函数；Diffusion Placement 合成数据训生成模型，HPWL 约为 ChiPFormer 的 1/3。可切入方向：生成候选 → 跨阶段指标筛选 → 统一后端验证。口径提醒：跨论文数值不可直接横比（约束、评价阶段、计算成本、泛化设置、统计可靠性五类不同）。",
       "attachments": [
         {
           "name": "肖睿颿_学习驱动的宏单元布局：六篇论文的搜索、迁移与跨阶段优化.pdf",
@@ -74,14 +260,56 @@
           "uploadedAt": "2026-11-09T13:45:00.000Z"
         }
       ],
-      "updatedAt": "2026-11-10T00:40:09.763Z"
+      "updatedAt": "2026-11-30T03:09:35.276Z",
+      "images": [
+        {
+          "path": "uploads/meetings/figures/place_01_六篇总览.jpg",
+          "caption": "六篇论文总览表：学什么 / 需要什么数据 / 优化到哪个阶段",
+          "size": 79872
+        },
+        {
+          "path": "uploads/meetings/figures/place_02_AutoDMP.jpg",
+          "caption": "AutoDMP：自动调参 DREAMPlace，1000 样本 → 5 候选 → 后端验证",
+          "size": 95232
+        },
+        {
+          "path": "uploads/meetings/figures/place_03_ChiPFormer.jpg",
+          "caption": "ChiPFormer：专家轨迹离线预训练 + 少量在线微调",
+          "size": 94208
+        },
+        {
+          "path": "uploads/meetings/figures/place_04_EfficientPlace.jpg",
+          "caption": "EfficientPlace：保留有效前缀继续搜索，缩短运行时间",
+          "size": 114688
+        },
+        {
+          "path": "uploads/meetings/figures/place_05_LaMPlace.jpg",
+          "caption": "LaMPlace：学习跨阶段评价函数，在线快速比较指标增量",
+          "size": 111616
+        },
+        {
+          "path": "uploads/meetings/figures/place_06_Diffusion.jpg",
+          "caption": "Diffusion Placement：合成数据训并行生成模型，HPWL 约为 ChiPFormer 1/3",
+          "size": 121856
+        },
+        {
+          "path": "uploads/meetings/figures/place_07_对比表.jpg",
+          "caption": "六种方法对比表：任务约束、指标、后端流程与计算预算",
+          "size": 105472
+        },
+        {
+          "path": "uploads/meetings/figures/place_08_启发.jpg",
+          "caption": "启发：生成器 → 跨阶段评价器 → 统一后端验证的流水线",
+          "size": 83968
+        }
+      ]
     },
     {
       "id": "m-2026-10-16",
       "date": "2026-10-16",
       "speaker": "周雨时",
       "topic": "AI4EDA 六篇论文综述：数据集构建方法",
-      "notes": "线索是「数据集从哪来」—— 六篇无一例外把造数据当头号创新点，且造法与模型形态强绑定。\nDeepLayout（ICML'25）无标注自监督，5 样本微调即超 20 样本专用模型；FlowPlace（DAC'26）合成 + 领域先验（合法位置掩码 + 流匹配）；MacroDiff+（IJCAI'26）保度数配置增强生成 8000 样本，Hetero GNN 建模拓扑；EIM（DAC'26）专家标注每设计 50 个布局，EIM-P 训练集 reward acc 0.99、未见设计掉到 0.09（等于随机），EIM-D 泛化更好；Accelerating Detailed Routing（Data'26）5782 次布线轨迹 + CQL 动态选四个权重，runtime 8098s→5200s（−35.79%），小设计上负收益；QiMeng-SALV（NeurIPS'25）Yosys 逐信号校验产出 11 万偏好对。\n两条警示：奖励准确率高 ≠ 最终 PPA 好；学出来的调度 ≠ 领域专家「常识」。AI4EDA 目前没有公开的工业数据集。",
+      "notes": "文献调研：六篇 AI4EDA 论文，线索是「数据集从哪来」——造数据都是头号创新点，且与模型形态强绑定。DeepLayout（ICML 25）自监督，5 样本微调超 20 样本专用模型；FlowPlace（DAC 26）合成 + 合法位置掩码 + 流匹配；MacroDiff+（IJCAI 26）生成 8000 样本 + Hetero GNN；EIM（DAC 26）专家标注每设计 50 个布局，训练集 reward acc 0.99 但未见设计掉到 0.09；Accelerating Detailed Routing 5782 次轨迹 + CQL，runtime −35.79%（小设计负收益）；QiMeng-SALV（NeurIPS 25）产出 11 万偏好对。两条警示：奖励准确率高 ≠ 最终 PPA 好；学出来的调度 ≠ 领域专家常识。AI4EDA 目前无公开工业数据集。",
       "attachments": [
         {
           "name": "周雨时_AI4EDA六篇论文综述：数据集构建方法.pdf",
@@ -91,7 +319,49 @@
           "uploadedAt": "2026-11-09T10:38:00.000Z"
         }
       ],
-      "updatedAt": "2026-11-10T00:40:09.763Z"
+      "updatedAt": "2026-11-30T03:09:35.276Z",
+      "images": [
+        {
+          "path": "uploads/meetings/figures/ai4eda_01_论文清单.jpg",
+          "caption": "六篇论文清单表：作者、任务、代码开源情况",
+          "size": 144384
+        },
+        {
+          "path": "uploads/meetings/figures/ai4eda_02_总览.jpg",
+          "caption": "六篇论文总览：FlowPlace / EIM / MacroDiff / DeepLayout / Accelerating / QiMeng",
+          "size": 161792
+        },
+        {
+          "path": "uploads/meetings/figures/ai4eda_03_DeepLayout.jpg",
+          "caption": "DeepLayout（ICML 25）：布局生成的深度学习框架",
+          "size": 132096
+        },
+        {
+          "path": "uploads/meetings/figures/ai4eda_04_FlowPlace数据.jpg",
+          "caption": "FlowPlace（DAC 26）数据集与结果：布局质量对比",
+          "size": 131072
+        },
+        {
+          "path": "uploads/meetings/figures/ai4eda_05_MacroDiff.jpg",
+          "caption": "MacroDiff（UCAD 26）：扩散模型生成宏单元布局",
+          "size": 118784
+        },
+        {
+          "path": "uploads/meetings/figures/ai4eda_06_详细布线.jpg",
+          "caption": "Accelerating Detailed Routing：详细布线的加速方法",
+          "size": 106496
+        },
+        {
+          "path": "uploads/meetings/figures/ai4eda_07_QiMeng.jpg",
+          "caption": "QiMeng-SALV（NeurIPS 25）：符号与布局结合的方法",
+          "size": 133120
+        },
+        {
+          "path": "uploads/meetings/figures/ai4eda_08_对比表.jpg",
+          "caption": "EIM vs Accelerating Detailed Routing 对比表",
+          "size": 134144
+        }
+      ]
     }
   ]
 }

@@ -5,7 +5,7 @@ import { fetchMeetings, pushMeetings, GitHubApiError, deleteFile, fetchFileSha }
 import { sleep } from "@/lib/uploads";
 import { registerTokenStore, resolveInitialToken } from "@/lib/auth";
 import { mergeMeetings as mergeMeetingsRaw, mergeSeedAndStored } from "@/lib/merge";
-import type { MeetingAttachment } from "@/lib/uploads";
+import type { MeetingAttachment, MeetingImage } from "@/lib/uploads";
 
 export interface Meeting {
   id: string;          // 如 "m-2026-07-20"
@@ -13,6 +13,7 @@ export interface Meeting {
   speaker: string;     // 主讲人（学生名 或 老师）
   topic: string;       // 议题/标题
   notes?: string;      // 纪要
+  images?: MeetingImage[];              // 纪要里的关键图示（从汇报材料提取）
   attachments?: MeetingAttachment[];  // 汇报材料（PDF 等）
   updatedAt?: string;  // ISO 时间戳，冲突合并时判断谁更新
 }
@@ -52,6 +53,15 @@ function normalizeMeetings(raw: unknown): Meeting[] {
     speaker: m.speaker ?? "",
     topic: m.topic ?? "",
     notes: m.notes,
+    images: Array.isArray(m.images)
+      ? m.images
+          .filter((i) => i && typeof i.path === "string" && i.path)
+          .map((i) => ({
+            path: i.path,
+            caption: i.caption ?? "",
+            size: i.size,
+          }))
+      : undefined,
     attachments: Array.isArray(m.attachments)
       ? m.attachments
           .filter((a) => a && typeof a.path === "string" && a.path)
