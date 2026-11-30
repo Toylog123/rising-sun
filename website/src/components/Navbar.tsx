@@ -1,5 +1,7 @@
-// 作者 Toylog | 版本 1.1.0
+// 作者 Toylog | 版本 1.2.0
 // 功能概述：站点顶部导航栏（品牌 logo + 栏目导航 + 同步工具区）
+// 1.2.0：改为悬浮玻璃条——导航不再横贯顶边，而是一张浮在内容上方的圆角卡片；
+//        补上衬线字标；选中态由实心色块改为赤陶浅底 + 细描边，工具收进统一胶囊。
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
@@ -135,11 +137,11 @@ function SyncIndicator() {
     <button
       onClick={() => pullNow()}
       title={config.title}
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs text-muted hover:bg-wash hover:text-ink transition-colors"
+      className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-wash hover:text-ink"
     >
-      <span className={`h-2 w-2 rounded-full ${config.color}`} />
-      <Icon size={14} className="text-muted" />
-      <span className="hidden lg:inline whitespace-nowrap">{config.label}</span>
+      <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${config.color}`} />
+      <Icon size={13} className="text-muted lg:hidden" />
+      <span className="hidden whitespace-nowrap lg:inline">{config.label}</span>
     </button>
   );
 }
@@ -151,77 +153,105 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8">
-          {/* 左：品牌。logo 自带 Rising Sun 字样，去掉多余阴影，靠干净的字标建立质感 */}
-          <Link to="/" className="group flex shrink-0 items-center" aria-label="Rising Sun 首页">
-            {/* BASE_URL 兼容 GitHub Pages 子路径部署（/rising-sun/） */}
-            <img
-              src={import.meta.env.BASE_URL + "logo.svg"}
-              alt="Rising Sun"
-              className="h-10 w-auto transition-transform duration-300 group-hover:scale-[1.03] sm:h-11"
-            />
-          </Link>
-
-          {/* 中：栏目导航，绝对居中于整条导航栏 */}
-          <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">
-            {navLinks.map((link) => {
-              const isActive = location.pathname === link.to;
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`chip ${isActive ? "chip-active" : "chip-idle"}`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* 右：工具区，统一收进半透明的工具条里 */}
-          <div className="flex items-center gap-0.5 rounded-full border border-line bg-canvas/70 p-1">
-            <CommitButton />
-            <div className="mx-0.5 hidden h-5 w-px bg-line lg:block" />
-            <div className="hidden lg:block"><SyncIndicator /></div>
-            <PushHistory />
-            <ClearCacheButton />
-            <button
-              onClick={() => setTokenOpen(true)}
-              title="GitHub 同步设置"
-              className="icon-btn h-8 w-8"
+      {/* 悬浮玻璃条：外层只负责吸顶与留白，视觉全部落在卡片上。
+          pointer-events-none 让两侧留白不挡住页面点击，卡片自身再恢复。 */}
+      <div className="pointer-events-none sticky top-0 z-50 px-3 pb-1 pt-2.5 sm:px-4 sm:pt-3">
+        <nav
+          className="pointer-events-auto mx-auto max-w-[1400px] rounded-2xl border border-line/90 bg-white/70 shadow-soft backdrop-blur-xl backdrop-saturate-150"
+          aria-label="主导航"
+        >
+          <div className="grid h-[58px] grid-cols-[auto_1fr_auto] items-center gap-3 pl-4 pr-2 sm:h-[62px] sm:pl-[18px] sm:pr-3 md:grid-cols-[1fr_auto_1fr]">
+            {/* 左：品牌。图形 + 衬线字标，补足左上角分量 */}
+            <Link
+              to="/"
+              className="group flex min-w-0 items-center gap-2.5 justify-self-start"
+              aria-label="Rising Sun 首页"
             >
-              <Settings size={16} />
-            </button>
-          </div>
-          <button
-            aria-label={mobileOpen ? "关闭菜单" : "打开菜单"}
-            className="icon-btn h-9 w-9 md:hidden"
-            onClick={() => setMobileOpen(!mobileOpen)}
-          >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-        {mobileOpen && (
-          <div className="animate-rise border-t border-line bg-paper/95 shadow-soft backdrop-blur-xl md:hidden">
-            <div className="mx-auto max-w-[1400px] space-y-1 px-5 py-3 sm:px-8">
+              <img
+                src={import.meta.env.BASE_URL + "logo.svg"}
+                alt=""
+                className="h-7 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] sm:h-[30px]"
+              />
+              <span className="min-w-0">
+                <span className="block truncate font-serif text-[11px] font-bold uppercase leading-none tracking-[0.15em] text-ink sm:text-[12.5px] sm:tracking-[0.2em]">
+                  Rising Sun
+                </span>
+                <span className="mt-1 block truncate text-[10px] leading-none tracking-[0.05em] text-faint sm:text-[10.5px] sm:tracking-[0.06em]">
+                  芯片设计自动化课题组
+                </span>
+              </span>
+            </Link>
+
+            {/* 中：栏目导航，随卡片居中 */}
+            <div className="hidden items-center gap-0.5 justify-self-center md:flex">
               {navLinks.map((link) => {
                 const isActive = location.pathname === link.to;
                 return (
                   <Link
                     key={link.to}
                     to={link.to}
-                    onClick={() => setMobileOpen(false)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex items-center rounded-control px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
-                      isActive ? "bg-accent text-white shadow-sm" : "text-muted hover:bg-wash hover:text-ink"
+                    className={`rounded-full px-3.5 py-[7px] text-[13.5px] transition-all duration-200 ${
+                      isActive
+                        ? "bg-accent-wash font-semibold text-accent-deep ring-1 ring-inset ring-accent-line"
+                        : "text-muted hover:bg-wash hover:text-ink"
                     }`}
                   >
                     {link.label}
                   </Link>
                 );
               })}
+            </div>
+
+            {/* 右：工具胶囊，压到最低存在感 */}
+            <div className="flex items-center gap-1 justify-self-end rounded-full bg-canvas/80 p-[3px]">
+              <div className="hidden items-center border-r border-line pr-1.5 sm:flex">
+                <SyncIndicator />
+              </div>
+              <div className="hidden items-center sm:flex">
+                <PushHistory />
+                <ClearCacheButton />
+              </div>
+              <button
+                onClick={() => setTokenOpen(true)}
+                title="GitHub 同步设置"
+                className="icon-btn h-[30px] w-[30px]"
+              >
+                <Settings size={16} />
+              </button>
+              <button
+                aria-label={mobileOpen ? "关闭菜单" : "打开菜单"}
+                className="icon-btn h-[30px] w-[30px] md:hidden"
+                onClick={() => setMobileOpen(!mobileOpen)}
+              >
+                {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+              </button>
+            </div>
+          </div>
+
+          {/* 移动端展开面板：与卡片同宽，贴在卡片下方 */}
+          {mobileOpen && (
+            <div className="animate-rise border-t border-line px-3 pb-3 pt-2.5 md:hidden">
+              <div className="space-y-1">
+                {navLinks.map((link) => {
+                  const isActive = location.pathname === link.to;
+                  return (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`flex items-center rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
+                        isActive
+                          ? "bg-accent-wash text-accent-deep ring-1 ring-inset ring-accent-line"
+                          : "text-muted hover:bg-wash hover:text-ink"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
+              </div>
               <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line px-1 pt-3">
                 <CommitButton />
                 <SyncIndicator />
@@ -235,9 +265,9 @@ export default function Navbar() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
-      </nav>
+          )}
+        </nav>
+      </div>
       <TokenSetup open={tokenOpen} onClose={() => setTokenOpen(false)} />
     </>
   );
