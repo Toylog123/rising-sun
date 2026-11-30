@@ -1,7 +1,7 @@
-// 作者 Toylog | 版本 1.2.0
+// 作者 Toylog | 版本 1.3.0
 // 功能概述：站点顶部导航栏（品牌 logo + 栏目导航 + 同步工具区）
-// 1.2.0：改为悬浮玻璃条——导航不再横贯顶边，而是一张浮在内容上方的圆角卡片；
-//        补上衬线字标；选中态由实心色块改为赤陶浅底 + 细描边，工具收进统一胶囊。
+// 1.3.0：贴顶整条页眉——横贯视口、下缘细线、滚动吸顶；品牌补上衬线字标；
+//        栏目紧贴品牌右侧，当前页用页眉下缘的赤陶细线标记，不再用漂浮小岛。
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
@@ -153,37 +153,37 @@ export default function Navbar() {
 
   return (
     <>
-      {/* 悬浮玻璃条：外层只负责吸顶与留白，视觉全部落在卡片上。
-          pointer-events-none 让两侧留白不挡住页面点击，卡片自身再恢复。 */}
-      <div className="pointer-events-none sticky top-0 z-50 px-3 pb-1 pt-2.5 sm:px-4 sm:pt-3">
-        <nav
-          className="pointer-events-auto mx-auto max-w-[1400px] rounded-2xl border border-line/90 bg-white/70 shadow-soft backdrop-blur-xl backdrop-saturate-150"
-          aria-label="主导航"
-        >
-          <div className="grid h-[58px] grid-cols-[auto_1fr_auto] items-center gap-3 pl-4 pr-2 sm:h-[62px] sm:pl-[18px] sm:pr-3 md:grid-cols-[1fr_auto_1fr]">
+      {/* 贴顶整条页眉：横贯视口、下缘一条细线，滚动时吸顶。
+          不做悬浮卡片，避免与内容之间出现割裂的缝隙。 */}
+      <nav
+        className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur-xl"
+        aria-label="主导航"
+      >
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center px-4 sm:px-6 lg:px-8">
             {/* 左：品牌。图形 + 衬线字标，补足左上角分量 */}
-            <Link
-              to="/"
-              className="group flex min-w-0 items-center gap-2.5 justify-self-start"
-              aria-label="Rising Sun 首页"
-            >
+          <Link
+            to="/"
+            className="group flex shrink-0 items-center gap-2.5"
+            aria-label="Rising Sun 首页"
+          >
               <img
                 src={import.meta.env.BASE_URL + "logo.svg"}
                 alt=""
-                className="h-7 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] sm:h-[30px]"
+                className="h-8 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] sm:h-9"
               />
               <span className="min-w-0">
-                <span className="block truncate font-serif text-[11px] font-bold uppercase leading-none tracking-[0.15em] text-ink sm:text-[12.5px] sm:tracking-[0.2em]">
+                <span className="block truncate font-serif text-[11.5px] font-bold uppercase leading-none tracking-[0.15em] text-ink sm:text-[13px] sm:tracking-[0.2em]">
                   Rising Sun
                 </span>
-                <span className="mt-1 block truncate text-[10px] leading-none tracking-[0.05em] text-faint sm:text-[10.5px] sm:tracking-[0.06em]">
+                <span className="mt-1 block truncate text-[10px] leading-none tracking-[0.05em] text-faint sm:text-[11px] sm:tracking-[0.06em]">
                   芯片设计自动化课题组
                 </span>
               </span>
             </Link>
 
-            {/* 中：栏目导航，随卡片居中 */}
-            <div className="hidden items-center gap-0.5 justify-self-center md:flex">
+          {/* 栏目导航：紧贴品牌区右侧，用页眉下缘的赤陶细线标出当前页，
+              不做漂浮小岛，滚动时视线沿一条水平带移动 */}
+          <div className="ml-3 hidden h-16 items-stretch md:flex lg:ml-8">
               {navLinks.map((link) => {
                 const isActive = location.pathname === link.to;
                 return (
@@ -191,10 +191,10 @@ export default function Navbar() {
                     key={link.to}
                     to={link.to}
                     aria-current={isActive ? "page" : undefined}
-                    className={`rounded-full px-3.5 py-[7px] text-[13.5px] transition-all duration-200 ${
+                    className={`relative flex items-center px-3.5 text-[13.5px] transition-colors duration-200 lg:px-4 ${
                       isActive
-                        ? "bg-accent-wash font-semibold text-accent-deep ring-1 ring-inset ring-accent-line"
-                        : "text-muted hover:bg-wash hover:text-ink"
+                        ? "font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:rounded-t-full after:bg-accent lg:after:inset-x-4"
+                        : "text-muted hover:text-accent-deep"
                     }`}
                   >
                     {link.label}
@@ -203,9 +203,9 @@ export default function Navbar() {
               })}
             </div>
 
-            {/* 右：工具胶囊，压到最低存在感 */}
-            <div className="flex items-center gap-1 justify-self-end rounded-full bg-canvas/80 p-[3px]">
-              <div className="hidden items-center border-r border-line pr-1.5 sm:flex">
+          {/* 右：工具区，只留图标与一条细线，不与导航争视觉 */}
+          <div className="ml-auto flex items-center gap-0.5">
+              <div className="hidden items-center border-r border-line pr-2 sm:flex">
                 <SyncIndicator />
               </div>
               <div className="hidden items-center sm:flex">
@@ -215,13 +215,13 @@ export default function Navbar() {
               <button
                 onClick={() => setTokenOpen(true)}
                 title="GitHub 同步设置"
-                className="icon-btn h-[30px] w-[30px]"
+                className="icon-btn h-8 w-8"
               >
                 <Settings size={16} />
               </button>
               <button
                 aria-label={mobileOpen ? "关闭菜单" : "打开菜单"}
-                className="icon-btn h-[30px] w-[30px] md:hidden"
+                className="icon-btn h-9 w-9 md:hidden"
                 onClick={() => setMobileOpen(!mobileOpen)}
               >
                 {mobileOpen ? <X size={19} /> : <Menu size={19} />}
@@ -266,8 +266,7 @@ export default function Navbar() {
               </div>
             </div>
           )}
-        </nav>
-      </div>
+      </nav>
       <TokenSetup open={tokenOpen} onClose={() => setTokenOpen(false)} />
     </>
   );
