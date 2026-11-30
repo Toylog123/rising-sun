@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { pagesUrl, type MeetingImage } from "@/lib/uploads";
+import MathText from "./MathText";
 
 interface FigureCarouselProps {
   images: MeetingImage[];
@@ -87,7 +88,7 @@ export default function FigureCarousel({ images, onOpen }: FigureCarouselProps) 
       {/* 图注 + 圆点 */}
       <div className="flex flex-col items-center gap-2 px-3 py-2.5">
         <p className="text-center text-[12px] leading-snug text-muted line-clamp-2">
-          {current.caption}
+          <MathText text={current.caption} />
         </p>
         {total > 1 && (
           <div className="flex flex-wrap justify-center gap-1.5">

@@ -16,6 +16,9 @@ dist-ssr
 # 发布用的 PAT（绝不能进仓库）
 .publish-pat
 
+# 本地工具数据（项目记忆/会话），不进仓库
+.workbuddy/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

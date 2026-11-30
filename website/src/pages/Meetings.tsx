@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Pencil, Calendar, Users, FlaskConical, FileText, Download, Paperclip, Eye, AlertCircle, GraduationCap, Images } from "lucide-react";
+import { Plus, Pencil, Calendar, Users, FileText, Download, Paperclip, Eye, AlertCircle, GraduationCap, Images } from "lucide-react";
 import { useMeetingStore, type Meeting } from "@/store/meetings";
 import MeetingEditor from "@/components/MeetingEditor";
 import PdfPreview from "@/components/PdfPreview";
@@ -9,6 +9,12 @@ import ImageLightbox from "@/components/ImageLightbox";
 import FigureCarousel from "@/components/FigureCarousel";
 import { downloadText, timestamp, meetingsToMarkdown } from "@/lib/download";
 import { formatBytes, type MeetingAttachment } from "@/lib/uploads";
+import {
+  classifyMeeting,
+  groupByMonth,
+  MEETING_KIND_STYLES,
+  parseMeetingDate,
+} from "@/lib/meetingCard";
 
 
 
@@ -49,6 +55,20 @@ export default function Meetings() {
   }, [sorted]);
 
   const visible = speakerFilter ? sorted.filter((m) => m.speaker === speakerFilter) : sorted;
+
+  // 按月分组 + 预计算每张卡片的分类/日期，避免渲染期重复推断
+  const monthGroups = useMemo(
+    () =>
+      groupByMonth(visible).map((g) => ({
+        ...g,
+        cards: g.items.map((m) => ({
+          meeting: m,
+          kind: classifyMeeting(m),
+          date: parseMeetingDate(m.date),
+        })),
+      })),
+    [visible]
+  );
 
   const openAdd = () => {
     setEditing(null);
@@ -175,85 +195,135 @@ export default function Meetings() {
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
-          {visible.map((m) => (
-            <article
-              key={m.id}
-              className="rounded-2xl bg-paper border border-line p-5 transition-all hover:shadow-md hover:border-accent/30"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar size={12} className="text-accent" />
-                      {m.date}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <FlaskConical size={12} />
-                      主讲：{m.speaker}
-                    </span>
-                  </div>
-                  <h2 className="mt-1 font-serif text-lg font-semibold text-ink leading-snug">
-                    {m.topic}
-                  </h2>
-                </div>
-                <button
-                  onClick={() => openEdit(m)}
-                  className="shrink-0 p-1.5 rounded-md text-muted hover:text-accent hover:bg-paper transition-colors"
-                  title="编辑"
-                >
-                  <Pencil size={14} />
-                </button>
+        <div className="space-y-8">
+          {monthGroups.map((group) => (
+            <section key={group.group}>
+              {/* 月份分组标题：长列表滚动时的定位锚点 */}
+              <div className="mb-4 flex items-center gap-3">
+                <h2 className="font-serif text-base font-bold text-ink whitespace-nowrap">
+                  {group.label}
+                </h2>
+                <span className="card-meta whitespace-nowrap">
+                  共 {group.items.length} 场
+                </span>
+                <span className="h-px flex-1 bg-line" />
               </div>
 
-              {m.notes && (
-                <div className="mt-3 pt-3 border-t border-wash">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-faint mb-1">
-                    <FileText size={12} />
-                    纪要
-                  </div>
-                  <CollapsibleText text={m.notes} />
-                </div>
-              )}
+              {/* 时间轴：竖线贯穿整组，节点与卡片日期块对齐 */}
+              <div className="relative space-y-5 pl-9 sm:pl-11">
+                <span className="absolute left-[11px] sm:left-[15px] top-3 bottom-3 w-px bg-line-strong" aria-hidden="true" />
 
-              {/* 关键图示：单栏轮播，点击放大看大图 */}
-              {m.images && m.images.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-wash">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-faint mb-2">
-                    <Images size={12} />
-                    关键图示 <span className="font-normal">· 共 {m.images.length} 张，点击放大</span>
-                  </div>
-                  <FigureCarousel
-                    images={m.images}
-                    onOpen={(idx) => setLightbox({ key: m.id, index: idx })}
-                  />
-                </div>
-              )}
+                {group.cards.map(({ meeting: m, kind, date }) => {
+                  const style = MEETING_KIND_STYLES[kind];
+                  return (
+                    <article
+                      key={m.id}
+                      className="relative rounded-2xl bg-paper border border-line p-4 sm:p-5 transition-all hover:shadow-md hover:border-accent/30 overflow-hidden"
+                    >
+                      {/* 时间轴节点：与卡片类型同色，滚动时一眼分辨场次性质 */}
+                      <span
+                        className={`absolute -left-[31px] sm:-left-[35px] top-6 h-3 w-3 rounded-full ring-4 ring-canvas ${style.node}`}
+                        aria-hidden="true"
+                      />
+                      {/* 顶部分类色条：每类不同颜色，强化卡片间差异 */}
+                      <span className={`absolute left-0 top-0 h-full w-1 ${style.bar}`} aria-hidden="true" />
 
-              {m.attachments && m.attachments.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-wash">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-faint mb-2">
-                    <Paperclip size={12} />
-                    汇报材料
-                  </div>
-                  <ul className="flex flex-wrap gap-2">
-                    {m.attachments.map((a) => (
-                      <li key={a.path}>
-                        <button
-                          onClick={() => setPreview(a)}
-                          title="点击预览 PDF"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs text-body-strong hover:border-accent/50 hover:text-accent transition-colors max-w-[260px]"
+                      <div className="flex items-start gap-3 sm:gap-4">
+                        {/* 大号日期块：整张卡片最强的视觉锚点 */}
+                        <div
+                          className={`shrink-0 w-16 sm:w-[72px] rounded-xl border border-line/60 py-2 text-center ${style.dateBg}`}
+                          title={`${m.date} ${date.weekday}`}
                         >
-                          <Eye size={12} className="shrink-0 text-accent" />
-                          <span className="truncate">{a.name}</span>
-                          <span className="shrink-0 text-faint">{formatBytes(a.size)}</span>
+                          <div className={`font-serif text-3xl font-bold leading-none ${style.dateText}`}>
+                            {date.day}
+                          </div>
+                          <div className="card-meta mt-1 font-semibold text-body-strong">
+                            {date.month}
+                          </div>
+                          <div className="card-meta text-[10px]">{date.weekday}</div>
+                        </div>
+
+                        {/* 主内容：分类 / 主讲人 / 主题 */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`card-chip inline-flex items-center rounded-md border px-2 py-0.5 ${style.chip}`}>
+                              {style.label}
+                            </span>
+                            <span className="card-meta inline-flex items-center gap-1">
+                              <Users size={12} />
+                              主讲：<span className="font-semibold text-body-strong">{m.speaker}</span>
+                            </span>
+                            <span className="card-meta inline-flex items-center gap-1 text-faint">
+                              <Calendar size={11} />
+                              {date.year}
+                            </span>
+                          </div>
+                          <h3 className="mt-2 font-serif text-base sm:text-lg font-semibold text-ink leading-snug">
+                            {m.topic}
+                          </h3>
+                        </div>
+
+                        <button
+                          onClick={() => openEdit(m)}
+                          className="shrink-0 p-1.5 rounded-md text-muted hover:text-accent hover:bg-wash transition-colors"
+                          title="编辑"
+                        >
+                          <Pencil size={14} />
                         </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </article>
+                      </div>
+
+                      {m.notes && (
+                        <div className="mt-3 pt-3 border-t border-wash">
+                          <div className="card-label flex items-center gap-1.5 mb-1.5">
+                            <FileText size={12} />
+                            纪要
+                          </div>
+                          <CollapsibleText text={m.notes} />
+                        </div>
+                      )}
+
+                      {/* 关键图示：单栏轮播，点击放大看大图 */}
+                      {m.images && m.images.length > 0 && (
+                        <div className="mt-3 pt-3 border-t border-wash">
+                          <div className="card-label flex items-center gap-1.5 mb-2">
+                            <Images size={12} />
+                            关键图示 <span className="card-meta ml-1 font-normal tracking-normal">· 共 {m.images.length} 张，点击放大</span>
+                          </div>
+                          <FigureCarousel
+                            images={m.images}
+                            onOpen={(idx) => setLightbox({ key: m.id, index: idx })}
+                          />
+                        </div>
+                      )}
+
+                      {m.attachments && m.attachments.length > 0 && (
+                        <div className="mt-3 pt-3 border-t border-wash">
+                          <div className="card-label flex items-center gap-1.5 mb-2">
+                            <Paperclip size={12} />
+                            汇报材料
+                          </div>
+                          <ul className="flex flex-wrap gap-2">
+                            {m.attachments.map((a) => (
+                              <li key={a.path}>
+                                <button
+                                  onClick={() => setPreview(a)}
+                                  title="点击预览 PDF"
+                                  className="card-meta inline-flex items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-body-strong hover:border-accent/50 hover:text-accent transition-colors max-w-[260px]"
+                                >
+                                  <Eye size={12} className="shrink-0 text-accent" />
+                                  <span className="truncate">{a.name}</span>
+                                  <span className="shrink-0 text-faint">{formatBytes(a.size)}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
           ))}
         </div>
       )}

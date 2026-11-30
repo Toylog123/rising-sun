@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import MathText from "./MathText";
 
 /**
  * 长的纪要默认只显示开头几行，点「展开」看全文。
@@ -15,21 +16,21 @@ export default function CollapsibleText({ text }: { text: string }) {
   const long = lines.length > PREVIEW_LINES;
 
   if (!long) {
-    return <p className="text-sm text-body-strong whitespace-pre-wrap leading-relaxed">{text}</p>;
+    return (
+      <p className="card-note whitespace-pre-wrap">
+        <MathText text={text} />
+      </p>
+    );
   }
 
   return (
     <div>
-      <p
-        className={`text-sm text-body-strong whitespace-pre-wrap leading-relaxed ${
-          open ? "" : "line-clamp-4"
-        }`}
-      >
-        {text}
+      <p className={`card-note whitespace-pre-wrap ${open ? "" : "line-clamp-4"}`}>
+        <MathText text={text} />
       </p>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="mt-1 inline-flex items-center gap-1 text-xs text-accent hover:underline"
+        className="card-meta mt-1.5 inline-flex items-center gap-1 text-accent hover:underline"
       >
         {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         {open ? "收起" : `展开全文（${text.length} 字）`}

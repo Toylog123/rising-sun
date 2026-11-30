@@ -36,8 +36,8 @@ function ClearCacheButton() {
 const navLinks = [
   { to: "/", label: "首页" },
   { to: "/tasks", label: "任务" },
-  { to: "/achievements", label: "成果" },
   { to: "/meetings", label: "组会" },
+  { to: "/achievements", label: "成果" },
   { to: "/degree-requirements", label: "学位要求" },
 ];
 

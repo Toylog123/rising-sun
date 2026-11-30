@@ -89,8 +89,8 @@ export default function Home() {
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="max-w-3xl">
             <div className="rise-in mb-8 flex flex-wrap items-center gap-x-4 gap-y-2" style={{ animationDelay: "40ms" }}>
-              <span className="eyebrow !border-accent/25 !bg-accent/[0.06] !text-accent-deep"><FlaskConical size={12} className="text-accent" />芯片设计自动化 · EDA</span>
-              <span className="flex items-center gap-3.5 text-[13px] text-muted">
+              {/* 原「芯片设计自动化 · EDA」胶囊与下方副标题重复，已删除，只保留辅助信息 */}
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
                 <span className="inline-flex items-center gap-1.5"><Sparkles size={12} className="text-accent/70" />成立于 2025</span>
                 <span className="inline-flex items-center gap-1.5" title="课题组学术带头人"><GraduationCap size={13} className="text-accent/70" />学术带头人 · 郭阳研究员</span>
               </span>
@@ -149,32 +149,35 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            {/* 头条方向：横向特写 + 巨型序号，承担视觉重心 */}
-            <article className="surface group relative overflow-hidden p-7 transition-all duration-300 hover:border-accent/30 hover:shadow-lift lg:col-span-2">
-              <div className="pointer-events-none absolute right-7 top-1/2 -translate-y-1/2 font-serif text-[120px] font-black leading-none text-accent/[0.13] sm:text-[140px]">01</div>
-              <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
+          <div className="grid gap-5 md:grid-cols-2">
+            {/* 头条方向：跨两列。宽屏时左「图标+标题」右「说明」两栏铺满，
+                不再用漂浮的大号水印，宽度变化时也不会留下大片空白。 */}
+            <article className="surface group flex flex-col gap-5 p-6 transition-all duration-300 hover:border-accent/30 hover:shadow-lift sm:p-7 md:col-span-2 lg:flex-row lg:items-start lg:gap-12">
+              <div className="flex items-start gap-4 lg:w-72 lg:shrink-0">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-gradient-to-br from-accent to-accent-deep text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15">
                   <Cpu size={22} />
                 </div>
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-ink sm:text-2xl">{DIRECTIONS[0].title}</h3>
-                  <p className="mt-3 max-w-2xl text-sm leading-[1.9] text-body-strong">{DIRECTIONS[0].desc}</p>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-serif text-xl font-bold leading-snug text-ink sm:text-2xl">{DIRECTIONS[0].title}</h3>
+                  <span className="mt-1.5 block font-serif text-[13px] font-semibold tracking-wider2 text-accent/45">01</span>
                 </div>
               </div>
+              <p className="max-w-[46ch] text-sm leading-[1.9] text-body-strong lg:max-w-none lg:flex-1 lg:pt-1">{DIRECTIONS[0].desc}</p>
             </article>
 
-            {/* 另两条方向：带序号的小卡片 */}
+            {/* 另两条方向：与头条同一套结构，只把标题字号降一档 */}
             {DIRECTIONS.slice(1).map((d, i) => {
               const Icon = d.icon;
               return (
-                <article key={d.title} className="surface group relative overflow-hidden p-6 transition-all duration-300 hover:border-accent/30 hover:shadow-lift">
-                  <div className="pointer-events-none absolute right-5 top-4 font-serif text-[84px] font-black leading-none text-accent/[0.13]">0{i + 2}</div>
-                  <div className="relative">
-                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-control bg-accent-wash text-accent ring-1 ring-inset ring-accent/15">
-                      <Icon size={20} />
+                <article key={d.title} className="surface group flex gap-4 p-6 transition-all duration-300 hover:border-accent/30 hover:shadow-lift">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-accent-wash text-accent ring-1 ring-inset ring-accent/15">
+                    <Icon size={20} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="font-serif text-lg font-bold leading-snug text-ink">{d.title}</h3>
+                      <span className="mt-0.5 shrink-0 font-serif text-[13px] font-semibold tracking-wider2 text-accent/45">0{i + 2}</span>
                     </div>
-                    <h3 className="font-serif text-lg font-bold text-ink">{d.title}</h3>
                     <p className="mt-2 text-sm leading-[1.9] text-body-strong">{d.desc}</p>
                   </div>
                 </article>

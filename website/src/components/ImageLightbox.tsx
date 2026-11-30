@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { X, ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { pagesUrl, type MeetingImage } from "@/lib/uploads";
+import MathText from "./MathText";
 
 interface ImageLightboxProps {
   images: MeetingImage[];
@@ -97,7 +98,9 @@ export default function ImageLightbox({
         </div>
 
         {/* 图注 */}
-        <p className="px-1 pt-3 text-sm leading-relaxed text-white/90">{current.caption}</p>
+        <p className="px-1 pt-3 text-sm leading-relaxed text-white/90">
+          <MathText text={current.caption} />
+        </p>
       </div>
     </div>
   );

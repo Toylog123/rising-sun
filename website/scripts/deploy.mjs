@@ -113,6 +113,20 @@ for (const f of buildAssets) {
   fs.copyFileSync(path.join(distAssets, f), path.join(rootAssets, f));
 }
 
+// 字体（KaTeX 公式字体）：CSS 里以 /rising-sun/assets/KaTeX_*.woff2 引用，
+// 必须和 JS/CSS 一起同步，否则线上公式会变成方块或乱码。
+// 字体名带内容 hash，和旧版本互不冲突，保留旧字体不影响回退。
+const FONT_RE = /^[\w-]+\.(?:woff2?|ttf|eot|otf)$/;
+const buildFonts = fs
+  .readdirSync(distAssets)
+  .filter((f) => FONT_RE.test(f));
+for (const f of buildFonts) {
+  fs.copyFileSync(path.join(distAssets, f), path.join(rootAssets, f));
+}
+if (buildFonts.length > 0) {
+  console.log(`  同步字体文件 ${buildFonts.length} 个（KaTeX 公式字体）`);
+}
+
 // 只清理超出保留窗口的旧产物，但线上 HTML 正在引用的那一对永远保留
 const expired = oldAssets.slice(KEEP_REVISIONS - 1);
 for (const { f } of expired) {
