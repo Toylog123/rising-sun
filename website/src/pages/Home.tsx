@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
-  Users, TrendingUp, FlaskConical, GraduationCap, Cpu, Sparkles, BookOpen,
+  Users, TrendingUp, FlaskConical, Cpu, Sparkles, BookOpen,
   AlertCircle, RefreshCw, CloudOff, Calendar, ArrowRight,
 } from "lucide-react";
 import { useTaskStore, latestUpdate } from "@/store/tasks";
@@ -88,13 +88,6 @@ export default function Home() {
         <div className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="max-w-3xl">
-            <div className="rise-in mb-8 flex flex-wrap items-center gap-x-4 gap-y-2" style={{ animationDelay: "40ms" }}>
-              {/* 原「芯片设计自动化 · EDA」胶囊与下方副标题重复，已删除，只保留辅助信息 */}
-              <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
-                <span className="inline-flex items-center gap-1.5"><Sparkles size={12} className="text-accent/70" />成立于 2025</span>
-                <span className="inline-flex items-center gap-1.5" title="课题组学术带头人"><GraduationCap size={13} className="text-accent/70" />学术带头人 · 郭阳研究员</span>
-              </span>
-            </div>
             <h1 className="rise-in font-serif text-5xl font-black leading-[1.12] tracking-heading text-ink sm:text-[4.5rem]" style={{ animationDelay: "100ms" }}>
               Rising Sun
               <span className="mt-3.5 block text-lg font-medium tracking-wider2 text-muted sm:text-xl">
@@ -108,7 +101,7 @@ export default function Home() {
               <span className="h-px w-16 bg-gradient-to-l from-transparent to-accent/60" />
             </div>
             <p className="rise-in mt-7 max-w-[34rem] text-[15px] leading-[1.85] text-body-strong sm:text-base" style={{ animationDelay: "220ms" }}>
-              我们是一个年轻的课题组，成立于 2025 年，专注于
+              我们是一个年轻的课题组，成立于 2025 年，由郭阳研究员担任学术带头人，专注于
               <strong className="font-semibold text-ink decoration-accent/40 underline-offset-4 hover:underline">芯片设计自动化（EDA）</strong>方向。
               围绕物理设计、布局布线、工程变更优化（ECO）等关键环节，结合机器学习与运筹优化方法，
               探索更智能、更高效的 EDA 算法与工具。

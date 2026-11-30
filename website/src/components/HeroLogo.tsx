@@ -13,7 +13,7 @@ export default function HeroLogo({ className = "" }: { className?: string }) {
 
   return (
     <svg
-      viewBox="0 0 240 268"
+      viewBox="0 0 240 248"
       className={className}
       role="img"
       aria-label="Rising Sun 芯片设计自动化课题组标志：太阳从芯片中升起"
@@ -85,18 +85,10 @@ export default function HeroLogo({ className = "" }: { className?: string }) {
 
       <text
         x="120" y="236" textAnchor="middle"
-        fontFamily='"Noto Serif SC", serif' fontSize="12.5"
-        letterSpacing="2" fill="#605A54"
+        fontFamily='"Noto Serif SC", serif' fontSize="13.5"
+        letterSpacing="2" fill="#413B36"
       >
         芯片设计自动化课题组
-      </text>
-
-      <text
-        x="120" y="256" textAnchor="middle"
-        fontFamily='"Noto Sans SC", sans-serif' fontSize="9"
-        letterSpacing="3" fill="#C96442" opacity="0.85"
-      >
-        EST. 2025 · EDA RESEARCH GROUP
       </text>
     </svg>
   );
