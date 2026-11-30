@@ -29,6 +29,7 @@ import { useTaskStore, type Student } from "@/store/tasks";
 import { useAchievementStore } from "@/store/achievements";
 import { auditCandidate } from "@/lib/degreeAudit";
 import DegreeBoard from "@/components/DegreeBoard";
+import CfpCards from "@/components/CfpCards";
 
 type ProgramName = (typeof PROGRAMS)[number]["program"];
 
@@ -420,7 +421,7 @@ export default function DegreeRequirements() {
       {/* 二、投稿指南：整体默认收起，点击才展开 */}
       <Section
         title="投稿指南"
-        desc="按学科口径查期刊会议、核对等级；下方各子条目点击后展开"
+        desc="成果要求、在投征稿、期刊会议等级与数据来源；下方各子条目点击后展开"
       >
 
       <div className="mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -479,11 +480,19 @@ export default function DegreeRequirements() {
           </div>
         </Section>
 
-        <Section title="二、期刊与会议清单" desc={`${meta.name}（${meta.code}，${meta.unit}）对应的档位判定`}>
+        {/* 二、近期征稿提醒：卡片式展示截止日 / 征稿方向 / 投稿入口，最近截止的置顶高亮 */}
+        <Section
+          title="二、近期征稿与截稿提醒"
+          desc="按截止日排列的在投征稿，附投稿入口与官网核对链接"
+        >
+          <CfpCards />
+        </Section>
+
+        <Section title="三、期刊与会议清单" desc={`${meta.name}（${meta.code}，${meta.unit}）对应的档位判定`}>
           <VenueList program={program} />
         </Section>
 
-        <Section title="三、数据来源" defaultOpen={false}>
+        <Section title="四、数据来源" defaultOpen={false}>
           <ul className="space-y-2.5">
             {VENUE_SOURCES.map((s) => (
               <li key={s.id} className="text-sm">

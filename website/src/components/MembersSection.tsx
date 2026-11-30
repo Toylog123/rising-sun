@@ -38,8 +38,9 @@ export default function MembersSection() {
     [members]
   );
 
+  const teachers = members.filter((m) => m.role === "teacher");
   const students = members.filter((m) => m.role !== "teacher");
-  const total = students.length;
+  const total = members.length;
   const active = students.filter((m) => m.status === "在读").length;
   const alumni = students.filter((m) => m.status === "已毕业").length;
 
@@ -79,7 +80,7 @@ export default function MembersSection() {
             <span className="eyebrow mb-4"><Users size={12} className="text-accent" />课题组成员</span>
             <h2 className="section-mark font-serif text-3xl font-bold tracking-heading text-ink sm:text-4xl">我们的团队</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              共 {total} 人 · 在读 {active} · 已毕业 {alumni}
+              共 {total} 人 · 教师 {teachers.length} · 在读 {active} · 已毕业 {alumni}
             </p>
           </div>
           <button
