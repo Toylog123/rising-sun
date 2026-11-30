@@ -142,7 +142,6 @@ export default function Home() {
       <section className="border-b border-line bg-paper">
         <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
           <div className="mb-10 max-w-2xl">
-            <span className="eyebrow mb-4"><FlaskConical size={12} className="text-accent" />研究方向</span>
             <h2 className="section-mark font-serif text-3xl font-bold tracking-heading text-ink sm:text-4xl">我们在做什么</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
               从算法到工具，从理论到工程 —— 我们围绕芯片设计自动化的关键难题展开研究。

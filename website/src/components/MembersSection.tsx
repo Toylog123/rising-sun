@@ -74,10 +74,9 @@ export default function MembersSection() {
   return (
     <section id="members" className="scroll-mt-20 border-t border-line bg-paper">
       <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
-        {/* 模块标题（与首页其它区块一致：eyebrow + section-mark 标题） */}
+        {/* 模块标题：直接给大标题，不再加与标题重复的小胶囊 */}
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="eyebrow mb-4"><Users size={12} className="text-accent" />课题组成员</span>
             <h2 className="section-mark font-serif text-3xl font-bold tracking-heading text-ink sm:text-4xl">我们的团队</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
               共 {total} 人 · 教师 {teachers.length} · 在读 {active} · 已毕业 {alumni}
