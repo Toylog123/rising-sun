@@ -1,3 +1,4 @@
+import { auditIce, icePaper } from "./iceAudit";
 import type { Achievement, PaperAchievement, PatentAchievement } from "@/store/achievements";
 import { venueByKey, PROGRAM_RULES, CONVERSION, type AchievementLevel, type AwardRule, type Venue } from "@/data/degreeAwards";
 import type { DegreeLevel, ProgramId } from "@/store/tasks";
@@ -81,17 +82,6 @@ function levelFromVenue(program: ProgramId, v: Venue, paper: PaperAchievement): 
     if (v.ccf === "C" || v.tj === "T2") return "基本目录";
     return "非目录";
   }
-  if (program === "集成电路科学与工程") {
-    // A-1：CCF A；A-2：中科院 1 区；A-3：电子学会一类（本系统暂无名单，靠手工指定）；A-4：NSREC
-    if (v.ccf === "A") return "A-1";
-    if (cas === 1) return "A-2";
-    if (v.abbr === "NSREC") return "A-4";
-    if (v.ccf === "B" || v.tj === "T1" || v.nudtJournal) return "B-1";
-    if (v.tj === "T2") return "B-2";
-    if (cas === 2) return "B-3";
-    if (v.ccf === "C" || v.tj === "T3") return "基本目录";
-    return "非目录";
-  }
   // 电子信息：只区分 A 类（论文）与一般成果
   if (v.ccf === "A" || v.ccf === "B" || cas !== undefined) return "A-1";
   if (v.tj === "T1" || v.tj === "T2" || v.ccf === "C") return "基本目录";
@@ -100,6 +90,7 @@ function levelFromVenue(program: ProgramId, v: Venue, paper: PaperAchievement): 
 
 /** 逐篇定等级 + 折算 */
 export function auditPapers(candidate: Candidate, papers: PaperAchievement[]): PaperVerdict[] {
+  if (candidate.program === "集成电路科学与工程") return papers.map(p => icePaper(candidate, p));
   const out: PaperVerdict[] = [];
   let coAuthorUsed = false;
   for (const p of papers) {
@@ -227,9 +218,13 @@ export function auditCandidate(
   opts: { includeEarly?: boolean } = {},
 ): AuditResult {
   const mine = achievements.filter((a) => a.owner === candidate.name && a.graduate !== false);
-  const papers = auditPapers(candidate, mine.filter((a): a is PaperAchievement => a.category === "论文"));
+  const articles = mine.filter((a): a is PaperAchievement => a.category === "论文");
   const patents = mine.filter((a): a is PatentAchievement => a.category === "专利");
 
+  if (candidate.program === "集成电路科学与工程") {
+    return auditIce(candidate, articles, patents, !!opts.includeEarly && candidate.degree === "博士");
+  }
+  const papers = auditPapers(candidate, articles);
   const rules = PROGRAM_RULES[candidate.program].rules;
   const applicable = opts.includeEarly && candidate.degree === "博士" ? rules.博士提前 : rules[candidate.degree];
   const basicRules = applicable.filter((r) => r.kind === "basic");

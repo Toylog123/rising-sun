@@ -9,10 +9,10 @@
 
 import type { ProgramId } from "@/store/tasks";
 import { venueGuides } from "./degreeRequirements";
-import { ALL_VENUES } from "./venueIndex";
+import { ALL_VENUES, LEGACY_VENUES } from "./venueIndex";
 import type { VenueRow, FieldTag } from "./venueCatalog";
 
-/** 某条目在某学科能算到的最高档位；"" = 不进入该学科的目录 */
+/** 某条目在某学科能算到的最高档位；"" = 现有证据待核 */
 export type GradeId = "一类目录" | "A-1" | "A-2" | "A-3" | "A-4" | "B-1" | "B-2" | "B-3" | "基本目录" | "";
 
 export const GRADE_ORDER: GradeId[] = [
@@ -67,42 +67,33 @@ export function gradeCs(v: VenueRow): GradeId {
   if (cas === 2) return "B-2";
   if (v.ccf === "C") return "基本目录";
   if (v.ccfTj === "T2" || v.ccfTj === "T3") return "基本目录";
-  if (v.kind === "会议" && ICE_CONF_FALLBACK.has(v.abbr)) return "基本目录";
+  if (v.kind === "会议" && LEGACY_CONF_FALLBACK.has(v.abbr)) return "基本目录";
   return basicFallback(v);
 }
 
-/**
- * 集成电路科学与工程（1401）的档位判定。
- *
- * 依据学院原文：二类 A 比计算机多 A-3（中国电子学会一类）与 A-4（IEEE NSREC）；
- * 二类 B 多 B-2（电子学会二类 / 电子通信高质量目录 T1）、B-3（中科院 2 区）。
- */
+/** 2025 版第 217–218 页。并列条件独立匹配，条目号只用于展示排序。 */
+export function iceGrades(v: VenueRow): GradeId[] {
+  const grades: GradeId[] = [];
+  const journal = v.kind === "期刊";
+  const zone = journal ? casOf(v) : undefined;
+  if (journal && v.tier1) grades.push("一类目录");
+  if (v.ccf === "A") grades.push("A-1");
+  if (zone === 1) grades.push("A-2");
+  if (v.cieRank === 1) grades.push("A-3");
+  if (!journal && v.abbr === "NSREC") grades.push("A-4");
+  if (v.ccf === "A" || v.ccf === "B" || (journal && v.ccfTj === "T1")) grades.push("B-1");
+  if (v.cieRank === 1 || v.cieRank === 2 || (journal && v.csee === "T1")) grades.push("B-2");
+  if (zone === 1 || zone === 2) grades.push("B-3");
+  if (journal && (v.sciSource || v.cscdCore)) grades.push("基本目录");
+  return grades;
+}
+
 export function gradeIce(v: VenueRow): GradeId {
-  if (v.tier1) return "一类目录";
-  if (v.namedInDoc && /NSREC/.test(v.abbr)) return "A-4";
-  const cas = casOf(v);
-  if (v.ccf === "A") return "A-1";
-  if (cas === 1) return "A-2";
-  if (v.csee === "T1") return "A-3";
-  if (v.ccf === "B") return "B-1";
-  if (v.ccfTj === "T1") return "B-1";
-  if (v.csee === "T2") return "B-2";
-  if (v.ccfTj === "T2") return "B-2";
-  if (cas === 2) return "B-3";
-  if (v.ccf === "C") return "基本目录";
-  if (v.csee === "T3" || v.ccfTj === "T3") return "基本目录";
-  if (v.kind === "会议" && ICE_CONF_FALLBACK.has(v.abbr)) return "基本目录";
-  return basicFallback(v);
+  return iceGrades(v)[0] ?? "";
 }
 
-
-/**
- * 会议兜底：集成电路学科的二类目录同时认「电子学会分级」与 CCF，
- * 但 ISSCC / IEDM / ESSCIRC / CICC / A-SSCC 这类芯片领域顶会两边都不收。
- * 学院原文另列了 NSREC；其余按「集成电路学科公认的会议层级」兜底为基本目录，
- * 并在 note 里标注入库依据，避免被误判成「不在目录内」。
- */
-const ICE_CONF_FALLBACK = new Set([
+// 其余学科沿用各自的旧手册映射。
+const LEGACY_CONF_FALLBACK = new Set([
   "ISSCC", "IEDM", "ESSCIRC", "A-SSCC", "CICC", "VLSI Symp.", "VLSI Symposium",
   "VLSI-DAT", "IRPS", "ESREF", "ICECS", "LASCAS", "ASICON", "ICSICT", "PRIME",
   "ISQED", "IOLTS", "DFTS", "DFT", "DSD", "MWSCAS", "NEWCAS", "RADECS", "SAMOS", "SBCCI", "SOCC", "VLSID", "HOST",
@@ -123,7 +114,7 @@ export function gradeDz(v: VenueRow): GradeId {
   if (v.ccf === "B" || v.ccfTj === "T1" || v.csee === "T1") return "B-1";
   if (cas === 2) return "B-2";
   if (v.ccf === "C" || v.ccfTj) return "基本目录";
-  if (v.kind === "会议" && ICE_CONF_FALLBACK.has(v.abbr)) return "基本目录";
+  if (v.kind === "会议" && LEGACY_CONF_FALLBACK.has(v.abbr)) return "基本目录";
   return basicFallback(v);
 }
 
@@ -135,14 +126,12 @@ export function graderFor(program: ProgramId): (v: VenueRow) => GradeId {
 
 export interface GradedVenue extends VenueRow {
   grade: GradeId;
+  matches: GradeId[];
 }
 
 /** 某学科下、某方向标签的条目（带档位），按档位 → CCF → 名称排序 */
 export function gradedVenues(program: ProgramId, field?: FieldTag | "全部"): GradedVenue[] {
-  const grader = graderFor(program);
-  const rows = ALL_VENUES.filter((v) => !field || field === "全部" || v.fields.includes(field))
-    .map((v) => ({ ...v, grade: grader(v) }))
-    .filter((v) => v.grade !== "");
+  const rows = allGradedVenues(program, field).filter(v => v.grade || program === "集成电路科学与工程");
   const ccfRank = (g?: "A" | "B" | "C" | "") => (g === "A" ? 0 : g === "B" ? 1 : g === "C" ? 2 : 3);
   return rows.sort(
     (a, b) =>
@@ -168,10 +157,13 @@ export function fieldCounts(program: ProgramId): { field: FieldTag | "全部"; c
 /** 全部条目（含未进入目录的），供检索用 */
 export function allGradedVenues(program: ProgramId, field?: FieldTag | "全部"): GradedVenue[] {
   const grader = graderFor(program);
-  return ALL_VENUES.filter((v) => !field || field === "全部" || v.fields.includes(field)).map((v) => ({
-    ...v,
-    grade: grader(v),
-  }));
+  const ice = program === "集成电路科学与工程";
+  return (ice ? ALL_VENUES : LEGACY_VENUES)
+    .filter(v => !field || field === "全部" || v.fields.includes(field))
+    .map(v => {
+      const matches = ice ? iceGrades(v) : [grader(v)];
+      return { ...v, grade: matches[0] ?? "", matches };
+    });
 }
 
 // ---------------------------------------------------------------- 学科元信息
@@ -192,7 +184,7 @@ export const PROGRAMS: ProgramMeta[] = [
     code: "1401",
     name: "集成电路科学与工程",
     unit: "计算机学院",
-    tagline: "二类目录分 A-1~A-4 / B-1~B-3 六档，比计算机多出电子学会分级与 NSREC 两条口径。",
+    tagline: "一类 13 种。二类 A 有 4 条、B 有 3 条，允许同时命中。基本目录须核实来源或单篇检索。",
   },
   {
     id: "cs",

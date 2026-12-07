@@ -1,3 +1,5 @@
+import { ICE_VENUES } from "./iceCatalog";
+import type { VenueRow } from "./venueCatalog";
 import { venueGuides, TIER1_JOURNALS, type GuideRow } from "./degreeRequirements";
 import { ccfCategories, ccfTjJournals } from "./ccfCatalog";
 import type { ProgramId } from "@/store/tasks";
@@ -70,6 +72,7 @@ export interface Venue {
   kind: "期刊" | "会议";
   ccf?: "A" | "B" | "C";
   field?: string;
+  aliases?: string;
   tj?: "T1" | "T2" | "T3";
   cas?: number;
   casTop?: boolean;
@@ -202,6 +205,47 @@ for (const guide of venueGuides) {
       nudtJournal: r.name.includes("国防科技大学学报"),
     });
   }
+}
+
+// 旧记录按旧键和全称定位。重名刊会用含全称的新键，避免共用一个等级。
+export const iceByKey = new Map<string, VenueRow>();
+export const iceVenueList: Venue[] = [];
+const keyCounts = new Map<string, number>();
+for (const row of ICE_VENUES) {
+  const key = keyOf(row.kind, row.abbr, row.name);
+  keyCounts.set(key, (keyCounts.get(key) ?? 0) + 1);
+}
+for (const row of ICE_VENUES) {
+  const key = keyOf(row.kind, row.abbr, row.name);
+  const legacy = venues.get(key);
+  const unique = keyCounts.get(key) === 1;
+  const sameLegacy = legacy?.name === row.name;
+  const resolved = (unique && (!legacy || row.abbr !== "SOCC")) || sameLegacy
+    ? key : keyOf(row.kind, "", row.name);
+  const item: Venue = {
+    key: resolved, kind: row.kind, name: row.name, abbr: row.abbr,
+    ccf: row.ccf || undefined, tier1: row.tier1, field: row.ccfDomain,
+    aliases: [row.issn, row.cnNo, ...(row.evidence ?? [])].join(" "),
+    cas: row.cas ? Number(row.cas[0]) : undefined, casTop: row.casTop,
+    tj: row.ccfTj as Venue["tj"],
+  };
+  iceVenueList.push(item);
+  iceByKey.set(resolved, row);
+  if (!venues.has(resolved)) venues.set(resolved, item);
+}
+const renamedKeys: Record<string, string> = {
+  "c:USENIX ATC": "c:ACM SIGOPS ATC",
+  "c:UbiComp/IMWUT": "c:UbiComp",
+  "c:CASA": "c:CASAXR",
+  "c:RTA": "c:FSCD",
+  "j:IR": "j:（原IR）",
+  "j:Ad hoc Networks": "j:Ad Hoc Networks",
+};
+for (const old of order) {
+  if (iceByKey.has(old.key)) continue;
+  const match = iceByKey.get(renamedKeys[old.key]) ?? ICE_VENUES.find(v => v.kind === old.kind &&
+    (v.name === old.name || v.name === old.abbr || v.evidence?.some(e => e.endsWith(" " + old.name.split("（")[0]))));
+  if (match) iceByKey.set(old.key, match);
 }
 
 /** 全部可选目录条目（选刊下拉用） */
@@ -440,14 +484,14 @@ const ICE_TIERS: TierSpec[] = [
   { id: "tier1", label: "一类目录", levels: ["一类目录"] },
   { id: "A", label: "二类(A)（A-1 ~ A-4）", levels: ["A-1", "A-2", "A-3", "A-4"] },
   { id: "A1", label: "A-1（CCF A 类）", levels: ["A-1"] },
-  { id: "A2", label: "A-2（中科院 1 区）", levels: ["A-2"], journalOnly: true },
-  { id: "A3", label: "A-3（电子学会一类）", levels: ["A-3"] },
+  { id: "A2", label: "A-2（中科院大类 1 区）", levels: ["A-2"], journalOnly: true },
+  { id: "A3", label: "A-3（电子学会推荐一类及以上）", levels: ["A-3"] },
   { id: "A4", label: "A-4（NSREC）", levels: ["A-4"] },
   { id: "B", label: "二类(B)（B-1 ~ B-3）", levels: ["B-1", "B-2", "B-3"] },
   { id: "B1", label: "B-1（CCF B 以上 / CCF T1）", levels: ["B-1"] },
-  { id: "B2", label: "B-2（电子学会二类 / 电子技术通信 T1）", levels: ["B-2"] },
-  { id: "B3", label: "B-3（中科院 2 区）", levels: ["B-3"], journalOnly: true },
-  { id: "base", label: "基本目录", levels: ["基本目录"], noConversion: true },
+  { id: "B2", label: "B-2（电子学会推荐二类及以上 / 电子技术通信 T1）", levels: ["B-2"] },
+  { id: "B3", label: "B-3（中科院大类 1–2 区）", levels: ["B-3"], journalOnly: true },
+  { id: "base", label: "基本目录", levels: ["基本目录"] },
 ];
 
 const ICE_RULES: ProgramRules = {
@@ -490,12 +534,12 @@ const ICE_RULES: ProgramRules = {
         id: "ice-phd-pub-a1-pre",
         kind: "public",
         group: "A",
-        title: "通道③ A-1 单篇 + 预审「优秀」+ 分委会推荐",
+        title: "通道③ A-1 单篇、突出贡献、优秀预审、推荐与审议",
         requirementId: "ice-博士",
         metric: "tierPaper",
         tier: "A1",
         count: 1,
-        desc: "论文条件只看 A-1 单篇。",
+        desc: "一作、学科建设突出贡献、预审 A 且优秀，系所业务主官或学院本方向分委会委员推荐，申请前一季度提请分委会审议并通过。",
       },
       {
         id: "ice-phd-pub-b4",
@@ -517,7 +561,7 @@ const ICE_RULES: ProgramRules = {
         metric: "tierPaperPlusPrize",
         tier: "B",
         count: 3,
-        desc: "论文三篇之外还需专著或奖项。",
+        desc: "另需正式出版学术专著至少 1 部（前 2）或省部级教学科研成果奖至少 1 项（前 3）。",
       },
       {
         id: "ice-phd-pub-project",
@@ -526,7 +570,7 @@ const ICE_RULES: ProgramRules = {
         title: "通道⑥ 重大项目应用 + 联合导师组联名推荐",
         requirementId: "ice-博士",
         metric: "majorProject",
-        desc: "由导师组认定，成果表里不体现。",
+        desc: "相关成果应用于国家、军队（省部级）重大项目或任务，作出重要贡献并获本学科联合导师组联名推荐。",
       },
     ],
     博士提前: [
@@ -538,7 +582,7 @@ const ICE_RULES: ProgramRules = {
         requirementId: "ice-博士（提前）",
         metric: "tier1Paper",
         count: 1,
-        desc: "原文此条引用了计算机学科目录名称，实际执行以学院解释为准。",
+        desc: "校第一单位、本人一作（含共同作者）。原文指计算机科学与技术、软件工程一类目录，向学院确认。",
       },
     ],
     硕士: [
@@ -546,7 +590,7 @@ const ICE_RULES: ProgramRules = {
         id: "ice-ms-basic-paper",
         kind: "basic",
         group: "basic",
-        title: "目录内论文 ≥ 1 篇（本人一作或二作含导师一作）",
+        title: "全文发表或录用 ≥ 1 篇（本人一作或导师、协助导师一作且本人二作）",
         requirementId: "ice-硕士",
         metric: "anyPaper",
         count: 1,
@@ -590,7 +634,7 @@ const ICE_RULES: ProgramRules = {
         title: "公开评阅② 中科院大类 3 区及以上 1 篇",
         requirementId: "ice-硕士",
         metric: "tierPaper",
-        tier: "B2",
+
         count: 1,
         desc: "中科院大类分区 ≤ 3 区。",
       },

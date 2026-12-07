@@ -56,6 +56,13 @@ export interface VenueRow {
   casMajor?: string;
   /** 中国电子学会分级 T1/T2/T3；"" = 不在该目录 */
   csee?: string;
+  /** 电子学会推荐类别，独立于期刊 T 分级。 */
+  cieRank?: 1 | 2 | 3;
+  evidence?: string[];
+  aliases?: string[];
+  /** 有明确来源时才设置，EI 另按单篇核验。 */
+  sciSource?: boolean;
+  cscdCore?: boolean;
   /** CCF《计算领域高质量科技期刊分级目录》T1/T2/T3（仅国内刊） */
   ccfTj?: string;
   /** 最新影响因子（JCR）；未核实留空 */
@@ -535,7 +542,7 @@ const CN_JOURNALS: VenueRow[] = [
     kind: "期刊", cnNo: "43-1067/T",
     fields: ["综合/交叉"],
     ccf: "",
-    note: "本校学报。集成电路学科硕士公开评阅①里明确列了「《国防科技大学学报》1 篇」，是校内认定的快捷通道。",
+    note: "本校学报。集成电路学科硕士公开评阅①里明确列了「《国防科技大学学报》1 篇」，还需核对署名和发表状态。",
   },
   {
     abbr: "微电子学",
@@ -583,7 +590,7 @@ const CN_JOURNALS: VenueRow[] = [
     issn: "1674-733X",
 cas: "2区",
     impact: 5.0,
-    note: "★国内英文信息科学顶刊，CCF 交叉/综合/新兴 A 类——是国内刊体系里唯一进 ABC 目录的。",
+    note: "英文版列于 CCF 交叉/综合/新兴 A 类。中文版单独核对。",
   },
 ];
 
@@ -905,7 +912,7 @@ const CONFERENCES: VenueRow[] = [
     fields: ["电路与系统"],
     ccf: "C",
     ccfDomain: CCF_DOMAIN_ARCH,
-    note: "电路与系统领域规模最大的会议，覆盖广、录用率相对高。CCF 目录中为 C 类（不是 B）。",
+    note: "电路与系统领域规模最大的会议，覆盖广、录用率相对高。",
   },
   {
     abbr: "MWSCAS",
@@ -1149,7 +1156,7 @@ const AI_CONFERENCES: VenueRow[] = [
     fields: ["AI for EDA"],
     ccf: "",
     ccfDomain: CCF_DOMAIN_AI,
-    note: "AI 顶会（官方 CCF 目录未收录，实际影响力与 NeurIPS 同级），AI for EDA 的算法类成果就近可投。",
+    note: "学习表征方向会议，可关注 AI for EDA 算法。",
   },
   {
     abbr: "ICDM",
@@ -1370,14 +1377,14 @@ const FIXES: Record<string, Partial<VenueRow>> = {
   "Nat. Photonics": { impact: 38.1, csee: "T1" },
   "Nat. Mach. Intell.": { cas: "1区", impact: 29.8, csee: "T1" },
   "AEÜ": { csee: "T2" },
-  "DAC": { note: "ACM SIGDA / IEEE CEDA 主办，EDA 领域规模最大、工业界参与度最高的旗舰会，覆盖「RTL 到版图」全流程工具与方法；录用率官方不公布。" },
-  "ICCAD": { note: "IEEE CEDA / ACM SIGDA 主办，EDA 领域第二大旗舰会，Front-End / Back-End / 设计与验证 / 新兴技术并行分轨；录用率官方不公布。" },
+  "DAC": { note: "ACM SIGDA / IEEE CEDA 主办，EDA 领域规模最大、工业界参与度最高的旗舰会，覆盖「RTL 到版图」全流程工具与方法。" },
+  "ICCAD": { note: "IEEE CEDA / ACM SIGDA 主办，EDA 领域第二大旗舰会，Front-End / Back-End / 设计与验证 / 新兴技术并行分轨。" },
   "DATE": { note: "EDAA 主办的欧洲版 DAC，同时收 EDA 与嵌入式/系统层，CfP 范围「从 IC 到大规模分布系统」。" },
   "ASP-DAC": { note: "亚太区 EDA 主会，ACM SIGDA / IEEE CEDA / 亚洲各地区学会联合主办，设有 University LSI Design Contest 与设计竞赛。" },
   "ISPD": { note: "ACM SIGDA 主办的物理设计专会（布局布线、时钟树、时序、功耗完整性、DFM），每年设 ISPD Contest，是 P&R 算法方向最对口的单点会议。" },
   "GLSVLSI": { note: "ACM SIGDA 主办的 VLSI 全栈综合会：电路/微架构、VLSI for AI、CAD（含 P&R/CTS 物理设计）、测试可靠性、后 CMOS、硬件安全都在征稿范围内，是少数同时覆盖「后端 + 测试 + 安全」的 CCF-C 综合会。" },
   "ISLPED": { note: "功耗/能效专会。2026 版分四轨：技术与电路架构、EDA/系统/软件、AI/量子/新兴硬件、工业设计；第 2 轨明确收功耗感知 EDA 与各抽象层的功耗估计优化。" },
-  "NSREC": { note: "IEEE NPSS 主办的辐射效应领域头号会议，TID / SEE / 单粒子 / 辐照测试与加固设计的主渠道；CCF 不覆盖核与空间领域，因此在目录外。" },
+  "NSREC": { note: "IEEE NPSS 主办的辐射效应领域头号会议，TID / SEE / 单粒子 / 辐照测试与加固设计的主渠道，1401 附件单列 A-4。" },
   "ISSCC": { note: "IEEE SSCS 主办，固态电路领域声望最高的会议，工业界芯片成果首选发布地。" },
   "VLSI Symp.": { note: "IEEE SSCS / JSAP 主办，工艺（Technology）与电路（Circuits）双轨，与 ISSCC 同级。" },
   "IOLTS": { note: "在线测试与系统专会，收在线测试、鲁棒性、故障注入、瞬态故障与辐射引发的软错误，对「辐射效应 → 软错误」方向很对口。" },
@@ -1423,10 +1430,16 @@ export function venuesByField(field: FieldTag): VenueRow[] {
 /** 数据来源说明（页面上逐个标出来源与链接） */
 export const VENUE_SOURCES = [
   {
+    id: "cie-meetings",
+    label: "中国电子学会推荐电子信息领域学术会议目录（2022 年试行）",
+    detail: "按原表页码和序号列示。1401 按 I 类匹配 A-3、按 I 或 II 类匹配 B-2，申请时核实适用版本及会名沿革。",
+    url: "https://www.cie.org.cn/static/upload/file/20221202/1669968111348411.pdf",
+  },
+  {
     id: "ccf",
     label: "CCF 推荐国际学术会议和期刊目录",
-    detail: "从 ccf.org.cn 十个领域页面取全量 644 条逐条比对。只收计算机方向，纯电路/器件类本就不在其中。",
-    url: "https://www.ccf.org.cn/Academic_Evaluation/",
+    detail: "1401 采用 2026 年第七版正式 PDF（高校转载），按分表共 681 行。同刊跨领域出现时保留各行出处。",
+    url: "https://lib.zjgsu.edu.cn/_upload/article/files/f5/b1/f4f7201343b88c0f10564f590ebe/854a3c68-36a6-4698-a359-5184d5e30a0c.pdf",
   },
   {
     id: "ccftj",
@@ -1435,38 +1448,50 @@ export const VENUE_SOURCES = [
     url: "https://www.ccf.org.cn/ccftjgjxskwml/",
   },
   {
+    id: "ccftj-pdf",
+    label: "计算领域 2025 分级原表（期刊网站转载）",
+    detail: "按分档、序号、中文名和 CN 核对。第一项 CN 照录原印。",
+    url: "https://www.jcad.cn/supplement/preview/8b5b5a77-b643-4722-afda-2180b8ca7585",
+  },
+  {
     id: "cas",
     label: "中科院文献情报中心期刊分区表（升级版·大类分区）",
-    detail: "只对期刊有效，会议没有分区；未核实的条目留空，页面显示「未知」。",
+    detail: "本站按 ISSN 查询 2025 年大类分区本地副本（ShowJCR 转录）。2026 年起停止更新，申请时请核实学院接受版本。",
     url: "https://www.fenqubiao.com/",
   },
   {
     id: "csee",
     label: "中国电子学会《高质量科技期刊分级目录》（T1/T2/T3）",
     detail:
-      "2026 版覆盖「电子科学与技术 / 信息与通信工程 / 综合」三个子目录（共 368 条，T1 81 / T2 126 / T3 161），「计算机技术」仍是 2022 版（186 条）。注意它不是中文刊目录：T1/T2 里有大量 IEEE Trans.、Nature 子刊。学院原文在集成电路学科的 A-3、B-2 两档引用它。",
+      "2026 版覆盖「电子科学与技术 / 信息与通信工程 / 综合」三个子目录（共 368 条，T1 81 / T2 126 / T3 161），「计算机技术」仍是 2022 版（186 条）。注意它不是中文刊目录：T1/T2 里有大量 IEEE Trans.、Nature 子刊。1401 的 B-2 引用电子通信 T1，硕士公开评阅另含 T2。",
     url: "https://www.cie.org.cn/about_179/",
+  },
+  {
+    id: "cie-named",
+    label: "中国电子学会《电子技术、通信技术领域高质量科技期刊分级目录》",
+    detail: "校标引用此题名。与 2026 年三分表有版差，例如 TVLSI 从 T2 到 T1，半导体学报从 T1 到 T2。请核实申请时所用版本。",
+    url: "https://www.cie.org.cn/list_42/11930.html",
   },
   {
     id: "issn",
     label: "ISSN Portal / Crossref",
-    detail: "刊号逐条核对，用于消除重名歧义（如 TCAS-I 与 TCSVT、TSMC 与半导体制造刊）。",
+    detail: "刊号用于消除重名歧义（如 TCAS-I 与 TCSVT、TSMC 与半导体制造刊）。",
     url: "https://portal.issn.org/",
   },
 ];
 
 /** 容易被误认的条目 */
 export const GOTCHAS: string[] = [
-  "ICCAD 在 CCF 官方目录里是 B 类会议（DAC 才是 A 类）。网上常见的「ICCAD 是 A 类」不对。",
+  "ICCAD 在 CCF 第七版为 B 类，在电子学会试行目录第 5 页为 I 类。1401 可对照 A-3、B-1、B-2，折算仍按 CCF B 核对届次。",
   "JSSC、ISSCC、TED、EDL、TCAS-II 都不在 CCF 目录——CCF 目录不覆盖固态电路与器件方向，不是漏收。",
   "TCAS-I 在 CCF 体系结构领域是 C 类；中科院分区另算。两个口径要分清。",
   "CCF 目录里的 SOCC 是 ACM 云计算会议（B 类），IEEE 的 System-on-Chip Conference 是另一个会议。",
   "CCF 目录里的 TSMC 是 IEEE Trans. on Systems, Man, and Cybernetics: Systems，不是半导体制造期刊。",
-  "ISCAS 在 CCF 目录是 C 类会议，不是 B 类。",
+  "ISCAS 在 CCF 第七版第 7 页列为 B 类，电子学会试行目录第 3 页列为 II 类。",
   "中文刊全部不在国际 ABC 目录，属于 CCF 计算领域 T1/T2/T3 另一套体系，两套不等效。",
   "中国科学：信息科学中文版与英文版 SCIS 口径不同：英文版 SCIS 是 CCF A 类，中文版不是。",
   "NSREC 只在集成电路学科原文里被单列为二类 A-4；计算机学科目录没有这条，跨学科认定时注意。",
-  "集成电路学科硕士公开评阅①里「《国防科技大学学报》1 篇」是校内快捷通道，比投外部期刊容易得多。",
+  "集成电路学科硕士公开评阅①里「《国防科技大学学报》1 篇」须满足基本要求、署名和发表条件。",
   "中国电子学会的分级目录不是中文刊目录：T1/T2 里既有 JSSC、TCAD、TED、TVLSI 等国际期刊，也有电子学报、通信学报等中文刊，按学科一起分级。",
   "中国电子学会目录 2026 版只更新了「电子科学与技术 / 信息与通信工程 / 综合」三个子目录，「计算机技术」还是 2022 版——引用时务必写清版本年份。",
   "计算机学报只出现在电子学会 2022 版「计算机技术」子目录（T1），2026 版合订目录里没有它，别拿最新版去查。",

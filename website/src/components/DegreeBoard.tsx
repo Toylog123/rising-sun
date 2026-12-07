@@ -36,7 +36,7 @@ export function DegreeProgress({ student }: { student: Student }) {
       <div className="flex items-center justify-between gap-2 text-xs font-medium">
         <span className="inline-flex items-center gap-1.5">
           <Award size={13} />
-          {student.degree}毕业要求 · {student.program}
+          {student.degree}成果预核 · {student.program}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <FileText size={12} />
@@ -46,17 +46,13 @@ export function DegreeProgress({ student }: { student: Student }) {
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
         <span className="inline-flex items-center gap-1">
           {audit.basicReady ? <CheckCircle2 size={12} /> : <Circle size={12} />}
-          基本要求{audit.basicReady ? "已达成" : "未达成"}
+          基本要求{audit.basicReady ? "预核达到" : "待补或待核"}
         </span>
         <span className="inline-flex items-center gap-1">
           {audit.publicReady ? <CheckCircle2 size={12} /> : <Circle size={12} />}
-          公开评审{audit.publicReady ? "已满足一条通道" : "尚未满足"}
+          公开评阅{audit.publicReady ? "预核达到" : "待补或待核"}
         </span>
-        {audit.ready && (
-          <span className="inline-flex items-center gap-1 font-semibold">
-            <CheckCircle2 size={12} /> 成果条件已齐
-          </span>
-        )}
+
       </div>
     </div>
   );
@@ -99,13 +95,13 @@ export default function DegreeBoard({ student }: { student: Student }) {
             <AlertTriangle size={16} className="text-warning-ink" />
           )}
           {audit.ready
-            ? `已满足 ${student.degree}毕业的成果条件`
+            ? `${student.degree}基本要求预核达到`
             : audit.basicReady
               ? "基本要求已达成，公开评审通道尚未满足"
-              : "基本要求尚未达成"}
+              : "基本要求待补或待核"}
         </div>
         <p className="mt-1 text-xs text-muted">
-          按 {student.program} · {student.degree} 的学院目录判定，不含学位论文本身。
+          按 {student.program} · {student.degree} 已记录信息估算。1401 旧记录需在成果编辑页补核状态和凭据。
         </p>
       </div>
 
@@ -137,7 +133,7 @@ export default function DegreeBoard({ student }: { student: Student }) {
 
       {/* 公开评审 */}
       <section>
-        <h4 className="text-sm font-semibold text-ink mb-2">公开评审通道（满足任一条即可）</h4>
+        <h4 className="text-sm font-semibold text-ink mb-2">公开评阅通道（先满足基本要求，再任选一条）</h4>
         <div className="space-y-1.5">
           {audit.publicGroups.map((g) => (
             <div
@@ -147,7 +143,7 @@ export default function DegreeBoard({ student }: { student: Student }) {
               }`}
             >
               <p className="text-xs font-semibold text-muted mb-1">
-                {g.group === "A" ? "A 档通道" : g.group === "B" ? "B 档通道" : "其他通道"}
+                {g.group === "任选" ? "公开评阅" : g.group === "A" ? "A 档通道" : g.group === "B" ? "B 档通道" : "其他通道"}
                 {g.ready && <span className="ml-2 text-success-ink">已满足</span>}
               </p>
               <div className="space-y-1">
@@ -159,7 +155,7 @@ export default function DegreeBoard({ student }: { student: Student }) {
                       ) : (
                         <Circle size={13} className="mt-0.5 text-line-strong shrink-0" />
                       )}
-                      <span className="text-xs text-ink">{r.rule.title}</span>
+                      <span className="text-xs text-ink">{r.rule.title} · {r.rule.desc}</span>
                     </div>
                     <span className="shrink-0 text-xs text-faint">{r.progress}</span>
                   </div>
@@ -190,11 +186,11 @@ export default function DegreeBoard({ student }: { student: Student }) {
                         : "bg-accent/10 text-accent"
                     }`}
                   >
-                    {levelLabel(p.level)}
+                    {student.program === "集成电路科学与工程" && p.level === "非目录" ? "待核" : levelLabel(p.level)}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-faint">
-                  {p.paper.venue} · {p.paper.year} · 等效 {p.weight} 篇
+                  {p.paper.venue} · {p.paper.year} · 折算系数 {p.weight}
                   {p.reasons.length > 0 && ` · ${p.reasons.join("；")}`}
                 </p>
               </div>

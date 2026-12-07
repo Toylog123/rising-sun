@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { venueList } from "@/data/degreeAwards";
+import { venueList, venueByKey } from "@/data/degreeAwards";
 
 interface VenuePickerProps {
   kind: "期刊" | "会议";
@@ -9,6 +9,7 @@ interface VenuePickerProps {
   onChange: (key: string, v: { name: string; kind: "期刊" | "会议" }) => void;
   className: string;
   placeholder?: string;
+  options?: typeof venueList;
 }
 
 /**
@@ -18,25 +19,25 @@ interface VenuePickerProps {
  * 所以做成「搜索框 + 结果列表」，只在输入后才渲染候选。
  */
 export default function VenuePicker({
-  kind, value, onChange, className, placeholder,
+  kind, value, onChange, className, placeholder, options = venueList,
 }: VenuePickerProps) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
 
-  const selected = value ? venueList.find((v) => v.key === value) : undefined;
+  const selected = value ? options.find((v) => v.key === value) ?? venueByKey.get(value) : undefined;
 
   const matches = useMemo(() => {
     const key = q.trim().toLowerCase();
-    const pool = venueList.filter((v) => v.kind === kind);
+    const pool = options.filter((v) => v.kind === kind);
     if (!key) return pool.slice(0, 30);
     return pool
       .filter(
         (v) =>
           v.abbr.toLowerCase().includes(key) ||
-          v.name.toLowerCase().includes(key),
+          v.name.toLowerCase().includes(key) || v.aliases?.toLowerCase().includes(key),
       )
       .slice(0, 30);
-  }, [q, kind]);
+  }, [q, kind, options]);
 
   return (
     <div className="relative">

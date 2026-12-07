@@ -4,13 +4,13 @@ import {
   GraduationCap, BookOpen, Lightbulb, Trophy, UserCheck, Sparkles,
 } from "lucide-react";
 import {
-  useAchievementStore, type Achievement, type AchievementCategory,
+  useAchievementStore, type Achievement, type IceEvidence, type AchievementCategory,
   JCR_OPTIONS, CAS_OPTIONS, PATENT_STATUS, AWARD_LEVELS, AUTHOR_ROLE_OPTIONS,
   type JcrZone, type CasZone, type PatentStatus, type AuthorRole,
 } from "@/store/achievements";
 import { confirmDialog } from "@/store/ui";
 import { useTaskStore } from "@/store/tasks";
-import { venueList, PROGRAM_RULES, type AchievementLevel, levelLabel } from "@/data/degreeAwards";
+import { iceVenueList, venueByKey, PROGRAM_RULES, type AchievementLevel, levelLabel } from "@/data/degreeAwards";
 import VenuePicker from "@/components/VenuePicker";
 import { useConfirmClose } from "@/hooks/useConfirmClose";
 
@@ -56,6 +56,7 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
   const [paperCorrText, setPaperCorrText] = useState("");
   const [authorRole, setAuthorRole] = useState<AuthorRole | "">("一作");
   const [coAuthor, setCoAuthor] = useState(false);
+  const [ice, setIce] = useState<IceEvidence>({});
   const [bestPaper, setBestPaper] = useState(false);
   const [largeConference, setLargeConference] = useState(false);
   const [paperLevel, setPaperLevel] = useState<AchievementLevel | "">("");
@@ -74,6 +75,7 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
 
   useEffect(() => {
     if (!open) return;
+    setIce(initial?.ice ?? {});
     if (initial) {
       setCategory(initial.category);
       setYear(initial.year);
@@ -86,7 +88,7 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
         setPaperTitle(initial.title);
         setPaperVenue(initial.venue);
         setPaperVenueKey(initial.venueKey ?? "");
-        setPaperVenueKind(initial.venueKind ?? "期刊");
+        setPaperVenueKind(venueByKey.get(initial.venueKey ?? "")?.kind ?? initial.venueKind ?? "期刊");
         setPaperJcr(initial.jcr ?? "");
         setPaperCas(initial.cas ?? "");
         setPaperCorrText(initial.correspondingAuthors?.join("、") ?? "");
@@ -154,20 +156,11 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
     message: "新增/编辑的内容还没保存，关闭后需要重新填写。",
   });
 
-  // 选中目录条目后自动带出全称
-  useEffect(() => {
-    if (!paperVenueKey) return;
-    const v = venueList.find((x) => x.key === paperVenueKey);
-    if (v) {
-      setPaperVenue(v.name);
-      setPaperVenueKind(v.kind);
-    }
-  }, [paperVenueKey]);
-
   if (!open) return null;
 
   // 当前归属学生的学科，用于提示这套目录会按哪套规则判定
   const ownerStudent = members.find((m) => m.name === owner && m.role !== "teacher");
+  const isIce = ownerStudent?.program === "集成电路科学与工程";
   const programHint = ownerStudent?.program ? PROGRAM_RULES[ownerStudent.program] : undefined;
 
   const submit = () => {
@@ -186,6 +179,7 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
     }
 
     const base = {
+      ice: Object.keys(ice).length ? ice : undefined,
       year,
       authors,
       owner: owner.trim(),
@@ -323,7 +317,7 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
                   成果归属人
                 </span>
               </label>
-              <select value={owner} onChange={(e) => setOwner(e.target.value)} className={field}>
+              <select value={owner} onChange={(e) => { setOwner(e.target.value); setIce({}); }} className={field}>
                 <option value="">选择成员</option>
                 {members
                   .filter((m) => m.status !== "已毕业")
@@ -413,6 +407,9 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
                       key={k}
                       type="button"
                       onClick={() => {
+                        setIce({});
+                        setPaperLevel("");
+                        setPaperCas("");
                         setPaperVenueKind(k);
                         setPaperVenueKey("");
                       }}
@@ -436,16 +433,25 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
                   </span>
                 </label>
                 <VenuePicker
+                  options={isIce ? iceVenueList : undefined}
                   kind={paperVenueKind}
                   value={paperVenueKey}
                   onChange={(key, v) => {
                     setPaperVenueKey(key);
-                    if (key) setPaperVenue(v.name);
+                    setPaperCas("");
+                    setBestPaper(false);
+                    setLargeConference(false);
+                    setPaperLevel("");
+                    setIce({});
+                    if (key) {
+                      setPaperVenue(v.name);
+                      setPaperVenueKind(v.kind);
+                    }
                   }}
                   className={field}
                 />
                 <p className={hint}>
-                  选目录条目后，系统按 CCF / 中科院分区 / CCF 高质量科技期刊 / 一类目录自动判定等级。
+                  选刊会后按学科匹配目录。1401 还需在下方核实发表、检索和当届折算条件。
                 </p>
               </div>
 
@@ -475,18 +481,18 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
                     <option value="">未填</option>
                     {AUTHOR_ROLE_OPTIONS.map((r) => (
                       <option key={r} value={r}>
-                        {r}
+                        {isIce && r === "导师一作本人二作" ? "导师或封面所列协助导师一作、本人二作" : r}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className={label}>等级兜底（目录外时手填）</label>
+                  <label className={label}>补充档位（按凭据手填）</label>
                   <select
                     value={paperLevel}
                     onChange={(e) => setPaperLevel(e.target.value as AchievementLevel | "")}
                     className={field}
-                    disabled={Boolean(paperVenueKey)}
+                    disabled={Boolean(paperVenueKey) && !isIce}
                   >
                     <option value="">自动判定</option>
                     {MANUAL_LEVEL_OPTIONS.map((l) => (
@@ -499,6 +505,24 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
               </div>
 
               <div className="flex flex-wrap gap-x-5 gap-y-2">
+                {isIce && <div className="w-full space-y-2">
+                  <select className={field} value={ice.status ?? ""} aria-label="论文状态"
+                    onChange={e => setIce({ ...ice, status: e.target.value as IceEvidence["status"], verified: false })}>
+                    <option value="">状态待核</option><option>录用</option><option>发表</option>
+                  </select>
+                  <label className={check}><input type="checkbox" checked={!!ice.indexed}
+                    onChange={e => setIce({ ...ice, indexed: e.target.checked })} />
+                    已核实基本目录（CSCD 非扩展、SCI 源刊或单篇已 EI）</label>
+                  <label className={check}><input type="checkbox" checked={!!ice.verified}
+                    onChange={e => setIce({ ...ice, verified: e.target.checked })} />
+                    已核对正式出版载体、全文状态、相关性、校第一单位、署名及共作同意与唯一使用、预警和特殊刊期、申请时目录及折算条件。凭据可记入备注。</label>
+                  {bestPaper && <label className={check}><input type="checkbox" checked={!!ice.bestAtMostThree}
+                    onChange={e => setIce({ ...ice, bestAtMostThree: e.target.checked })} />
+                    该届最佳论文总数 ≤3（符合时计 1.5 篇）</label>}
+                  <label className={check}><input type="checkbox" checked={!!ice.featured}
+                    onChange={e => setIce({ ...ice, featured: e.target.checked })} />
+                    已核实为 CCF A 或中科院大类一区 TOP 期刊封面、亮点文章</label>
+                </div>}
                 <label className={check}>
                   <input
                     type="checkbox"
@@ -515,7 +539,7 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
                     onChange={(e) => setBestPaper(e.target.checked)}
                     className="h-4 w-4 rounded border-line text-accent"
                   />
-                  CCF A/B 会议最佳论文（×1.5）
+                  CCF A/B 会议最佳论文
                 </label>
                 <label className={check}>
                   <input
@@ -524,7 +548,7 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
                     onChange={(e) => setLargeConference(e.target.checked)}
                     className="h-4 w-4 rounded border-line text-accent"
                   />
-                  当年录用 ≥500 篇的会议（×0.7）
+                  CCF A/B 会议当年录用 ≥500 篇（最佳论文免降）
                 </label>
               </div>
 
@@ -609,6 +633,9 @@ export default function AchievementEditor({ open, initial, onClose }: Achievemen
                       </option>
                     ))}
                   </select>
+                  {isIce && <label className={check}><input type="checkbox" checked={!!ice.verified}
+                    onChange={e => setIce({ ...ice, verified: e.target.checked })} />
+                    已核实为相关发明专利、校第一完成单位、本人前 2 且仅本人用于申请</label>}
                 </div>
               </div>
             </>

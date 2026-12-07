@@ -469,6 +469,16 @@ export const TIER1_JOURNALS: OfficialJournal[] = [
   { index: 13, cn: "Science Robotics", en: "Science Robotics", indexDb: "SCI", note: "ISSN 2470-9476" },
 ];
 
+export const ICE_NOTES = [
+  "依据校学位办《各学科专业紧密相关成果标准》（2025 版）第 1–3、213–218 页。2025 级起执行，2024 级及以前可选旧版。成果须在攻读期间取得，与学位论文或实践成果紧密相关。1401 按申请学位时目录版本认定。",
+  "附件一类逐名列 13 刊。二类 A-1 为 CCF A，A-2 为中科院大类 1 区，A-3 为电子学会推荐一类及以上，A-4 单列 IEEE NSREC。B-1 为 CCF A/B 或计算 T1，B-2 为电子学会推荐二类及以上或电子通信 T1，B-3 为大类 1–2 区。",
+  "基本目录须为 CSCD 来源刊（排除扩展版）、SCI 源刊，或论文已被 EI 检索。逐篇核对申请时状态。预警名单期间发表的论文排除。特刊、专刊、增刊、副刊等一般排除，同等水平的特刊或专刊须经分委会认可。",
+  "同一成果仅供一人申请本校学位，共作需其余全体作者同意。共同一作原则限用 1 篇。一类成果如需放宽论文数量或共一篇数，须向学院确认。协助导师须列入论文封面。",
+  "CCF A/B 会议当年录用达到 500 篇（含）按 0.7 篇。最佳论文免降，该届最佳论文不超过 3 篇时按 1.5 篇。CCF A 期刊或中科院一区 TOP 期刊的封面、亮点文章按 1.5 篇。多条命中只计同一篇。",
+  "第 3 页规定，在线提供源刊和在线出版证明，刊出提供封面和目录，检索提供检索证明，均附首页复印件。专利附证书，专著附封面、扉页、版权页、目录和承担章节首页。审核可要求补证。",
+  "第 217 页第 12 项原印 Nature Computional Science，检索用 Nature Computational Science。第 13 项 Nature Machine Intelligence 原印 8588-5839，出版方登记 2522-5839。",
+];
+
 export const venueGuides: VenueGuide[] = [
   {
     id: "cs",
@@ -724,31 +734,25 @@ export const venueGuides: VenueGuide[] = [
     name: "集成电路科学与工程",
     unit: "计算机学院",
     tagline: "面向 FPGA、电路与系统、可靠性加固的学科口径",
-    disclaimer: DISCLAIMER,
-    updatedAt: UPDATED_AT,
+    disclaimer: "依据《各学科专业紧密相关成果标准》（2025 版）第 1–3、213–218 页。外部目录按申请学位时版本复核。",
+    updatedAt: "2026-12-04",
     requirements: [
       {
         degree: "博士",
-        basic:
-          "本人一作、以国防科大第一单位，在本学科紧密相关成果范围目录发表论文 ≥ 2 篇。评阅方式为双盲评阅。",
         id: "ice-博士",
-        publicReview:
-          "满足基本要求后，全部成果符合下列之一：① 一类目录 1 篇（一作或通信，含共同作者）；② 二类(A) 2 篇；③ 二类(A) A-1 单篇 + 预审 A「优秀」+ 分委会推荐；④ 二类(B) 4 篇；⑤ 二类(B) 3 篇 + 专著（前 2）/ 省部级奖（前 3）；⑥ 重大项目应用 + 联合导师组联名推荐。",
+        basic: "双盲评阅。本人一作、国防科技大学第一单位，在 1401 目录发表与学位论文紧密相关的论文至少 2 篇。须公开发表（含在线），仅录用不计。申请学位及公开评阅所用成果均须满足申请时基本目录的发表和检索状态。",
+        publicReview: "满足基本要求后，六选一。① 一类至少 1 篇，校第一完成单位，本人一作或通信作者（均含共同）。② 一作二类 A 2 篇。③ 一作 A-1 1 篇且对学院相关学科建设有突出贡献，预审 A、结论优秀，由系所业务主官或学院本方向分委会委员推荐，在申请学位前一季度提请分委会审议并通过。④ 一作二类 B 4 篇。⑤ 一作二类 B 3 篇，另有正式出版学术专著至少 1 部（前 2）或省部级教学科研成果奖至少 1 项（前 3）。⑥ 紧密相关研究成果在国家、军队（省部级）重大项目或任务中应用，作出重要贡献，获本学科联合导师组联名推荐。",
       },
       {
         degree: "博士（提前）",
-        basic:
-          "满足基本要求的基础上，本人一作（含共同作者）、以国防科大为第一单位，在目录（一类目录）发表 1 篇及以上。",
         id: "ice-博士（提前）",
-        note: "原文此条写的是「计算机科学与技术、软件工程学科紧密相关成果范围目录（一类目录）」，与本学科目录不一致，实际执行请以学院解释为准。",
+        basic: "满足博士基本要求后，本人一作（含共同作者）、校第一单位，发表一类论文至少 1 篇。第 214 页原文指向计算机科学与技术、软件工程学科的一类目录，适用目录请向学院确认。",
       },
       {
         degree: "硕士",
-        basic:
-          "至少 1 篇本人一作或二作（导师 / 协助导师一作）、以国防科大为第一单位，在正式出版期刊或会议论文集全文发表（含在线发表）或录用；或以国防科大为第一完成单位 + 授权发明专利 1 项（前 2）/ 专著 1 部（前 3）。",
         id: "ice-硕士",
-        publicReview:
-          "满足基本要求后，全部成果符合下列之一：① CCF 推荐目录 / CCF 高质量科技期刊 T1、T2 / 中国电子学会《电子技术、通信技术领域高质量科技期刊分级目录》T1、T2 / 《国防科技大学学报》1 篇；② 中科院大类 3 区及以上 1 篇。",
+        basic: "双盲评阅，三选一。① 校第一单位，本人一作或导师、协助导师一作且本人二作，在正式出版学术期刊或会议论文集全文发表（含在线）或录用至少 1 篇。② 校第一完成单位，已授权发明专利至少 1 项（前 2）。③ 校第一完成单位，正式出版学术专著至少 1 部（前 3）。",
+        publicReview: "满足基本要求后，校第一单位，本人一作或导师、协助导师一作且本人二作（含共同作者），发表 1 篇。① CCF 国际推荐目录任一级、计算或电子通信分级 T1/T2、《国防科技大学学报》任选其一。② 或中科院大类 1–3 区期刊。协助导师须列入学位论文封面。",
       },
     ],
     levelMap: [
@@ -824,168 +828,22 @@ export const venueGuides: VenueGuide[] = [
         ],
       },
     ],
-    lists: [
-      {
-        title: "A 档：CCF A 类 + 电子学会一类 + NSREC",
-        desc: "本学科 A-1 只需 CCF A 类，不要求中科院 1 区 Top，因此 DAC 直接可用；ICCAD 为 CCF B 类会议，属 B-1；NSREC 是本方向独有的 A-4 通道。",
-        rows: [
-          ...CCF_A,
-          {
-            name: "IEEE Nuclear & Space Radiation Effects Conference",
-            abbr: "NSREC",
-            kind: "会议",
-            db: "IEEE/EI",
-            level: "A-4",
-            difficulty: "较难",
-            note: "辐射效应领域顶会，每年 7 月举办；SEU / 单粒子效应加固方向的必投会议，A-4 专属通道。",
-          },
-        ],
-      },
-      {
-        title: "A-2 / B-3：中科院 1 区与 2 区期刊",
-        desc: "按中科院分区即可计入，不需 CCF 类身份。JSSC 需流片，多数算法方向不匹配。",
-        rows: [...ICECE_JOURNALS, ...ARCH_B.filter((r) => r.kind === "期刊")],
-      },
-      {
-        title: "B-2：电子学会推荐与电子通信 T1",
-        desc: "集成电路学科的专属低门槛通道，中文期刊与国内会议多落在这里。",
-        rows: [
-          {
-            name: "电子学报",
-            abbr: "—",
-            kind: "期刊",
-            db: "CSCD/EI",
-            level: "B-2",
-            difficulty: "中等",
-            note: "中国电子学会主办的中文权威期刊，通常落在电子学会二类或电子通信 T1 内。",
-          },
-          {
-            name: "半导体学报（Journal of Semiconductors）",
-            abbr: "JOS",
-            kind: "期刊",
-            db: "SCI",
-            level: "B-2",
-            difficulty: "中等",
-            note: "半导体器件与工艺方向中文期刊，英文版被 SCI 收录。",
-          },
-          {
-            name: "微电子学",
-            abbr: "—",
-            kind: "期刊",
-            db: "CSCD",
-            level: "B-2",
-            difficulty: "较易",
-            note: "中文核心期刊，成本低、周期可控。",
-          },
-          {
-            name: "中国科学：信息科学",
-            abbr: "—",
-            kind: "期刊",
-            db: "CSCD/EI",
-            level: "B-2",
-            difficulty: "较难",
-            note: "中文旗舰期刊，CSCD + EI 收录。",
-          },
-        ],
-      },
-      {
-        title: "基本目录：CSCD / SCI / EI",
-        desc: "仅用于满足「基本要求」的 2 篇论文门槛。",
-        rows: [
-          {
-            name: "中国科学引文数据库（CSCD）来源期刊",
-            abbr: "CSCD",
-            kind: "期刊",
-            db: "CSCD",
-            level: "基本目录",
-            difficulty: "中等",
-            note: "不含扩展版。",
-          },
-          {
-            name: "SCI 源刊",
-            abbr: "SCI",
-            kind: "期刊",
-            db: "SCI",
-            level: "基本目录",
-            difficulty: "较难",
-            note: "只要在 SCI 收录范围内即可满足基本要求，不区分分区。",
-          },
-          {
-            name: "EI 检索论文",
-            abbr: "EI",
-            kind: "会议",
-            db: "EI",
-            level: "基本目录",
-            difficulty: "中等",
-            note: "EI 检索的会议或期刊论文均可计入基本要求。",
-          },
-        ],
-      },
-    ],
-    recommendations: [
-      {
-        tier: "第一梯队（冲 A 档）",
-        purpose: "本组方向最容易摸到 A 档的三条路",
-        items: [
-          CCF_A[0],
-          CCF_A[1],
-          {
-            name: "IEEE Nuclear & Space Radiation Effects Conference",
-            abbr: "NSREC",
-            kind: "会议",
-            db: "IEEE/EI",
-            level: "A-4",
-            difficulty: "较难",
-            note: "A-4 专属通道，SEU 方向最对口；博士 B 档走到 A 档的捷径。",
-          },
-        ],
-      },
-      {
-        tier: "第二梯队（A-2 / B-1 主力）",
-        purpose: "按中科院 1 区或 CCF B 类稳定产出",
-        items: [
-          ICECE_JOURNALS[0],
-          ARCH_B[1],
-          ARCH_B[2],
-          ARCH_B[3],
-          ARCH_B[0],
-        ],
-      },
-      {
-        tier: "第三梯队（B-2 / B-3）",
-        purpose: "中文期刊与 2 区期刊，成本低、周期可控",
-        items: [
-          ICECE_JOURNALS[1],
-          ICECE_JOURNALS[2],
-          ICECE_JOURNALS[3],
-          ICECE_JOURNALS[4],
-          ARCH_B[9],
-        ],
-      },
-    ],
-    caveats: [
-      "本学科 A-1 只要求「CCF 推荐 A 类会议或期刊」，**不要求**中科院 1 区 Top，比计算机学科的 A-1 门槛低，DAC / ICCAD 可直接算 A-1。",
-      "A-4（NSREC）是本学科独有的通道，辐射效应方向的最优解；配套期刊是 IEEE Transactions on Nuclear Science。",
-      "博士公开评阅第 5 条是「二类(B) 3 篇 + 专著 / 省部级奖」，比计算机学科的「B-1 两篇 + 专著奖」更宽，但要求 B 档总数 3 篇。",
-      "提前申请学位条款照录了「计算机科学与技术、软件工程学科」目录名称，与本学科不一致，以学院解释为准。",
-      "折算规则、共同作者限制、预警名单与计算机学科相同，见页面上方通用说明。",
-    ],
+    // 逐刊会清单统一由 iceCatalog 与 iceGrades 计算，避免手写档位失同步。
+    lists: [],
+    recommendations: [],
+    caveats: ICE_NOTES,
     official: {
       tier1: [{
         title: "一类目录（紧密相关成果范围目录 一类，13 本）",
-        desc: "与计算机学科基本相同的一类目录 13 本顶刊，博士公开评阅第 ① 条要求在此发表 1 篇。",
-        rows: TIER1_JOURNALS,
+        desc: "按 1401 附件第 217 页原序列示。第 12、13 项保留原印信息和规范检索写法。",
+        rows: [1, 2, 4, 5, 6, 7, 8, 13, 9, 10, 3, 11, 12].map((n, i) => ({ ...TIER1_JOURNALS[n - 1], index: i + 1, indexDb: "SCI" })),
       }],
       ccfTj: [{
         title: "CCF《计算领域高质量科技期刊分级目录》(2025)",
         desc: "CCF 官方全量：T1 类 19 本、T2 类 22 本、T3 类 27 本，按拼音 / 英文名称排序。原文中「CCF 高质量科技期刊 T1、T2」即引用此目录。",
         rows: ccfTjJournals.map((j) => ({ index: j.index, cn: j.cn, en: j.en, indexDb: j.lang + " · " + j.cnNo + " · " + j.tier, note: j.host })),
       }],
-      ccfRank: [{
-        title: "C 类及以上会议（含 ASP-DAC / FPL / ICCD，本学科 B-1 起算）",
-        desc: "本学科 A-1 只需 CCF A 类（DAC、TCAD）；B-1 需 CCF B 类以上，ICCAD、FPGA、DATE、ICCD、ITC、TVLSI、TODAES 均可计入。",
-        rows: [...CCF_A, ...ARCH_B.filter((r) => r.kind === "会议")],
-      }],
+
     },
   },
 

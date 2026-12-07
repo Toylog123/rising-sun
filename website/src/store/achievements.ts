@@ -28,7 +28,16 @@ export type AuthorRole = (typeof AUTHOR_ROLE_OPTIONS)[number];
 export const isAuthorRole = (v: unknown): v is AuthorRole =>
   typeof v === "string" && (AUTHOR_ROLE_OPTIONS as readonly string[]).includes(v);
 
+export interface IceEvidence {
+  status?: "录用" | "发表";
+  verified?: boolean;
+  indexed?: boolean;
+  bestAtMostThree?: boolean;
+  featured?: boolean;
+}
+
 interface AchievementBase {
+  ice?: IceEvidence;
   id: string;
   category: AchievementCategory;
   year: string;          // YYYY
@@ -101,6 +110,7 @@ const seedAchievements = (seed.achievements as Achievement[]) ?? [];
 
 /** 远端 JSON 里任意形态的成果对象（兼容旧数据缺字段） */
 type RawAchievement = {
+  ice?: IceEvidence;
   id?: string;
   category?: string;
   year?: string;
@@ -139,6 +149,7 @@ function normalizeAchievements(raw: unknown): Achievement[] {
   if (!Array.isArray(raw)) return [];
   return raw.map((a: RawAchievement) => {
     const base = {
+      ice: a.ice,
       id: a.id ?? `ach-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       year: a.year ?? a.date?.slice(0, 4) ?? new Date().getFullYear().toString(),
       authors: Array.isArray(a.authors) ? a.authors : [],
