@@ -86,7 +86,10 @@ interface TaskState {
 
   // 手动同步：未提交的改动
   dirtyTaskIds: string[];        // 已改但未推送的任务 ID
-  progressBases: Record<string, TaskUpdate[]>; // 第一次修改前的进展，用于合并同一任务的并发改动
+  deletedTaskIds: string[];      // 已在本地永久删除，等待同步
+  publishedTaskIds: string[];    // 区分远端已删除与尚未首次提交的任务
+  taskBases: Record<string, Task>; // 待同步任务的修改前快照
+  progressBases: Record<string, TaskUpdate[]>; // 兼容旧版本已持久化的进展快照
   dirtyMembers: string[];        // 已改但未推送的学生姓名
   dirtyAdvisor: boolean;         // advisor 是否改动
   isPushing: boolean;            // 是否正在 pushAll
@@ -225,6 +228,29 @@ function mergeTaskProgress(base: TaskUpdate[], local: TaskUpdate[], remote: Task
   }));
 }
 
+function rememberTaskBase(state: Pick<TaskState, "taskBases" | "progressBases">, task: Task) {
+  if (Object.prototype.hasOwnProperty.call(state.taskBases, task.id)) return state.taskBases;
+  return {
+    ...state.taskBases,
+    [task.id]: { ...task, updates: state.progressBases[task.id] ?? task.updates },
+  };
+}
+
+function mergeTaskFields(base: Task, local: Task, remote: Task): Task {
+  const assigneesChanged = local.assignees.length !== base.assignees.length ||
+    local.assignees.some((name, index) => name !== base.assignees[index]);
+  return {
+    ...remote,
+    title: local.title !== base.title ? local.title : remote.title,
+    advisor: local.advisor !== base.advisor ? local.advisor : remote.advisor,
+    createdAt: local.createdAt !== base.createdAt ? local.createdAt : remote.createdAt,
+    assignees: assigneesChanged ? local.assignees : remote.assignees,
+    archived: Boolean(local.archived) !== Boolean(base.archived) ? local.archived : remote.archived,
+    removedAt: local.removedAt !== base.removedAt ? local.removedAt : remote.removedAt,
+    updates: mergeTaskProgress(base.updates, local.updates, remote.updates),
+  };
+}
+
 /** 字段英文名 → 中文友好名（用于推送历史/日志显示） */
 const FIELD_CN: Record<string, string> = {
   name: "姓名",
@@ -277,6 +303,7 @@ export const useTaskStore = create<TaskState>()(
 
           let sha = state.remoteSha;
           let sentSummary = state.pendingSummary;
+          let sentDeletedIds = new Set(state.deletedTaskIds);
           const maxAttempts = 3;
           for (let attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
@@ -286,12 +313,26 @@ export const useTaskStore = create<TaskState>()(
               const current = get();
               const sentTasksById = new Map(data.tasks.map((task) => [task.id, task]));
               const currentTasksById = new Map(current.tasks.map((task) => [task.id, task]));
+              const currentDeletedIds = new Set(current.deletedTaskIds);
+              const deletedTaskIds = current.deletedTaskIds.filter((id) => !sentDeletedIds.has(id) || sentTasksById.has(id));
+              const remainingDeletedIds = new Set(deletedTaskIds);
               const progressBases = { ...current.progressBases };
               for (const id of Object.keys(progressBases)) {
                 const sentTask = sentTasksById.get(id);
                 if (!sentTask) continue;
                 if (currentTasksById.get(id) === sentTask) delete progressBases[id];
                 else progressBases[id] = sentTask.updates;
+              }
+              const taskBases = { ...current.taskBases };
+              for (const id of Object.keys(taskBases)) {
+                const sentTask = sentTasksById.get(id);
+                if (currentDeletedIds.has(id)) {
+                  if (!remainingDeletedIds.has(id)) delete taskBases[id];
+                  else if (sentTask) taskBases[id] = sentTask;
+                } else if (sentTask) {
+                  if (currentTasksById.get(id) === sentTask) delete taskBases[id];
+                  else taskBases[id] = sentTask;
+                }
               }
               const record: PushRecord = {
                 ts: Date.now(),
@@ -307,8 +348,11 @@ export const useTaskStore = create<TaskState>()(
                 // 只清掉"本次推送带过去"的那些 dirty 标记。
                 // 推送往返这段时间里新产生的改动不在 data 快照里，
                 // 无条件清空会让它们变成永远推不上去的幽灵改动。
+                deletedTaskIds,
+                publishedTaskIds: [...new Set([...current.publishedTaskIds, ...sentTasksById.keys()])],
+                taskBases,
                 dirtyTaskIds: current.dirtyTaskIds.filter((id) =>
-                  !sentTasksById.has(id) || currentTasksById.get(id) !== sentTasksById.get(id),
+                  currentDeletedIds.has(id) ? remainingDeletedIds.has(id) : currentTasksById.get(id) !== sentTasksById.get(id),
                 ),
                 progressBases,
                 dirtyMembers: get().dirtyMembers.filter((n) => !state.dirtyMembers.includes(n)),
@@ -330,18 +374,23 @@ export const useTaskStore = create<TaskState>()(
                 const fresh = await fetchTasks(get().ghToken);
                 // 同样走合并，保住本地未推送的改动；并且要用合并后的快照重试，
                 // 否则重试推的还是第一次那份旧快照，会把协作者的修改覆盖掉。
-                const merged = mergeRemote(fresh.data);
+                const { skipped, mergedCount, ...merged } = mergeRemote(fresh.data);
                 set({
-                  tasks: merged.tasks,
-                  progressBases: merged.progressBases,
-                  members: merged.members,
-                  advisor: merged.advisor,
+                  ...merged,
                   remoteSha: fresh.sha,
                 });
+                if (skipped) {
+                  showToast({ kind: "info", message: "部分任务已在其他设备恢复或删除，已保留远端状态。" });
+                }
+                if (!mergedCount) {
+                  set({ syncStatus: "ready", isPushing: false, lastSyncedAt: Date.now(), pendingSummary: [] });
+                  return;
+                }
                 data.tasks = merged.tasks;
                 data.members = merged.members;
                 data.advisor = merged.advisor;
                 sentSummary = get().pendingSummary;
+                sentDeletedIds = new Set(get().deletedTaskIds);
                 sha = fresh.sha;
                 continue;
               }
@@ -372,52 +421,69 @@ export const useTaskStore = create<TaskState>()(
       let pullTimer: ReturnType<typeof setTimeout> | null = null;
       let pulling = false;
 
-      /**
-       * 把远端数据落到本地，但**绝不丢弃本地未推送的改动**。
-       * 等价于 git rebase：远端新增/他人改动正常进入，
-       * 本地标脏的条目重新盖回远端结果之上（含远端还没有的本地新建条目）。
-       * 返回是否发生了合并，供调用方决定要不要提示 / 补推送。
-       */
+      /** 按任务的修改前快照合并字段，远端永久删除优先于旧客户端的修改。 */
       const mergeRemote = (raw: RemoteData) => {
-        const remoteTasks = normalizeTasks(raw.tasks, raw.advisor);
-        const remoteMembers = normalizeMembers(raw.members);
-
         const before = get();
+        const remote = normalizeTasks(raw.tasks, raw.advisor);
+        const remoteById = new Map(remote.map((task) => [task.id, task]));
+        const wasPublished = new Set(before.publishedTaskIds);
+        const deletedIds = new Set(before.deletedTaskIds);
         const dirtyIds = new Set(before.dirtyTaskIds);
-        const dirtyNames = new Set(before.dirtyMembers);
-        const dirtyCount = dirtyIds.size + dirtyNames.size + (before.dirtyAdvisor ? 1 : 0);
-        if (dirtyCount === 0) {
-          return { tasks: remoteTasks, members: remoteMembers, advisor: raw.advisor, progressBases: {}, mergedCount: 0 };
+        const taskBases = { ...before.taskBases };
+        const progressBases = { ...before.progressBases };
+        let skipped = 0;
+
+        for (const id of dirtyIds) {
+          const task = remoteById.get(id);
+          const cancelDeletion = deletedIds.has(id) && task && !task.archived && taskBases[id]?.archived;
+          const deletedRemotely = !deletedIds.has(id) && !task && wasPublished.has(id);
+          if (!cancelDeletion && !deletedRemotely) continue;
+          dirtyIds.delete(id);
+          deletedIds.delete(id);
+          delete taskBases[id];
+          delete progressBases[id];
+          skipped += 1;
         }
 
-        const localTaskById = new Map(before.tasks.map((t) => [t.id, t]));
-        const remoteTaskIds = new Set(remoteTasks.map((t) => t.id));
-        const progressBases = { ...before.progressBases };
+        const localTaskById = new Map(before.tasks.map((task) => [task.id, task]));
         const tasks = [
-          ...remoteTasks.map((task) => {
+          ...remote.filter((task) => !deletedIds.has(task.id)).map((task) => {
             const local = dirtyIds.has(task.id) ? localTaskById.get(task.id) : undefined;
             if (!local) return task;
-            const base = progressBases[task.id];
-            if (!Object.prototype.hasOwnProperty.call(progressBases, task.id)) return local;
+            const base = taskBases[task.id];
+            if (base) {
+              taskBases[task.id] = task;
+              delete progressBases[task.id];
+              return mergeTaskFields(base, local, task);
+            }
+            const progressBase = progressBases[task.id];
+            if (!progressBase) return local;
             progressBases[task.id] = task.updates;
-            return { ...local, updates: mergeTaskProgress(base, local.updates, task.updates) };
+            return { ...local, updates: mergeTaskProgress(progressBase, local.updates, task.updates) };
           }),
-          ...before.tasks.filter((t) => dirtyIds.has(t.id) && !remoteTaskIds.has(t.id)),
+          ...before.tasks.filter((task) => dirtyIds.has(task.id) && !remoteById.has(task.id)),
         ];
 
-        const localMemberByName = new Map(before.members.map((m) => [m.name, m]));
-        const remoteMemberNames = new Set(remoteMembers.map((m) => m.name));
+        const remoteMembers = normalizeMembers(raw.members);
+        const dirtyNames = new Set(before.dirtyMembers);
+        const localMemberByName = new Map(before.members.map((member) => [member.name, member]));
+        const remoteMemberNames = new Set(remoteMembers.map((member) => member.name));
         const members = [
-          ...remoteMembers.map((m) => (dirtyNames.has(m.name) ? localMemberByName.get(m.name) ?? m : m)),
-          ...before.members.filter((m) => dirtyNames.has(m.name) && !remoteMemberNames.has(m.name)),
+          ...remoteMembers.map((member) => dirtyNames.has(member.name) ? localMemberByName.get(member.name) ?? member : member),
+          ...before.members.filter((member) => dirtyNames.has(member.name) && !remoteMemberNames.has(member.name)),
         ];
 
         return {
           tasks,
           members,
           advisor: before.dirtyAdvisor ? before.advisor : raw.advisor,
+          dirtyTaskIds: [...dirtyIds],
+          deletedTaskIds: [...deletedIds],
+          publishedTaskIds: [...new Set([...wasPublished, ...remoteById.keys()])],
+          taskBases,
           progressBases,
-          mergedCount: dirtyCount,
+          mergedCount: dirtyIds.size + dirtyNames.size + (before.dirtyAdvisor ? 1 : 0),
+          skipped,
         };
       };
 
@@ -433,26 +499,25 @@ export const useTaskStore = create<TaskState>()(
 
           // 关键：本地有未推送改动时也走合并，而不是拿远端直接覆盖。
           // 否则「编辑后没点提交 → 刷新 → 500ms 后自动 pull」会把改动静默抹掉。
-          const merged = mergeRemote(data);
+          const { skipped, mergedCount, ...merged } = mergeRemote(data);
 
           set({
-            tasks: merged.tasks,
-            progressBases: merged.progressBases,
-            members: merged.members,
-            advisor: merged.advisor,
+            ...merged,
             remoteSha: sha,
             syncStatus: "ready",
             lastSyncedAt: Date.now(),
             syncError: null,
             rateLimitResetAt: null,
             pullNotice:
-              merged.mergedCount > 0
-                ? `已保留 ${merged.mergedCount} 项未提交的本地改动，未被远端覆盖`
+              skipped ? "部分任务已在其他设备恢复或删除，已保留远端状态。"
+                : mergedCount > 0
+                ? `已保留 ${mergedCount} 项未提交的本地改动，未被远端覆盖`
                 : null,
           });
 
           // 合并后顺手把本地改动推上去（仅在有 PAT 时；否则留给"提交 N 项"按钮）
-          if (merged.mergedCount > 0 && get().ghToken) {
+          if (!mergedCount) set({ pendingSummary: [] });
+          if (mergedCount > 0 && get().ghToken) {
             schedulePush("合并本地未提交改动");
           }
         } catch (err) {
@@ -492,6 +557,9 @@ export const useTaskStore = create<TaskState>()(
         rateLimitResetAt: null,
         pullNotice: null,
         dirtyTaskIds: [],
+        deletedTaskIds: [],
+        publishedTaskIds: seedTasks.map((task) => task.id),
+        taskBases: {},
         progressBases: {},
         dirtyMembers: [],
         dirtyAdvisor: false,
@@ -531,8 +599,7 @@ export const useTaskStore = create<TaskState>()(
                 x.id === id ? { ...x, updates: sortUpdates([...x.updates, u]) } : x
               ),
               dirtyTaskIds: s.dirtyTaskIds.includes(id) ? s.dirtyTaskIds : [...s.dirtyTaskIds, id],
-              progressBases: Object.prototype.hasOwnProperty.call(s.progressBases, id)
-                ? s.progressBases : { ...s.progressBases, [id]: t.updates },
+              taskBases: rememberTaskBase(s, t),
               pendingSummary: [...s.pendingSummary, `更新「${title}」→ ${detail}（${who}）`],
             };
           });
@@ -554,32 +621,38 @@ export const useTaskStore = create<TaskState>()(
             return {
               tasks: s.tasks.map((x) => (x.id === id ? { ...x, ...patch } : x)),
               dirtyTaskIds,
+              taskBases: rememberTaskBase(s, t),
               pendingSummary: [...s.pendingSummary, summary],
             };
           });
         },
         removeTask: (id) => {
-          set((s) => {
-            const t = s.tasks.find((x) => x.id === id);
-            const progressBases = { ...s.progressBases };
+          set((state) => {
+            const task = state.tasks.find((entry) => entry.id === id);
+            if (!task?.archived) return state;
+            const progressBases = { ...state.progressBases };
             delete progressBases[id];
             return {
-              tasks: s.tasks.filter((x) => x.id !== id),
+              tasks: state.tasks.filter((entry) => entry.id !== id),
+              deletedTaskIds: [...state.deletedTaskIds, id],
+              dirtyTaskIds: state.dirtyTaskIds.includes(id) ? state.dirtyTaskIds : [...state.dirtyTaskIds, id],
               progressBases,
-              dirtyTaskIds: s.dirtyTaskIds.filter((x) => x !== id),
-              pendingSummary: t ? [...s.pendingSummary, `永久删除任务「${t.title}」`] : s.pendingSummary,
+              taskBases: rememberTaskBase(state, task),
+              pendingSummary: [...state.pendingSummary, `永久删除任务「${task.title}」`],
             };
           });
         },
         softRemoveTask: (id) => {
           set((s) => {
             const t = s.tasks.find((x) => x.id === id);
-            const title = t?.title ?? id;
+            if (!t || t.removedAt) return s;
+            const title = t.title;
             return {
               tasks: s.tasks.map((x) =>
                 x.id === id ? { ...x, archived: true, removedAt: todayStr() } : x
               ),
               dirtyTaskIds: s.dirtyTaskIds.includes(id) ? s.dirtyTaskIds : [...s.dirtyTaskIds, id],
+              taskBases: rememberTaskBase(s, t),
               pendingSummary: [...s.pendingSummary, `删除「${title}」（归档到「已删除」）`],
             };
           });
@@ -596,40 +669,40 @@ export const useTaskStore = create<TaskState>()(
               entry === task ? { ...task, updates: task.updates.filter((_, i) => i !== index) } : entry,
             ),
             dirtyTaskIds: state.dirtyTaskIds.includes(id) ? state.dirtyTaskIds : [...state.dirtyTaskIds, id],
-            progressBases: Object.prototype.hasOwnProperty.call(state.progressBases, id)
-              ? state.progressBases : { ...state.progressBases, [id]: task.updates },
+            taskBases: rememberTaskBase(state, task),
             pendingSummary: [...state.pendingSummary, `删除任务「${task.title}」的一条进展（${update.date}）`],
           });
           return true;
         },
         setArchived: (id, archived) => {
-          set((s) => {
-            const t = s.tasks.find((x) => x.id === id);
-            const title = t?.title ?? id;
+          set((state) => {
+            const task = state.tasks.find((entry) => entry.id === id);
+            if (!task || (Boolean(task.archived) === archived && (archived || !task.removedAt))) return state;
             return {
-              tasks: s.tasks.map((x) => (x.id === id ? { ...x, archived } : x)),
-              dirtyTaskIds: s.dirtyTaskIds.includes(id) ? s.dirtyTaskIds : [...s.dirtyTaskIds, id],
-              pendingSummary: [...s.pendingSummary, `${archived ? "归档" : "恢复"}「${title}」`],
+              tasks: state.tasks.map((entry) =>
+                entry === task ? { ...entry, archived, removedAt: undefined } : entry,
+              ),
+              dirtyTaskIds: state.dirtyTaskIds.includes(id) ? state.dirtyTaskIds : [...state.dirtyTaskIds, id],
+              taskBases: rememberTaskBase(state, task),
+              pendingSummary: [...state.pendingSummary, `${archived ? "归档" : "恢复"}「${task.title}」`],
             };
           });
         },
         archiveCompleted: () => {
-          const count = get().tasks.filter(
-            (x) => !x.archived && latestStatus(x).includes("完成")
-          ).length;
-          set((s) => ({
-            tasks: s.tasks.map((x) => {
-              const last = x.updates[x.updates.length - 1];
-              const done = last ? last.status.includes("完成") : false;
-              return done ? { ...x, archived: true } : x;
-            }),
-            dirtyTaskIds: s.tasks
-              .filter((x) => !x.archived)
-              .map((x) => x.id)
-              .filter((id) => !s.dirtyTaskIds.includes(id))
-              .concat(s.dirtyTaskIds),
-            pendingSummary: [...s.pendingSummary, `一键归档已完成任务（${count} 项）`],
-          }));
+          set((state) => {
+            const ids = new Set(state.tasks.filter((task) => !task.archived && latestStatus(task).includes("完成")).map((task) => task.id));
+            if (!ids.size) return state;
+            let taskBases = state.taskBases;
+            for (const task of state.tasks) {
+              if (ids.has(task.id)) taskBases = rememberTaskBase({ taskBases, progressBases: state.progressBases }, task);
+            }
+            return {
+              tasks: state.tasks.map((task) => ids.has(task.id) ? { ...task, archived: true, removedAt: undefined } : task),
+              dirtyTaskIds: [...new Set([...state.dirtyTaskIds, ...ids])],
+              taskBases,
+              pendingSummary: [...state.pendingSummary, `一键归档已完成任务（${ids.size} 项）`],
+            };
+          });
         },
         resetSeed: () => {
           set((s) => ({
@@ -637,6 +710,9 @@ export const useTaskStore = create<TaskState>()(
             members: seedMembers,
             advisor: seedAdvisor,
             dirtyTaskIds: seedTasks.map((t) => t.id),
+            deletedTaskIds: [],
+            publishedTaskIds: [],
+            taskBases: {},
             progressBases: {},
             dirtyMembers: seedMembers.map((m) => m.name),
             dirtyAdvisor: true,
@@ -710,6 +786,9 @@ export const useTaskStore = create<TaskState>()(
         ghToken: state.ghToken,
         remoteSha: state.remoteSha,
         dirtyTaskIds: state.dirtyTaskIds,
+        deletedTaskIds: state.deletedTaskIds,
+        publishedTaskIds: state.publishedTaskIds,
+        taskBases: state.taskBases,
         progressBases: state.progressBases,
         dirtyMembers: state.dirtyMembers,
         dirtyAdvisor: state.dirtyAdvisor,

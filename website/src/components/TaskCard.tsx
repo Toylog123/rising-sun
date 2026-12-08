@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Pencil, CalendarClock, History, ChevronDown, Plus, Trash2, Archive, ArchiveRestore } from "lucide-react";
 import {
   useTaskStore,
@@ -16,9 +16,11 @@ import TaskEditor from "./TaskEditor";
 import TaskDatePicker from "./TaskDatePicker";
 
 export default function TaskCard({ task }: { task: Task }) {
+  const timelineId = useId();
+  const progressFormId = useId();
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [date, setDate] = useState(todayStr());
+  const [date, setDate] = useState(todayStr);
   const [status, setStatus] = useState("进行中");
   const [note, setNote] = useState("");
   const [editing, setEditing] = useState(false);
@@ -34,20 +36,15 @@ export default function TaskCard({ task }: { task: Task }) {
 
   const toggleOpen = () => setOpen((v) => !v);
 
-  // 卡片主体可直接点开/收起进展；同时保留键盘可达性（卡片是 div，得自己补 role 和按键处理）
-  const onCardKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      toggleOpen();
-    }
-  };
-
-  const submit = () => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (!date) return;
     addUpdate(task.id, { date, status, note: note.trim() || undefined });
+    setDate(todayStr());
+    setStatus("进行中");
     setNote("");
     setAdding(false);
-    setOpen(true);
+    showToast({ kind: "success", message: "已添加进展" });
   };
 
   const handleSoftRemove = async () => {
@@ -87,29 +84,23 @@ export default function TaskCard({ task }: { task: Task }) {
       : task.assignees.join("、");
 
   return (
-    <div
-      onClick={toggleOpen}
-      onKeyDown={onCardKeyDown}
-      role="button"
-      tabIndex={0}
-      aria-expanded={open}
-      aria-label={`${task.title}，${open ? "收起" : "查看"}进展`}
-      title={open ? "点击收起进展" : "点击展开进展"}
-      className={`rounded-2xl bg-paper border p-5 transition-all duration-300 hover:shadow-lg hover:shadow-accent/5 hover:border-accent/20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${task.archived ? "border-dashed border-line-strong opacity-90" : "border-line"}`}
+    <article
+      className={`rounded-2xl bg-paper border p-5 transition-all duration-300 hover:shadow-lg hover:shadow-accent/5 hover:border-accent/20 ${task.archived ? "border-dashed border-line-strong opacity-90" : "border-line"}`}
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-serif text-base font-semibold leading-snug text-ink">
-          {task.title}
+          <button type="button" onClick={toggleOpen} aria-expanded={open} aria-controls={open ? timelineId : undefined}
+            className="text-left hover:text-accent-deep">
+            {task.title}
+          </button>
         </h3>
         <div className="flex items-center gap-2 shrink-0">
           <StatusBadge status={cur} />
           {!task.archived && (
             <button
-              onClick={(e) => {
-                // 卡片整体可点，按钮必须挡住冒泡，否则编辑会被当成展开/收起
-                e.stopPropagation();
-                setEditing(true);
-              }}
+              type="button"
+              onClick={() => setEditing(true)}
+              aria-label="编辑任务"
               title="编辑"
               className="p-1 rounded-md text-muted hover:text-accent hover:bg-paper transition-colors"
             >
@@ -143,12 +134,13 @@ export default function TaskCard({ task }: { task: Task }) {
         )}
       </div>
 
-      {/* 操作栏：整栏挡住冒泡，点了归档/删除/添加进展不会顺带收起卡片 */}
       <div
-        onClick={(e) => e.stopPropagation()}
         className="mt-3 flex items-center gap-3 border-t border-wash pt-3"
       >
         <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={open ? timelineId : undefined}
           onClick={toggleOpen}
           className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:text-accent-deep transition-colors"
         >
@@ -157,11 +149,14 @@ export default function TaskCard({ task }: { task: Task }) {
         </button>
         {!task.archived && (
           <button
-            onClick={() => { setAdding((v) => !v); setOpen(true); }}
+            type="button"
+            aria-expanded={adding}
+            aria-controls={adding ? progressFormId : undefined}
+            onClick={() => setAdding((value) => !value)}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-accent transition-colors"
           >
             <Plus size={14} />
-            添加进展
+            {adding ? "收起添加" : "添加进展"}
           </button>
         )}
         {task.archived ? (
@@ -191,8 +186,7 @@ export default function TaskCard({ task }: { task: Task }) {
       </div>
 
       {adding && !task.archived && (
-        <div
-          onClick={(e) => e.stopPropagation()}
+        <form id={progressFormId} onSubmit={submit}
           className="mt-3 rounded-xl bg-paper border border-line p-3"
         >
           <div className="flex flex-wrap gap-2">
@@ -201,15 +195,13 @@ export default function TaskCard({ task }: { task: Task }) {
               {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
             <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="备注（可选）" className="flex-1 min-w-[140px] rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs text-ink placeholder-faint outline-none focus:border-accent/40" />
-            <button onClick={submit} className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-deep transition-colors">保存</button>
+            <button type="submit" className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-deep transition-colors">保存</button>
           </div>
-        </div>
+        </form>
       )}
 
       {open && (
-        // 这里不加 stopPropagation：卡片展开后中心落在时间线上，
-        // 拦掉的话"再点一次收起"就会失灵。整块都算卡片，点哪都能切。
-        <div className="mt-3 pl-1">
+        <div id={timelineId} className="mt-3 pl-1">
           {timeline.length === 0 && <p className="py-1 text-xs text-muted">暂无进展记录</p>}
           <div className="relative space-y-3 border-l border-line pl-4">
             {timeline.map((u, i) => (
@@ -222,7 +214,7 @@ export default function TaskCard({ task }: { task: Task }) {
                   {!task.archived && (
                     <button
                       type="button"
-                      onClick={(event) => { event.stopPropagation(); void handleRemoveUpdate(u); }}
+                      onClick={() => void handleRemoveUpdate(u)}
                       className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-danger-wash hover:text-danger-ink"
                       aria-label={`删除 ${u.date} 的${u.status}进展${u.note ? `（${u.note}）` : ""}`}
                     >
@@ -236,11 +228,7 @@ export default function TaskCard({ task }: { task: Task }) {
         </div>
       )}
 
-      {/* TaskEditor 在卡片 DOM 内部，而 React 事件沿组件树冒泡，
-          所以弹窗里点任何东西都会触发卡片的展开/收起，这里挡一下 */}
-      <div onClick={(e) => e.stopPropagation()}>
-        <TaskEditor open={editing} task={task} onClose={() => setEditing(false)} />
-      </div>
-    </div>
+      {editing && <TaskEditor task={task} onClose={() => setEditing(false)} />}
+    </article>
   );
 }

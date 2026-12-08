@@ -7,7 +7,7 @@ type TabKey = "all" | "completed" | "removed";
 
 const TABS: { key: TabKey; label: string; predicate: (t: Task) => boolean }[] = [
   { key: "all", label: "全部", predicate: () => true },
-  { key: "completed", label: "已完成", predicate: (t) => t.archived && latestStatus(t).includes("完成") },
+  { key: "completed", label: "已完成", predicate: (t) => !t.removedAt && latestStatus(t).includes("完成") },
   { key: "removed", label: "已删除", predicate: (t) => Boolean(t.removedAt) },
 ];
 

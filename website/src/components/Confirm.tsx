@@ -10,7 +10,9 @@ export default function Confirm() {
   useEffect(() => {
     if (!spec) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") resolve(false);
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      resolve(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

@@ -1,59 +1,51 @@
 import TaskDatePicker from "@/components/TaskDatePicker";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { X, Pencil, AlertCircle, GraduationCap, Users, Sparkles, Check } from "lucide-react";
 import { useTaskStore, type Task } from "@/store/tasks";
 import Combobox from "./Combobox";
 import { useConfirmClose } from "@/hooks/useConfirmClose";
 
 interface TaskEditorProps {
-  open: boolean;
-  task: Task | null;
+  task: Task;
   onClose: () => void;
 }
 
-export default function TaskEditor({ open, task, onClose }: TaskEditorProps) {
+export default function TaskEditor({ task, onClose }: TaskEditorProps) {
   const updateTask = useTaskStore((s) => s.updateTask);
   const members = useTaskStore((s) => s.members);
   const tasks = useTaskStore((s) => s.tasks);
   const globalAdvisor = useTaskStore((s) => s.advisor);
 
-  const [title, setTitle] = useState("");
-  const [advisor, setAdvisor] = useState("");
-  const [assignees, setAssignees] = useState<string[]>([]);
+  const [initial] = useState(() => ({
+    title: task.title,
+    advisor: task.advisor ?? globalAdvisor,
+    assignees: task.assignees,
+    createdAt: task.createdAt,
+  }));
+  const [title, setTitle] = useState(initial.title);
+  const [advisor, setAdvisor] = useState(initial.advisor);
+  const [assignees, setAssignees] = useState(initial.assignees);
   const [pendingPick, setPendingPick] = useState("");
-  const [createdAt, setCreatedAt] = useState("");
+  const [createdAt, setCreatedAt] = useState(initial.createdAt);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!open || !task) return;
-    setTitle(task.title);
-    setAdvisor(task.advisor ?? globalAdvisor);
-    setAssignees([...task.assignees]);
-    setPendingPick("");
-    setCreatedAt(task.createdAt);
-    setError("");
-  }, [open, task, globalAdvisor]);
-
-  // 有没有改过任务内容：改过时点遮罩/按 ESC 不会直接关掉
-  const dirty = Boolean(
-    task &&
-      (title.trim() !== task.title ||
-        advisor !== (task.advisor ?? globalAdvisor) ||
-        createdAt !== task.createdAt ||
-        assignees.length !== task.assignees.length ||
-        assignees.some((a, i) => a !== task.assignees[i]))
-  );
+  const assigneesChanged = assignees.length !== initial.assignees.length ||
+    assignees.some((name, index) => name !== initial.assignees[index]);
+  const dirty = title.trim() !== initial.title || advisor.trim() !== initial.advisor ||
+    createdAt !== initial.createdAt || assigneesChanged;
 
   const { requestClose, onBackdropMouseDown } = useConfirmClose({
-    open,
+    open: true,
     dirty,
     onClose,
     message: "任务信息还没保存，关闭后需要重新修改。",
   });
 
-  if (!open || !task) return null;
-
-  const faculty = advisor ? [advisor] : [];
+  const faculty = [...new Set([
+    advisor,
+    globalAdvisor,
+    ...members.filter((member) => member.role === "teacher").map((member) => member.name),
+  ])].filter(Boolean);
   const studentNames = Array.from(
     new Set([...members.filter((m) => m.role !== "teacher").map((m) => m.name), ...tasks.flatMap((t) => t.assignees)])
   ).filter((n) => n !== advisor && n !== "多人任务");
@@ -81,12 +73,19 @@ export default function TaskEditor({ open, task, onClose }: TaskEditorProps) {
       setError("请至少选择一位成员");
       return;
     }
-    updateTask(task.id, {
-      title: title.trim(),
-      assignees,
-      advisor: advisor.trim() || undefined,
-      createdAt,
-    });
+    if (!createdAt) {
+      setError("请选择任务创建时间");
+      return;
+    }
+
+    if (dirty) {
+      const patch: Partial<Pick<Task, "title" | "assignees" | "advisor" | "createdAt">> = {};
+      if (title.trim() !== initial.title) patch.title = title.trim();
+      if (assigneesChanged) patch.assignees = assignees;
+      if (advisor.trim() !== initial.advisor) patch.advisor = advisor.trim() || undefined;
+      if (createdAt !== initial.createdAt) patch.createdAt = createdAt;
+      updateTask(task.id, patch);
+    }
     onClose();
   };
 

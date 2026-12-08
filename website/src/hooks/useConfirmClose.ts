@@ -44,7 +44,7 @@ export function useConfirmClose({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.defaultPrevented || useUIStore.getState().spec) return;
       e.stopPropagation();
       requestClose();
     };

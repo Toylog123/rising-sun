@@ -14,8 +14,14 @@ export default function Tasks() {
   const advisor = useTaskStore((s) => s.advisor);
   const syncStatus = useTaskStore((s) => s.syncStatus);
   const pullNow = useTaskStore((s) => s.pullNow);
-  const [params] = useSearchParams();
-  const [member, setMember] = useState(params.get("member") || "全部");
+  const [params, setParams] = useSearchParams();
+  const member = params.get("member") || "全部";
+  const setMember = (value: string) => {
+    const next = new URLSearchParams(params);
+    if (value === "全部") next.delete("member");
+    else next.set("member", value);
+    setParams(next, { preventScrollReset: true });
+  };
   const [statusFilter, setStatusFilter] = useState("全部");
   const [q, setQ] = useState("");
 
@@ -35,11 +41,9 @@ export default function Tasks() {
   }, [tasks, members]);
 
   const memberChips = ["全部", ...groups];
+  const query = q.trim().toLowerCase();
   const matchQ = (t: (typeof tasks)[number]) =>
-    q.trim() === "" ||
-    t.title.toLowerCase().includes(q.toLowerCase()) ||
-    t.assignees.some((a) => a.includes(q));
-
+    t.title.toLowerCase().includes(query) || t.assignees.some((name) => name.toLowerCase().includes(query));
   const visible = tasks.filter(
     (t) =>
       (member === "全部" || t.assignees.includes(member)) &&
@@ -106,14 +110,14 @@ export default function Tasks() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="w-10 shrink-0 text-xs font-semibold text-faint">状态</span>
           {STATUS_OPTIONS.map((c) => (
-            <button key={c} onClick={() => setStatusFilter(c)} className={chipCls(statusFilter === c)}>{c}</button>
+            <button key={c} onClick={() => setStatusFilter(c)} aria-pressed={statusFilter === c} className={chipCls(statusFilter === c)}>{c}</button>
           ))}
         </div>
         <div className="h-px bg-wash" />
         <div className="flex flex-wrap items-center gap-2">
           <span className="w-10 shrink-0 text-xs font-semibold text-faint">成员</span>
           {memberChips.map((c) => (
-            <button key={c} onClick={() => setMember(c)} className={chipCls(member === c)}>{c}</button>
+            <button key={c} onClick={() => setMember(c)} aria-pressed={member === c} className={chipCls(member === c)}>{c}</button>
           ))}
         </div>
       </div>
