@@ -56,8 +56,8 @@ export default function Tasks() {
   const chipCls = (active: boolean) => `chip ${active ? "chip-active" : "chip-idle"}`;
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-10">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div className="flex items-center gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-control bg-gradient-to-br from-accent to-accent-deep text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15">
             <ListTodo size={22} />
@@ -96,8 +96,8 @@ export default function Tasks() {
         </div>
       </div>
 
-      <div className="surface mb-8 space-y-3.5 p-4 shadow-soft sm:p-5">
-        <div className="relative">
+      <div className="surface mb-8 grid gap-4 p-4 shadow-soft sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-4">
+        <div className="relative lg:row-span-3 lg:self-center">
           <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" />
           <input
             type="text"
@@ -128,7 +128,7 @@ export default function Tasks() {
           <p className="text-base">没有匹配的任务</p>
         </div>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-8">
           {visibleMembers.map((name) => {
             const list = visible.filter((t) => t.assignees.includes(name));
             if (list.length === 0) return null;
@@ -139,9 +139,7 @@ export default function Tasks() {
                   <h2 className="font-serif text-xl font-bold text-ink">{name}</h2>
                   <span className="rounded-full bg-wash px-2 py-0.5 text-xs text-muted">{list.length} 项</span>
                 </div>
-                {/* items-start：网格默认会把卡片拉伸到整行高度，
-                    一张展开时间线会把同行的另一张也拉高，看着像一起展开了 */}
-                <div className="grid gap-4 md:grid-cols-2 items-start">
+                <div className="space-y-2.5">
                   {list.map((t) => (
                     <TaskCard key={t.id} task={t} />
                   ))}

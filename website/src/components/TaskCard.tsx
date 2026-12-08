@@ -85,10 +85,10 @@ export default function TaskCard({ task }: { task: Task }) {
 
   return (
     <article
-      className={`rounded-2xl bg-paper border p-5 transition-all duration-300 hover:shadow-lg hover:shadow-accent/5 hover:border-accent/20 ${task.archived ? "border-dashed border-line-strong opacity-90" : "border-line"}`}
+      className={`rounded-xl bg-paper border px-3.5 py-3 transition-colors duration-200 hover:border-accent/30 hover:shadow-sm sm:px-4 sm:py-3.5 ${task.archived ? "border-dashed border-line-strong opacity-90" : "border-line"}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-serif text-base font-semibold leading-snug text-ink">
+        <h3 className="font-serif text-sm font-semibold leading-snug text-ink">
           <button type="button" onClick={toggleOpen} aria-expanded={open} aria-controls={open ? timelineId : undefined}
             className="text-left hover:text-accent-deep">
             {task.title}
@@ -110,7 +110,7 @@ export default function TaskCard({ task }: { task: Task }) {
         </div>
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         <span className="flex items-center gap-1">
           <CalendarClock size={13} className="text-accent" />
           {assigneeText}
@@ -135,7 +135,7 @@ export default function TaskCard({ task }: { task: Task }) {
       </div>
 
       <div
-        className="mt-3 flex items-center gap-3 border-t border-wash pt-3"
+        className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3"
       >
         <button
           type="button"
@@ -187,7 +187,7 @@ export default function TaskCard({ task }: { task: Task }) {
 
       {adding && !task.archived && (
         <form id={progressFormId} onSubmit={submit}
-          className="mt-3 rounded-xl bg-paper border border-line p-3"
+            className="mt-3 rounded-xl border border-line bg-wash/50 p-3"
         >
           <div className="flex flex-wrap gap-2">
             <TaskDatePicker label="进展日期" value={date} onChange={setDate} className="min-h-9 text-xs" />
@@ -201,7 +201,7 @@ export default function TaskCard({ task }: { task: Task }) {
       )}
 
       {open && (
-        <div id={timelineId} className="mt-3 pl-1">
+        <div id={timelineId} className="mt-4 border-t border-line pt-3">
           {timeline.length === 0 && <p className="py-1 text-xs text-muted">暂无进展记录</p>}
           <div className="relative space-y-3 border-l border-line pl-4">
             {timeline.map((u, i) => (

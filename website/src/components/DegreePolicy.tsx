@@ -14,12 +14,12 @@ function ClauseText({ text }: { text?: string }) {
   const [intro, ...points] = text.split(/(?=[①②③④⑤⑥⑦⑧⑨])/u);
   return (
     <>
-      {intro && <p>{intro.trim()}</p>}
+      {intro && <p className="leading-7">{intro.trim()}</p>}
       {points.length > 0 && (
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {points.map((point) => (
-            <li key={point[0]} className="flex items-start gap-2">
-              <span className="shrink-0 font-semibold text-accent">{point[0]}</span>
+            <li key={point[0]} className="flex items-start gap-2.5 leading-7">
+              <span className="mt-0.5 shrink-0 font-semibold text-accent">{point[0]}</span>
               <span>{point.slice(1).trim()}</span>
             </li>
           ))}
@@ -41,20 +41,20 @@ function StudentRow({ student, selected }: { student: Student; selected: boolean
   }, [selected]);
 
   return (
-    <details ref={anchor} className={`group scroll-mt-28 border-b border-line last:border-b-0 ${selected ? "bg-accent-wash/70" : ""}`}>
-      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5 hover:bg-wash/40 [&::-webkit-details-marker]:hidden sm:px-5">
-        <span className="min-w-0 flex-1">
+    <details ref={anchor} className={`group scroll-mt-28 border-b border-l-4 last:border-b-0 ${selected ? "border-l-accent bg-accent-wash/70" : "border-l-transparent"}`}>
+      <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3.5 hover:bg-wash/40 [&::-webkit-details-marker]:hidden sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] sm:px-5">
+        <span className="min-w-0">
           <span className="block font-semibold text-ink">{student.name}</span>
           <span className="mt-0.5 block text-xs text-muted">
             {[student.program, student.degree].filter(Boolean).join(" · ") || "学科与学位待补"}
           </span>
         </span>
-        <span className={`order-3 w-full text-xs sm:order-none sm:w-auto ${audit?.ready ? "text-success-ink" : "text-muted"}`}>
+        <span className={`order-3 col-span-2 text-xs leading-5 sm:order-none sm:col-span-1 sm:text-right ${audit?.ready ? "text-success-ink" : "text-muted"}`}>
           {!audit ? "资料待补" : audit.ready ? "成果条件预核达到" : audit.basicReady ? "基本要求已达成 · 公开评阅待补" : "基本要求待补或待核"}
         </span>
         <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
       </summary>
-      <div className="border-t border-line bg-paper px-4 py-4 sm:px-5">
+      <div className="border-t border-line bg-paper px-4 py-5 sm:px-5">
         <DegreeBoard student={student} />
       </div>
     </details>
@@ -80,10 +80,13 @@ export default function DegreePolicy({ program, degree, students, selectedStuden
 
   return (
     <div className="space-y-8">
-      <section aria-labelledby="policy-heading" className="overflow-hidden rounded-card border border-line bg-paper">
-        <div className="grid gap-5 border-b border-line px-5 py-5 sm:px-6 lg:grid-cols-[1fr_minmax(0,440px)] lg:items-end">
-          <h2 id="policy-heading" className="font-serif text-2xl font-semibold text-ink">成果要求</h2>
-          <div className="grid grid-cols-[minmax(0,1fr)_90px] gap-3">
+      <section aria-labelledby="policy-heading" className="overflow-hidden rounded-card border border-line-strong border-t-4 border-t-accent bg-paper">
+        <div className="grid gap-5 border-b border-line bg-canvas px-4 py-5 sm:px-7 sm:py-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] lg:items-end">
+          <div className="space-y-1">
+            <h2 id="policy-heading" className="font-serif text-2xl font-semibold text-ink sm:text-3xl">成果要求</h2>
+            <p className="text-sm leading-6 text-muted">按培养方案与学位层次查阅对应条款。</p>
+          </div>
+          <div className="grid gap-3 rounded-control border border-line bg-canvas p-3 sm:grid-cols-[minmax(0,1fr)_112px]">
             <DegreeProgramSelect program={program} onChange={onProgram} />
             <label className="block min-w-0">
               <span className="mb-1.5 block text-xs font-medium text-body-strong">学位层次</span>
@@ -93,53 +96,82 @@ export default function DegreePolicy({ program, degree, students, selectedStuden
             </label>
           </div>
         </div>
-        <div className="grid divide-y divide-line md:grid-cols-2 md:divide-x md:divide-y-0">
-          <section className="space-y-3 px-5 py-5 sm:px-6">
-            <h3 className="font-serif text-lg font-semibold text-ink">基本要求</h3>
-            <div className="space-y-2.5 text-sm leading-relaxed text-body-strong"><ClauseText text={requirement?.basic} /></div>
+        <div className="divide-y divide-line">
+          <section className="grid gap-3 px-4 py-5 sm:px-7 sm:py-6 md:grid-cols-[168px_minmax(0,1fr)] md:gap-10">
+            <div className="md:border-r md:border-line md:pr-6">
+              <h3 className="font-serif text-lg font-semibold text-ink">基本要求</h3>
+            </div>
+            <div className="max-w-3xl space-y-3 text-[15px] leading-7 text-body-strong"><ClauseText text={requirement?.basic} /></div>
           </section>
-          <section className="space-y-3 px-5 py-5 sm:px-6">
-            <h3 className="font-serif text-lg font-semibold text-ink">公开评阅</h3>
-            <div className="space-y-2.5 text-sm leading-relaxed text-body-strong"><ClauseText text={requirement?.publicReview} /></div>
+          <section className="grid gap-3 bg-accent-wash/30 px-4 py-5 sm:px-7 sm:py-6 md:grid-cols-[168px_minmax(0,1fr)] md:gap-10">
+            <div className="md:border-r md:border-accent-line md:pr-6">
+              <h3 className="font-serif text-lg font-semibold text-accent-deep">公开评阅</h3>
+            </div>
+            <div className="max-w-3xl space-y-3 text-[15px] leading-7 text-body-strong"><ClauseText text={requirement?.publicReview} /></div>
           </section>
         </div>
-        {requirement?.note && <p className="border-t border-line px-5 py-3 text-sm text-muted sm:px-6">{requirement.note}</p>}
+        {requirement?.note && (
+          <p className="border-t border-line bg-wash/30 px-4 py-4 text-sm leading-6 text-muted sm:px-7">
+            <span className="block border-l-2 border-accent-line pl-3">{requirement.note}</span>
+          </p>
+        )}
         {early && (
-          <details className="group border-t border-line">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden sm:px-6">
-              博士提前申请 <ChevronDown aria-hidden="true" size={15} className="text-muted group-open:rotate-180" />
+          <details className="group border-t border-line bg-accent-wash/35">
+            <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 [&::-webkit-details-marker]:hidden sm:px-7">
+              <span className="font-serif text-base font-semibold text-ink">博士提前申请</span>
+              <span className="flex items-center gap-2 text-xs font-medium text-accent-deep">
+                查阅条款
+                <ChevronDown aria-hidden="true" size={15} className="shrink-0 transition-transform group-open:rotate-180" />
+              </span>
             </summary>
-            <div className="px-5 pb-4 text-sm text-body-strong sm:px-6"><ClauseText text={early.basic} /></div>
+            <div className="grid gap-3 border-t border-accent-line/60 bg-paper px-4 py-5 sm:px-7 md:grid-cols-[152px_minmax(0,1fr)] md:gap-8">
+              <div className="max-w-3xl space-y-3 text-[15px] leading-7 text-body-strong md:col-start-2"><ClauseText text={early.basic} /></div>
+            </div>
           </details>
         )}
         {source && (
-          <details className="group border-t border-line bg-wash/45">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3 text-xs font-semibold text-muted [&::-webkit-details-marker]:hidden sm:px-6">
-              <BookOpen aria-hidden="true" size={15} /> 条款出处与适用说明
-              <ChevronDown aria-hidden="true" size={15} className="ml-auto group-open:rotate-180" />
+          <details className="group border-t border-line bg-canvas">
+            <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden sm:px-7">
+              <span className="flex h-8 w-8 items-center justify-center rounded-control border border-accent-line bg-accent-wash text-accent-deep">
+                <BookOpen aria-hidden="true" size={16} />
+              </span>
+              <span className="text-sm font-semibold text-ink">条款出处与适用说明</span>
+              <span className="col-span-2 flex items-center justify-between gap-3 text-xs text-muted sm:col-span-1">
+                <span>条款整理于 {source.updatedAt}</span>
+                <ChevronDown aria-hidden="true" size={15} className="shrink-0 transition-transform group-open:rotate-180" />
+              </span>
             </summary>
-            <div className="space-y-2 px-5 pb-4 text-xs leading-relaxed text-muted sm:px-6">
-              <p>{source.disclaimer}</p>
-              {program.id === "ice" && ICE_NOTES.map((note) => <p key={note}>{note}</p>)}
-              <p>条款整理于 {source.updatedAt}</p>
+            <div className="grid gap-3 border-t border-line bg-paper px-4 py-5 sm:px-7 md:grid-cols-[152px_minmax(0,1fr)] md:gap-8">
+              <div className="max-w-3xl space-y-2.5 text-xs leading-6 text-muted md:col-start-2">
+                <p>{source.disclaimer}</p>
+                {program.id === "ice" && ICE_NOTES.map((note) => <p key={note}>{note}</p>)}
+              </div>
             </div>
           </details>
         )}
       </section>
 
-      <section aria-labelledby="student-heading" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="student-heading" className="font-serif text-xl font-semibold text-ink">学生成果进度</h2>
-          <label className="relative w-full sm:w-52">
+      <section aria-labelledby="student-heading" className="space-y-4 border-t border-line-strong pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="student-heading" className="font-serif text-2xl font-semibold text-ink">学生成果进度</h2>
+            <p className="mt-1 text-sm leading-6 text-muted">按姓名查找并展开查看个人核验进度。</p>
+          </div>
+          <label className="relative w-full sm:w-72">
             <span className="sr-only">按姓名查询学生</span>
             <Search aria-hidden="true" size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" className="field w-full pl-9" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="按姓名查询" />
           </label>
         </div>
         <div className="overflow-hidden rounded-card border border-line bg-paper">
+          <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] gap-x-4 border-b border-line bg-canvas px-5 py-2.5 text-xs font-medium text-muted sm:grid">
+            <span>学生</span>
+            <span>成果核验</span>
+            <span className="w-4" aria-hidden="true" />
+          </div>
           {shown.length
             ? shown.map((student) => <StudentRow key={student.name} student={student} selected={student === selectedStudent} />)
-            : <p className="px-5 py-8 text-center text-sm text-muted">{query ? "没有匹配的学生。" : "暂无学生记录。"}</p>}
+            : <p className="px-5 py-10 text-center text-sm text-muted">{query ? "没有匹配的学生。" : "暂无学生记录。"}</p>}
         </div>
       </section>
     </div>

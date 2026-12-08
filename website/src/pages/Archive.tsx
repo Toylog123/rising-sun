@@ -79,8 +79,8 @@ export default function Archive() {
     }`;
 
   return (
-    <div className="mx-auto max-w-4xl px-5 sm:px-8 py-12">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-10">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
         <div>
           <div className="flex items-center gap-3 mb-2">
             <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-muted text-white">
@@ -101,7 +101,7 @@ export default function Archive() {
         )}
       </div>
 
-      <div className="mb-6 flex flex-wrap items-center gap-2">
+      <div className="mb-7 flex flex-wrap items-center gap-2 border-b border-line pb-4">
         {TABS.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)} className={tabCls(tab === t.key)}>
             {t.label} <span className="ml-1 text-xs opacity-70">({counts[t.key]})</span>
@@ -128,8 +128,7 @@ export default function Archive() {
                   <h2 className="font-serif text-xl font-bold text-ink">{name}</h2>
                   <span className="rounded-full bg-wash px-2 py-0.5 text-xs text-muted">{list.length} 项</span>
                 </div>
-                {/* items-start：避免内容少的一张被拉伸到同行最高的高度 */}
-                <div className="grid gap-4 md:grid-cols-2 items-start">
+                <div className="space-y-2.5">
                   {list.map((t) => (
                     <div key={t.id} className="relative">
                       {t.removedAt && (
@@ -137,7 +136,7 @@ export default function Archive() {
                           <Trash2 size={12} /> 已删除于 {t.removedAt}
                         </div>
                       )}
-                      <div className="rounded-2xl bg-paper border border-dashed border-line-strong p-5 opacity-90">
+                      <div className="rounded-xl bg-paper border border-dashed border-line-strong px-4 py-3.5 opacity-90">
                         <div className="flex items-start justify-between gap-3">
                           <h3 className="font-serif text-base font-semibold leading-snug text-ink">{t.title}</h3>
                           <span className="rounded-md bg-wash px-2 py-0.5 text-xs text-muted whitespace-nowrap">
@@ -149,7 +148,7 @@ export default function Archive() {
                           <span>{t.updates.length} 次进展</span>
                           {t.advisor && <span>导师：{t.advisor}</span>}
                         </div>
-                        <div className="mt-3 flex items-center gap-3 border-t border-wash pt-3">
+                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3">
                           <button
                             onClick={() => handleRestore(t)}
                             className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:text-accent-deep transition-colors"

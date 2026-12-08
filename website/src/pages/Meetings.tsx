@@ -80,7 +80,7 @@ export default function Meetings() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-5 sm:px-8 py-12">
+    <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12">
       <div className="flex items-start justify-between gap-4 mb-8 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-control bg-gradient-to-br from-accent to-accent-deep text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15">
@@ -148,11 +148,11 @@ export default function Meetings() {
 
       {/* 按主讲人筛选：一眼看清谁汇报过几次、传了几份材料 */}
       {speakerStats.length > 0 && (
-        <div className="mb-5 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-faint mr-1">按主讲人：</span>
+        <div className="mb-6 flex flex-wrap items-center gap-1.5 rounded-xl border border-line/70 bg-paper px-3 py-2.5">
+          <span className="mr-1 text-xs font-medium text-muted">按主讲人：</span>
           <button
             onClick={() => setSpeakerFilter(null)}
-            className={`rounded-full px-3 py-1 text-xs transition-colors ${
+            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
               speakerFilter === null
                 ? "bg-accent text-white"
                 : "border border-line bg-paper text-muted hover:border-accent/40"
@@ -165,7 +165,7 @@ export default function Meetings() {
               key={name}
               onClick={() => setSpeakerFilter(speakerFilter === name ? null : name)}
               title={`最近一次：${st.last}`}
-              className={`rounded-full px-3 py-1 text-xs transition-colors ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                 speakerFilter === name
                   ? "bg-accent text-white"
                   : "border border-line bg-paper text-muted hover:border-accent/40"
@@ -195,22 +195,27 @@ export default function Meetings() {
           </button>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-10">
           {monthGroups.map((group) => (
-            <section key={group.group}>
-              {/* 月份分组标题：长列表滚动时的定位锚点 */}
-              <div className="mb-4 flex items-center gap-3">
-                <h2 className="font-serif text-base font-bold text-ink whitespace-nowrap">
-                  {group.label}
-                </h2>
-                <span className="card-meta whitespace-nowrap">
-                  共 {group.items.length} 场
-                </span>
-                <span className="h-px flex-1 bg-line" />
-              </div>
+            <section
+              key={group.group}
+              className="grid gap-4 border-t border-line pt-6 first:border-t-0 first:pt-0 lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-8"
+            >
+              {/* 月份分组标题：宽屏作为左侧日期栏，手机置于记录上方 */}
+              <header className="lg:sticky lg:top-24 lg:self-start">
+                <div className="flex items-baseline gap-3 lg:block">
+                  <h2 className="font-serif text-lg font-bold text-ink whitespace-nowrap lg:text-xl">
+                    {group.label}
+                  </h2>
+                  <span className="card-meta whitespace-nowrap lg:mt-2 lg:block">
+                    共 {group.items.length} 场
+                  </span>
+                </div>
+                <span className="mt-3 hidden h-px w-12 bg-accent lg:block" aria-hidden="true" />
+              </header>
 
               {/* 时间轴：竖线贯穿整组，节点与卡片日期块对齐 */}
-              <div className="relative space-y-5 pl-9 sm:pl-11">
+              <div className="relative min-w-0 space-y-4 pl-9 sm:pl-11">
                 <span className="absolute left-[11px] sm:left-[15px] top-3 bottom-3 w-px bg-line-strong" aria-hidden="true" />
 
                 {group.cards.map(({ meeting: m, kind, date }) => {
@@ -218,7 +223,7 @@ export default function Meetings() {
                   return (
                     <article
                       key={m.id}
-                      className="relative rounded-2xl bg-paper border border-line p-4 sm:p-5 transition-all hover:shadow-md hover:border-accent/30 overflow-hidden"
+                      className="relative rounded-2xl bg-paper border border-line/70 p-4 sm:p-5 transition-colors hover:shadow-sm hover:border-accent/40 overflow-visible"
                     >
                       {/* 时间轴节点：与卡片类型同色，滚动时一眼分辨场次性质 */}
                       <span
@@ -226,15 +231,15 @@ export default function Meetings() {
                         aria-hidden="true"
                       />
                       {/* 顶部分类色条：每类不同颜色，强化卡片间差异 */}
-                      <span className={`absolute left-0 top-0 h-full w-1 ${style.bar}`} aria-hidden="true" />
+                      <span className={`absolute left-0 top-0 h-full w-1 rounded-l-2xl ${style.bar}`} aria-hidden="true" />
 
                       <div className="flex items-start gap-3 sm:gap-4">
                         {/* 大号日期块：整张卡片最强的视觉锚点 */}
                         <div
-                          className={`shrink-0 w-16 sm:w-[72px] rounded-xl border border-line/60 py-2 text-center ${style.dateBg}`}
+                          className={`shrink-0 w-14 sm:w-16 rounded-lg border border-line/60 py-1.5 text-center ${style.dateBg}`}
                           title={`${m.date} ${date.weekday}`}
                         >
-                          <div className={`font-serif text-3xl font-bold leading-none ${style.dateText}`}>
+                          <div className={`font-serif text-2xl sm:text-3xl font-bold leading-none ${style.dateText}`}>
                             {date.day}
                           </div>
                           <div className="card-meta mt-1 font-semibold text-body-strong">

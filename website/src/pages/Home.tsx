@@ -11,6 +11,8 @@ import SiteLogo from "@/components/SiteLogo";
 import { groupIdentity } from "@/data/groupIdentity";
 import MembersSection from "@/components/MembersSection";
 
+const HERO_LINK_CLASS = "btn-secondary rounded-full border-accent-deep/[0.7] px-6 py-2.5 hover:border-accent-deep";
+
 const DIRECTIONS = [
   {
     icon: Cpu,
@@ -102,9 +104,11 @@ export default function Home() {
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
             <span className="h-px w-16 bg-gradient-to-l from-transparent to-accent/60" />
           </div>
-          <div className="rise-in mt-6" style={{ animationDelay: "190ms" }}>
-            <p className="font-serif text-xl font-semibold text-ink sm:text-2xl">{groupIdentity.motto}</p>
-            <p className="mt-1 text-sm text-muted" lang="en">{groupIdentity.englishMotto}</p>
+          <div className="rise-in mt-8 sm:mt-14" style={{ animationDelay: "190ms" }}>
+            <p className="font-serif text-[clamp(1.5rem,2.8vw,2rem)] font-semibold text-ink">{groupIdentity.motto}</p>
+            <p className="mt-2 text-[clamp(1.0625rem,1.8vw,1.375rem)] text-muted" lang="en">
+              {groupIdentity.englishMotto}
+            </p>
           </div>
           <p className="rise-in mt-6 max-w-[34rem] text-[15px] leading-[1.85] text-body-strong sm:text-base" style={{ animationDelay: "220ms" }}>
             我们是一个年轻的课题组，成立于 2025 年，由郭阳研究员担任学术带头人，专注于
@@ -120,60 +124,60 @@ export default function Home() {
             </div>
           </details>
           <div className="rise-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: "300ms" }}>
-            <a href="#members" className="btn-primary group !rounded-full !px-6 !py-2.5">
+            <a href="#members" className={`${HERO_LINK_CLASS} group`}>
               <Users size={16} />了解团队成员<ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
             </a>
-            <Link to="/meetings" className="btn-secondary !rounded-full !px-6 !py-2.5">
+            <Link to="/meetings" className={HERO_LINK_CLASS}>
               <Calendar size={16} />组会记录
             </Link>
-            <Link to="/tasks" className="btn-secondary !rounded-full !px-6 !py-2.5">
+            <Link to="/tasks" className={HERO_LINK_CLASS}>
               <BookOpen size={16} />研究进展
             </Link>
           </div>
         </div>
       </section>
 
-      {/* ================= 研究方向：编辑式错位排版，避免三条等宽卡片 ================= */}
+      {/* ================= 研究方向：期刊内页式主栏与侧栏 ================= */}
       <section className="border-b border-line bg-paper">
         <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
-          <div className="mb-10 max-w-2xl">
+          <div className="mb-12 grid gap-4 border-b border-ink/80 pb-6 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] md:items-end md:gap-10">
             <h2 className="section-mark font-serif text-3xl font-bold tracking-heading text-ink sm:text-4xl">我们在做什么</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
+            <p className="text-sm leading-relaxed text-muted md:pb-1">
               从算法到工具，从理论到工程 —— 我们围绕芯片设计自动化的关键难题展开研究。
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {/* 头条方向：跨两列。宽屏时左「图标+标题」右「说明」两栏铺满，
-                不再用漂浮的大号水印，宽度变化时也不会留下大片空白。 */}
-            <article className="surface group flex flex-col gap-5 p-6 transition-all duration-300 hover:border-accent/30 hover:shadow-lift sm:p-7 md:col-span-2 lg:flex-row lg:items-start lg:gap-12">
-              <div className="flex items-start gap-4 lg:w-72 lg:shrink-0">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-gradient-to-br from-accent to-accent-deep text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15">
-                  <Cpu size={22} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-serif text-xl font-bold leading-snug text-ink sm:text-2xl">{DIRECTIONS[0].title}</h3>
-                  <span className="mt-1.5 block font-serif text-[13px] font-semibold tracking-wider2 text-accent/45">01</span>
-                </div>
+          <div className="grid gap-10 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] md:gap-x-0 md:gap-y-8">
+            {/* 主栏方向：占据较宽一列并贯穿两行 */}
+            <article className="flex h-full flex-col border-t-2 border-ink pt-6 md:col-start-1 md:row-span-2 md:border-r md:border-r-line md:pb-8 md:pr-10">
+              <div className="flex h-11 w-11 items-center justify-center rounded-control bg-accent-wash text-accent ring-1 ring-inset ring-accent/15">
+                <Cpu size={20} />
               </div>
-              <p className="max-w-[46ch] text-sm leading-[1.9] text-body-strong lg:max-w-none lg:flex-1 lg:pt-1">{DIRECTIONS[0].desc}</p>
+              <h3 className="mt-6 font-serif text-3xl font-bold leading-snug tracking-heading text-ink sm:text-4xl">
+                {DIRECTIONS[0].title}
+              </h3>
+              <p className="mt-5 max-w-[44ch] text-base leading-[1.95] text-body-strong">
+                {DIRECTIONS[0].desc}
+              </p>
             </article>
 
-            {/* 另两条方向：与头条同一套结构，只把标题字号降一档 */}
+            {/* 侧栏方向：在窄列中上下排列 */}
             {DIRECTIONS.slice(1).map((d, i) => {
               const Icon = d.icon;
               return (
-                <article key={d.title} className="surface group flex gap-4 p-6 transition-all duration-300 hover:border-accent/30 hover:shadow-lift">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-accent-wash text-accent ring-1 ring-inset ring-accent/15">
-                    <Icon size={20} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-4">
-                      <h3 className="font-serif text-lg font-bold leading-snug text-ink">{d.title}</h3>
-                      <span className="mt-0.5 shrink-0 font-serif text-[13px] font-semibold tracking-wider2 text-accent/45">0{i + 2}</span>
+                <article
+                  key={d.title}
+                  className={`flex flex-col border-t border-line pt-5 md:col-start-2 md:pl-10 ${i === 0 ? "md:row-start-1" : "md:row-start-2"}`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-accent-wash text-accent ring-1 ring-inset ring-accent/15">
+                      <Icon size={17} />
                     </div>
-                    <p className="mt-2 text-sm leading-[1.9] text-body-strong">{d.desc}</p>
+                    <h3 className="min-w-0 font-serif text-xl font-bold leading-snug text-ink">
+                      {d.title}
+                    </h3>
                   </div>
+                  <p className="mt-3 text-sm leading-[1.9] text-body-strong">{d.desc}</p>
                 </article>
               );
             })}
@@ -184,50 +188,57 @@ export default function Home() {
       {/* ================= 成员（整合原成员页完整内容） ================= */}
       <MembersSection />
 
-      {/* ================= 最近进展 ================= */}
+      {/* ================= 最近进展：日期轴行 ================= */}
       <section className="border-t border-line bg-paper">
         <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16">
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-8 flex items-center gap-3 border-b border-ink/80 pb-4">
             <div className="flex h-9 w-9 items-center justify-center rounded-control bg-gradient-to-br from-accent to-accent-deep text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15">
               <TrendingUp size={17} />
             </div>
             <h2 className="section-mark font-serif text-2xl font-bold tracking-heading text-ink sm:text-3xl">最近进展</h2>
           </div>
-          <div className="surface divide-y divide-wash overflow-hidden">
-            {feed.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-faint">暂无进展记录</p>
-            ) : feed.map(({ t, u }) => (
-              <div key={t.id} className="px-5 py-3.5 transition-colors hover:bg-wash/40">
-                {/* 移动端：日期与状态同一行 */}
-                <div className="flex items-center justify-between gap-3 sm:hidden">
-                  <span className="font-mono text-xs text-faint">{u!.date}</span>
-                  <StatusBadge status={u!.status} />
-                </div>
 
-                {/* 桌面端：日期 / 内容 / 状态 三列固定，逐行严格对齐 */}
-                <div className="mt-2 flex items-start gap-3 sm:mt-0 sm:grid sm:grid-cols-[88px_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
-                  <span className="hidden font-mono text-xs text-faint sm:block sm:pt-0.5">{u!.date}</span>
+          {feed.length === 0 ? (
+            <p className="border-y border-line py-10 text-center text-sm text-faint">暂无进展记录</p>
+          ) : (
+            <div>
+              {feed.map(({ t, u }, index) => {
+                const isLast = index === feed.length - 1;
+                return (
+                  <article
+                    key={t.id}
+                    className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 gap-y-2 sm:grid-cols-[92px_20px_minmax(0,1fr)] sm:gap-x-5 sm:gap-y-0"
+                  >
+                    <time dateTime={u!.date} className="col-start-2 row-start-1 font-mono text-xs leading-5 text-faint sm:col-start-1 sm:pt-1 sm:text-right">
+                      {u!.date}
+                    </time>
 
-                  {/* 姓名与标题用子网格分列，备注固定在标题正下方 */}
-                  <div className="flex min-w-0 items-start gap-3 sm:grid sm:grid-cols-[80px_minmax(0,1fr)] sm:gap-x-3">
-                    <span className="shrink-0 text-sm font-medium text-ink">
-                      {t.assignees.length === 1 ? t.assignees[0] : `${t.assignees.slice(0, 2).join("、")}${t.assignees.length > 2 ? " 等" : ""}`}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm leading-relaxed text-muted">{t.title}</p>
+                    <div aria-hidden="true" className="relative col-start-1 row-span-2 row-start-1 sm:col-start-2">
+                      <span
+                        className={`absolute bottom-0 left-1/2 top-2 w-px -translate-x-1/2 bg-line ${isLast ? "hidden" : ""}`}
+                      />
+                      <span className="absolute left-1/2 top-1.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-accent bg-paper" />
+                    </div>
+
+                    <div
+                      className={`col-start-2 row-start-2 min-w-0 sm:col-start-3 sm:row-start-1 ${isLast ? "pb-0" : "pb-7"}`}
+                    >
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <span className="text-sm font-semibold text-ink">
+                          {t.assignees.length === 1 ? t.assignees[0] : `${t.assignees.slice(0, 2).join("、")}${t.assignees.length > 2 ? " 等" : ""}`}
+                        </span>
+                        <StatusBadge status={u!.status} />
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-body-strong">{t.title}</p>
                       {u!.note && (
                         <p className="mt-1 text-xs leading-relaxed text-faint">（{u!.note}）</p>
                       )}
                     </div>
-                  </div>
-
-                  <div className="hidden sm:block sm:pt-0.5">
-                    <StatusBadge status={u!.status} />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
     </div>

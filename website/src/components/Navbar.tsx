@@ -30,7 +30,7 @@ function ClearCacheButton() {
     <button
       onClick={handleClick}
       title="清空本地缓存 + 重新拉取"
-      className="icon-btn h-8 w-8"
+      className="icon-btn h-10 w-10"
     >
       <RefreshCw size={15} className={spinning ? "animate-spin" : ""} />
     </button>
@@ -60,11 +60,11 @@ function CommitButton() {
       onClick={() => pushAll()}
       disabled={isPushing}
       title={isError ? `上次失败，点重试提交 ${dirtyCount} 项` : `提交 ${dirtyCount} 项未同步的改动`}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm transition-all hover:-translate-y-0.5 ${
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition-colors ${
         isError
           ? "bg-danger-ink text-white hover:brightness-110"
           : "bg-accent text-white hover:bg-accent-deep"
-      } disabled:opacity-70 disabled:hover:translate-y-0`}
+      } disabled:opacity-70`}
     >
       {isPushing ? (
         <>
@@ -139,11 +139,11 @@ function SyncIndicator() {
     <button
       onClick={() => pullNow()}
       title={config.title}
-      className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-wash hover:text-ink"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-xs leading-none text-muted transition-colors hover:bg-wash hover:text-ink"
     >
       <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${config.color}`} />
-      <Icon size={13} className="text-muted lg:hidden" />
-      <span className="hidden whitespace-nowrap lg:inline">{config.label}</span>
+      <Icon size={13} className="shrink-0 text-muted" />
+      <span className="whitespace-nowrap">{config.label}</span>
     </button>
   );
 }
@@ -158,78 +158,80 @@ export default function Navbar() {
       {/* 贴顶整条页眉：横贯视口、下缘一条细线，滚动时吸顶。
           不做悬浮卡片，避免与内容之间出现割裂的缝隙。 */}
       <nav
-        className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur-xl"
+        className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-md"
         aria-label="主导航"
       >
         <div className="mx-auto flex h-16 max-w-[1400px] items-center px-4 sm:px-6 lg:px-8">
             {/* 左：品牌。图形 + 衬线字标，补足左上角分量 */}
           <Link
             to="/"
-            className="group flex shrink-0 items-center gap-2.5"
+            className="group flex min-w-0 shrink-0 items-center gap-2.5"
             aria-label={`${groupIdentity.shortName}首页`}
           >
-              <SiteLogo className="h-9 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] sm:h-10" />
-              <span className="min-w-0">
-                <span className="block truncate font-serif text-[13px] font-bold leading-none text-ink sm:text-sm">
-                  {groupIdentity.shortName}
-                </span>
-                <span className="mt-1 block truncate text-[10px] leading-none tracking-wider text-muted sm:text-[11px]" lang="en">
-                  {groupIdentity.initials}
-                </span>
+            <SiteLogo className="h-10 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04]" />
+            <span className="min-w-0">
+              <span className="block truncate font-serif text-[15px] font-semibold leading-[1.15] tracking-[0.01em] text-ink sm:text-base">
+                {groupIdentity.shortName}
               </span>
-            </Link>
+              <span className="mt-1 block truncate text-[10px] leading-none tracking-[0.18em] text-muted sm:text-[11px]" lang="en">
+                {groupIdentity.initials}
+              </span>
+            </span>
+          </Link>
 
           {/* 栏目导航：紧贴品牌区右侧，用页眉下缘的赤陶细线标出当前页，
               不做漂浮小岛，滚动时视线沿一条水平带移动 */}
-          <div className="ml-3 hidden h-16 items-stretch md:flex lg:ml-8">
-              {navLinks.map((link) => {
-                const isActive = location.pathname === link.to;
-                return (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`relative flex items-center px-3.5 text-[13.5px] transition-colors duration-200 lg:px-4 ${
-                      isActive
-                        ? "font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:rounded-t-full after:bg-accent lg:after:inset-x-4"
-                        : "text-muted hover:text-accent-deep"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </div>
-
-          {/* 右：工具区，只留图标与一条细线，不与导航争视觉 */}
-          <div className="ml-auto flex items-center gap-0.5">
-              <div className="hidden items-center border-r border-line pr-2 sm:flex">
-                <SyncIndicator />
-              </div>
-              <div className="hidden items-center sm:flex">
-                <PushHistory />
-                <ClearCacheButton />
-              </div>
-              <button
-                onClick={() => setTokenOpen(true)}
-                title="GitHub 同步设置"
-                className="icon-btn h-8 w-8"
-              >
-                <Settings size={16} />
-              </button>
-              <button
-                aria-label={mobileOpen ? "关闭菜单" : "打开菜单"}
-                className="icon-btn h-9 w-9 md:hidden"
-                onClick={() => setMobileOpen(!mobileOpen)}
-              >
-                {mobileOpen ? <X size={19} /> : <Menu size={19} />}
-              </button>
-            </div>
+          <div className="ml-6 hidden h-full items-stretch lg:flex lg:ml-8">
+            {navLinks.map((link) => {
+              const isActive = location.pathname === link.to;
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative flex items-center px-3.5 text-sm leading-5 tracking-[0.01em] transition-colors duration-200 ${
+                    isActive
+                      ? "font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-accent"
+                      : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
 
-          {/* 移动端展开面板：与卡片同宽，贴在卡片下方 */}
+          {/* 右：工具区，只留图标与一条细线，不与导航争视觉 */}
+          <div className="ml-auto flex items-center gap-1">
+            <div className="hidden items-center border-r border-line pr-3 lg:flex">
+              <SyncIndicator />
+            </div>
+            <div className="hidden items-center gap-0.5 lg:flex">
+              <PushHistory />
+              <ClearCacheButton />
+            </div>
+            <button
+              onClick={() => setTokenOpen(true)}
+              title="GitHub 同步设置"
+              className="icon-btn h-10 w-10"
+            >
+              <Settings size={16} />
+            </button>
+            <button
+              aria-label={mobileOpen ? "关闭菜单" : "打开菜单"}
+              aria-expanded={mobileOpen}
+              aria-controls={mobileOpen ? "mobile-nav" : undefined}
+              className="icon-btn h-10 w-10 lg:hidden"
+              onClick={() => setMobileOpen(!mobileOpen)}
+            >
+              {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
+        </div>
+
+          {/* 移动端展开面板：栏目与工具分层，面板自身可滚动 */}
           {mobileOpen && (
-            <div className="animate-rise border-t border-line px-3 pb-3 pt-2.5 md:hidden">
+            <div id="mobile-nav" className="animate-rise max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-paper px-4 pb-6 pt-2 sm:px-6 lg:hidden">
               <div className="space-y-1">
                 {navLinks.map((link) => {
                   const isActive = location.pathname === link.to;
@@ -239,10 +241,10 @@ export default function Navbar() {
                       to={link.to}
                       onClick={() => setMobileOpen(false)}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex items-center rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
+                      className={`flex min-h-12 items-center border-l-2 px-4 py-2.5 text-[15px] leading-6 transition-colors ${
                         isActive
-                          ? "bg-accent-wash text-accent-deep ring-1 ring-inset ring-accent-line"
-                          : "text-muted hover:bg-wash hover:text-ink"
+                          ? "border-accent bg-accent-wash font-semibold text-accent-deep"
+                          : "border-transparent text-ink hover:bg-wash"
                       }`}
                     >
                       {link.label}
@@ -250,13 +252,14 @@ export default function Navbar() {
                   );
                 })}
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line px-1 pt-3">
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                 <CommitButton />
                 <SyncIndicator />
                 <PushHistory />
+                <ClearCacheButton />
                 <button
                   onClick={() => { setMobileOpen(false); setTokenOpen(true); }}
-                  className="chip chip-idle !px-3 !py-1.5 !text-xs"
+                  className="chip chip-idle min-h-10 !px-3.5 !py-2 !text-xs"
                 >
                   <Settings size={13} />
                   同步设置

@@ -62,7 +62,7 @@ export default function AddTask() {
     "w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink placeholder-faint outline-none transition-all focus:border-accent/40 focus:ring-2 focus:ring-accent/10";
 
   return (
-    <div className="mx-auto max-w-xl px-5 sm:px-8 py-12">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-10">
       <button
         onClick={() => navigate(-1)}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-accent transition-colors mb-6"
@@ -70,14 +70,14 @@ export default function AddTask() {
         <ArrowLeft size={15} /> 返回
       </button>
 
-      <div className="flex items-center gap-3 mb-6">
+      <div className="mb-5 flex items-center gap-3 border-b border-line pb-4">
         <div className="flex h-10 w-10 items-center justify-center rounded-control bg-gradient-to-br from-accent to-accent-deep text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15">
           <Plus size={16} />
         </div>
         <h1 className="font-serif text-2xl font-bold text-ink">新建任务</h1>
       </div>
 
-      <div className="rounded-2xl bg-paper border border-line p-6 space-y-5">
+      <div className="space-y-5 rounded-2xl border border-line bg-paper p-5 shadow-soft sm:space-y-6 sm:p-8">
         <div>
           <label className={label}>
             <span className="inline-flex items-center gap-1.5">
@@ -158,7 +158,7 @@ export default function AddTask() {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
           <div>
             <label htmlFor="task-add-created-at" className={label}>创建时间</label>
             <TaskDatePicker id="task-add-created-at" label="创建时间" value={createdAt} onChange={setCreatedAt} className="w-full px-3.5 py-2.5" />
@@ -197,7 +197,7 @@ export default function AddTask() {
 
         <button
           onClick={submit}
-          className="w-full rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-md shadow-accent/20 transition-all hover:bg-accent-deep"
+          className="w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-accent/20 transition-colors hover:bg-accent-deep"
         >
           创建任务
         </button>

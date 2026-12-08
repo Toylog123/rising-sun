@@ -57,16 +57,16 @@
 @layer components {
   /* 通用卡片：白纸浮起 + 上缘高光 + 分层柔光，纸感更立体 */
   .surface {
-    @apply rounded-card border border-line bg-paper shadow-soft shadow-hairline;
+    @apply rounded-card border border-line bg-paper shadow-soft;
   }
 
   .surface-hover {
-    @apply transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-lift;
+    @apply transition-colors duration-200 hover:border-accent/30;
   }
 
   /* 区块眉标（section eyebrow）：小图标 + 标签的统一胶囊 */
   .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-xs text-muted shadow-sm;
+    @apply inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-xs text-muted;
   }
 
   /* 章节标题左侧的赤陶竖条：为各页面建立统一的编辑式视觉锚点 */
@@ -75,16 +75,16 @@
   }
   .section-mark::before {
     content: "";
-    @apply absolute left-0 top-[0.22em] h-[0.78em] w-[3px] rounded-full bg-accent;
+    @apply absolute left-0 top-[0.22em] h-[0.78em] w-[2px] rounded-full bg-accent;
   }
 
   /* 主按钮 / 次按钮：统一圆角、内距、字重与悬停反馈 */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-control bg-gradient-to-br from-accent to-accent-deep px-4 py-2 text-sm font-medium text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15 transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 rounded-control bg-accent-deep px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-accent-deep;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-control border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-all duration-200 hover:border-accent/40 hover:text-accent hover:shadow-sm;
+    @apply inline-flex items-center justify-center gap-2 rounded-control border border-line bg-paper px-4 py-2.5 text-sm font-medium text-ink transition-colors duration-200 hover:border-accent/40 hover:bg-wash hover:text-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   /* 图标按钮（编辑/删除/设置等） */
@@ -141,11 +141,11 @@
   }
 
   .chip-active {
-    @apply bg-gradient-to-br from-accent to-accent-deep text-white shadow-brand;
+    @apply bg-accent-deep text-white;
   }
 
   .chip-idle {
-    @apply border border-line bg-paper text-muted hover:border-accent/40 hover:text-ink;
+    @apply border border-line bg-paper text-muted transition-colors hover:border-accent/40 hover:bg-wash hover:text-ink;
   }
 }
 
