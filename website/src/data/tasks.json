@@ -3,6 +3,7 @@
   "members": [
     {
       "name": "郭阳",
+      "enrolledAt": "",
       "status": "在岗",
       "role": "teacher",
       "bio": "郭阳，国防科技大学计算机学院研究员、博士生导师，中国计算机学会（CCF）高级会员，本课题组学术带头人。主要研究领域为微处理器设计与验证、芯片设计自动化。作为学术带头人，负责课题组研究方向规划、科研组织与研究生培养工作。",
@@ -31,6 +32,8 @@
       "enrolledAt": "2025-09",
       "status": "在读",
       "role": "student",
+      "program": "集成电路科学与工程",
+      "degree": "硕士",
       "note": "AI+EDA 方向",
       "advisor": "刘畅",
       "bio": "国防科技大学集成电路科学与工程硕士，主要研究方向为 AI for EDA，具体聚焦于 ECO（工程变更命令）智能化求解。曾获国家级科技竞赛奖励 3 项（含全国一等奖 1 项、全国三等奖 2 项）。",
@@ -39,30 +42,30 @@
         "ECO"
       ],
       "email": "tyl2003@nudt.edu.cn",
-      "github": "https://github.com/Toylog123",
-      "program": "集成电路科学与工程",
-      "degree": "硕士"
+      "github": "https://github.com/Toylog123"
     },
     {
       "name": "周雨时",
       "enrolledAt": "2025-09",
       "status": "在读",
       "role": "student",
+      "program": "集成电路科学与工程",
+      "degree": "硕士",
       "note": "AI+EDA 方向",
       "advisor": "刘畅",
       "bio": "国防科技大学集成电路科学与工程硕士，研究方向为 AI for EDA，关注 AI 驱动的物理设计与可制造性优化。",
       "researchAreas": [
         "AI for EDA",
         "物理设计"
-      ],
-      "program": "集成电路科学与工程",
-      "degree": "硕士"
+      ]
     },
     {
       "name": "谢俊杰",
       "enrolledAt": "2025-09",
       "status": "在读",
       "role": "student",
+      "program": "电子信息",
+      "degree": "硕士",
       "note": "容错 / 可靠性方向",
       "advisor": "刘畅",
       "bio": "国防科技大学集成电路科学与工程硕士，研究方向为芯片可靠性与 ECO（工程变更命令）智能化求解，关注容错设计与可制造性优化。",
@@ -70,24 +73,22 @@
         "ECO",
         "可靠性设计",
         "容错计算"
-      ],
-      "program": "电子信息",
-      "degree": "硕士"
+      ]
     },
     {
       "name": "肖睿颿",
       "enrolledAt": "2025-09",
       "status": "在读",
       "role": "student",
+      "program": "电子信息",
+      "degree": "硕士",
       "note": "AI+EDA 方向",
       "advisor": "刘畅",
       "bio": "国防科技大学集成电路科学与工程硕士（2025 级新生），研究方向为 AI for EDA，关注 AI 驱动的物理设计与可制造性优化。",
       "researchAreas": [
         "AI for EDA",
         "物理设计"
-      ],
-      "program": "电子信息",
-      "degree": "硕士"
+      ]
     }
   ],
   "tasks": [
@@ -440,6 +441,18 @@
           "date": "2026-11-06",
           "status": "进行中",
           "note": "组会：讨论了 RSECO 的补丁流程与布局侧的跨阶段指标筛选能否衔接"
+        },
+        {
+          "date": "2026-11-13",
+          "status": "进行中"
+        },
+        {
+          "date": "2026-11-20",
+          "status": "进行中"
+        },
+        {
+          "date": "2026-11-20",
+          "status": "进行中"
         }
       ]
     },
