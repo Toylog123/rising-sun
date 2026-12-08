@@ -3,6 +3,7 @@
 // 1.3.0：贴顶整条页眉——横贯视口、下缘细线、滚动吸顶；品牌补上衬线字标；
 //        栏目紧贴品牌右侧，当前页用页眉下缘的赤陶细线标记，不再用漂浮小岛。
 import SiteLogo from "@/components/SiteLogo";
+import { groupIdentity } from "@/data/groupIdentity";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
@@ -165,15 +166,15 @@ export default function Navbar() {
           <Link
             to="/"
             className="group flex shrink-0 items-center gap-2.5"
-            aria-label="Rising Sun 首页"
+            aria-label={`${groupIdentity.shortName}首页`}
           >
               <SiteLogo className="h-9 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] sm:h-10" />
               <span className="min-w-0">
-                <span className="block truncate font-serif text-[11.5px] font-bold uppercase leading-none tracking-[0.15em] text-ink sm:text-[13px] sm:tracking-[0.2em]">
-                  Rising Sun
+                <span className="block truncate font-serif text-[13px] font-bold leading-none text-ink sm:text-sm">
+                  {groupIdentity.shortName}
                 </span>
-                <span className="mt-1 block truncate text-[10px] leading-none tracking-[0.05em] text-faint sm:text-[11px] sm:tracking-[0.06em]">
-                  芯片设计自动化课题组
+                <span className="mt-1 block truncate text-[10px] leading-none tracking-wider text-muted sm:text-[11px]" lang="en">
+                  {groupIdentity.initials}
                 </span>
               </span>
             </Link>

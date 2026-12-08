@@ -8,6 +8,7 @@ import { useTaskStore, latestUpdate } from "@/store/tasks";
 import { timeAgo } from "@/lib/github";
 import StatusBadge from "@/components/StatusBadge";
 import SiteLogo from "@/components/SiteLogo";
+import { groupIdentity } from "@/data/groupIdentity";
 import MembersSection from "@/components/MembersSection";
 
 const DIRECTIONS = [
@@ -87,27 +88,40 @@ export default function Home() {
         <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-warning-wash/70 blur-3xl" />
         <SiteLogo className="pointer-events-none absolute -right-24 top-[18%] h-auto w-72 max-w-none select-none opacity-[0.09] saturate-50 sm:-right-8 sm:top-8 sm:w-[clamp(20rem,48vw,30rem)] sm:opacity-[0.13] lg:right-0 lg:top-0 lg:w-[clamp(28rem,44vw,36rem)] lg:opacity-[0.16] 2xl:right-12" />
         <div className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
-          <h1 className="rise-in font-serif text-5xl font-black leading-[1.12] tracking-heading text-ink sm:text-[4.5rem]" style={{ animationDelay: "100ms" }}>
-            Rising Sun
-            <span className="mt-3.5 block text-lg font-medium tracking-wider2 text-muted sm:text-xl">
-              芯片设计自动化课题组
-            </span>
-          </h1>
+          <div className="rise-in" style={{ animationDelay: "100ms" }}>
+            <h1 className="font-serif text-[clamp(1.875rem,6vw,3.5rem)] font-black leading-[1.2] tracking-heading text-ink">
+              {groupIdentity.fullName}
+            </h1>
+            <p className="mt-2.5 font-serif text-xl font-semibold leading-snug text-muted sm:text-2xl" lang="en">
+              {groupIdentity.englishName}
+            </p>
+          </div>
           {/* 编辑式分隔线：左右镜像对称，两侧细线由外向内渐深，中间点缀圆点 */}
           <div className="rise-in mt-8 flex items-center gap-3" style={{ animationDelay: "160ms" }}>
             <span className="h-px w-16 bg-gradient-to-r from-transparent to-accent/60" />
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
             <span className="h-px w-16 bg-gradient-to-l from-transparent to-accent/60" />
           </div>
-          <p className="rise-in mt-7 max-w-[34rem] text-[15px] leading-[1.85] text-body-strong sm:text-base" style={{ animationDelay: "220ms" }}>
+          <div className="rise-in mt-6" style={{ animationDelay: "190ms" }}>
+            <p className="font-serif text-xl font-semibold text-ink sm:text-2xl">{groupIdentity.motto}</p>
+            <p className="mt-1 text-sm text-muted" lang="en">{groupIdentity.englishMotto}</p>
+          </div>
+          <p className="rise-in mt-6 max-w-[34rem] text-[15px] leading-[1.85] text-body-strong sm:text-base" style={{ animationDelay: "220ms" }}>
             我们是一个年轻的课题组，成立于 2025 年，由郭阳研究员担任学术带头人，专注于
             <strong className="font-semibold text-ink decoration-accent/40 underline-offset-4 hover:underline">芯片设计自动化（EDA）</strong>方向。
             围绕物理设计、布局布线、工程变更优化（ECO）等关键环节，结合机器学习与运筹优化方法，
             探索更智能、更高效的 EDA 算法与工具。
           </p>
-          <div className="rise-in mt-10 flex flex-wrap gap-3" style={{ animationDelay: "300ms" }}>
+          <details className="mt-5 max-w-[34rem] text-sm text-muted">
+            <summary className="w-fit cursor-pointer font-medium text-accent-deep hover:underline">名称由来</summary>
+            <div className="mt-2 space-y-2 border-l border-accent/30 pl-3 leading-relaxed">
+              <p>“曜”象征太阳、光明与智慧，呼应老师姓名中的“阳”。“芯”代表集成电路科研方向。</p>
+              <p>LumiCore 由 Lumi（光芒）与 Core（核心）组合而成，首字母 LC 又与老师姓名及课题组标志相呼应。</p>
+            </div>
+          </details>
+          <div className="rise-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: "300ms" }}>
             <a href="#members" className="btn-primary group !rounded-full !px-6 !py-2.5">
-              <Users size={16} />了解组员<ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              <Users size={16} />了解团队成员<ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
             </a>
             <Link to="/meetings" className="btn-secondary !rounded-full !px-6 !py-2.5">
               <Calendar size={16} />组会记录

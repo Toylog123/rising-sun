@@ -2,6 +2,8 @@
  * 浏览器端下载工具
  */
 
+import { groupIdentity } from "@/data/groupIdentity";
+
 export function downloadText(filename: string, content: string, mime = "text/markdown;charset=utf-8"): void {
   const blob = new Blob([content], { type: mime });
   triggerDownload(blob, filename);
@@ -56,7 +58,7 @@ export function tasksToMarkdown(opts: {
   const { advisor, members, tasks } = opts;
   const ts = opts.exportTime ?? new Date().toISOString().slice(0, 16).replace("T", " ");
   const lines: string[] = [];
-  lines.push("# Rising Sun 课题组任务管理");
+  lines.push(`# ${groupIdentity.shortName}任务管理`);
   lines.push("");
   lines.push(`> 导出时间：${ts}\u3000·\u3000指导老师：${advisor || "（未设置）"}`);
   lines.push("");
@@ -124,7 +126,7 @@ export function meetingsToMarkdown(opts: {
   const ts = opts.exportTime ?? new Date().toISOString().slice(0, 16).replace("T", " ");
   const sorted = [...opts.meetings].sort((a, b) => b.date.localeCompare(a.date));
   const lines: string[] = [];
-  lines.push("# Rising Sun 课题组组会记录");
+  lines.push(`# ${groupIdentity.shortName}组会记录`);
   lines.push("");
   lines.push(`> 导出时间：${ts}\u3000·\u3000共 ${sorted.length} 次组会`);
   lines.push("");

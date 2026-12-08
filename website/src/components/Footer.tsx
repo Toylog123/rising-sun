@@ -1,4 +1,5 @@
 import SiteLogo from "@/components/SiteLogo";
+import { groupIdentity } from "@/data/groupIdentity";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -9,12 +10,12 @@ export default function Footer() {
         <div className="flex items-center gap-2.5">
           <SiteLogo className="h-9 w-auto shrink-0" />
           <div>
-            <p className="font-serif text-sm font-semibold text-ink">Rising Sun 课题组</p>
-            <p className="text-xs text-faint">芯片设计自动化（EDA）· 成立于 2025</p>
+            <p className="font-serif text-sm font-semibold text-ink">{groupIdentity.shortName}</p>
+            <p className="text-xs text-muted" lang="en">{groupIdentity.englishName}</p>
           </div>
         </div>
         <div className="space-y-1 text-xs text-faint sm:text-right">
-          <p>© {year} Rising Sun 课题组 · 保留所有权利</p>
+          <p>© {year} {groupIdentity.shortName} · 保留所有权利</p>
           <p>
             网站负责人：佟亚龙 · 联系方式：
             <a href="tel:15897537919" className="font-medium text-muted transition-colors hover:text-accent">
