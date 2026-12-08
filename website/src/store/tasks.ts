@@ -86,6 +86,7 @@ interface TaskState {
 
   // 手动同步：未提交的改动
   dirtyTaskIds: string[];        // 已改但未推送的任务 ID
+  progressBases: Record<string, TaskUpdate[]>; // 第一次修改前的进展，用于合并同一任务的并发改动
   dirtyMembers: string[];        // 已改但未推送的学生姓名
   dirtyAdvisor: boolean;         // advisor 是否改动
   isPushing: boolean;            // 是否正在 pushAll
@@ -107,7 +108,7 @@ interface TaskState {
   addUpdate: (id: string, u: TaskUpdate) => void;
   removeTask: (id: string) => void;             // 永久删除（硬删）
   softRemoveTask: (id: string) => void;         // 软删除：archived=true + removedAt=今天
-  removeUpdate: (id: string, index: number) => void;
+  removeUpdate: (id: string, update: TaskUpdate) => boolean;
   setArchived: (id: string, archived: boolean) => void;
   archiveCompleted: () => void;
   resetSeed: () => void;
@@ -195,6 +196,35 @@ function sortUpdates(u: TaskUpdate[]): TaskUpdate[] {
   return [...u].sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/** 旧进展没有 ID，同日同内容的记录按出现次数合并。 */
+function mergeTaskProgress(base: TaskUpdate[], local: TaskUpdate[], remote: TaskUpdate[]): TaskUpdate[] {
+  const keyOf = (entry: TaskUpdate) => JSON.stringify([entry.date, entry.status, entry.note ?? ""]);
+  const count = (entries: TaskUpdate[]) => {
+    const counts = new Map<string, number>();
+    for (const entry of entries) {
+      const key = keyOf(entry);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  };
+  const baseCounts = count(base);
+  const localCounts = count(local);
+  const remoteCounts = count(remote);
+  const retained = new Map<string, number>();
+
+  return sortUpdates([...remote, ...local].filter((entry) => {
+    const key = keyOf(entry);
+    const original = baseCounts.get(key) ?? 0;
+    const here = localCounts.get(key) ?? 0;
+    const there = remoteCounts.get(key) ?? 0;
+    const expected = Math.min(original, here, there) + Math.max(0, here - original, there - original);
+    const used = retained.get(key) ?? 0;
+    if (used >= expected) return false;
+    retained.set(key, used + 1);
+    return true;
+  }));
+}
+
 /** 字段英文名 → 中文友好名（用于推送历史/日志显示） */
 const FIELD_CN: Record<string, string> = {
   name: "姓名",
@@ -246,12 +276,23 @@ export const useTaskStore = create<TaskState>()(
           };
 
           let sha = state.remoteSha;
+          let sentSummary = state.pendingSummary;
           const maxAttempts = 3;
           for (let attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
               const newSha = await pushTasks(data, sha, state.ghToken, message);
               // 推送成功：记录历史 + 清 dirty
-              const items = state.pendingSummary;
+              const items = sentSummary;
+              const current = get();
+              const sentTasksById = new Map(data.tasks.map((task) => [task.id, task]));
+              const currentTasksById = new Map(current.tasks.map((task) => [task.id, task]));
+              const progressBases = { ...current.progressBases };
+              for (const id of Object.keys(progressBases)) {
+                const sentTask = sentTasksById.get(id);
+                if (!sentTask) continue;
+                if (currentTasksById.get(id) === sentTask) delete progressBases[id];
+                else progressBases[id] = sentTask.updates;
+              }
               const record: PushRecord = {
                 ts: Date.now(),
                 message,
@@ -266,7 +307,10 @@ export const useTaskStore = create<TaskState>()(
                 // 只清掉"本次推送带过去"的那些 dirty 标记。
                 // 推送往返这段时间里新产生的改动不在 data 快照里，
                 // 无条件清空会让它们变成永远推不上去的幽灵改动。
-                dirtyTaskIds: get().dirtyTaskIds.filter((id) => !state.dirtyTaskIds.includes(id)),
+                dirtyTaskIds: current.dirtyTaskIds.filter((id) =>
+                  !sentTasksById.has(id) || currentTasksById.get(id) !== sentTasksById.get(id),
+                ),
+                progressBases,
                 dirtyMembers: get().dirtyMembers.filter((n) => !state.dirtyMembers.includes(n)),
                 // 快照里没标脏 advisor，就说明本次没推 advisor，保持原样
                 dirtyAdvisor: state.dirtyAdvisor ? get().dirtyAdvisor : false,
@@ -289,6 +333,7 @@ export const useTaskStore = create<TaskState>()(
                 const merged = mergeRemote(fresh.data);
                 set({
                   tasks: merged.tasks,
+                  progressBases: merged.progressBases,
                   members: merged.members,
                   advisor: merged.advisor,
                   remoteSha: fresh.sha,
@@ -296,6 +341,7 @@ export const useTaskStore = create<TaskState>()(
                 data.tasks = merged.tasks;
                 data.members = merged.members;
                 data.advisor = merged.advisor;
+                sentSummary = get().pendingSummary;
                 sha = fresh.sha;
                 continue;
               }
@@ -341,13 +387,21 @@ export const useTaskStore = create<TaskState>()(
         const dirtyNames = new Set(before.dirtyMembers);
         const dirtyCount = dirtyIds.size + dirtyNames.size + (before.dirtyAdvisor ? 1 : 0);
         if (dirtyCount === 0) {
-          return { tasks: remoteTasks, members: remoteMembers, advisor: raw.advisor, mergedCount: 0 };
+          return { tasks: remoteTasks, members: remoteMembers, advisor: raw.advisor, progressBases: {}, mergedCount: 0 };
         }
 
         const localTaskById = new Map(before.tasks.map((t) => [t.id, t]));
         const remoteTaskIds = new Set(remoteTasks.map((t) => t.id));
+        const progressBases = { ...before.progressBases };
         const tasks = [
-          ...remoteTasks.map((t) => (dirtyIds.has(t.id) ? localTaskById.get(t.id) ?? t : t)),
+          ...remoteTasks.map((task) => {
+            const local = dirtyIds.has(task.id) ? localTaskById.get(task.id) : undefined;
+            if (!local) return task;
+            const base = progressBases[task.id];
+            if (!Object.prototype.hasOwnProperty.call(progressBases, task.id)) return local;
+            progressBases[task.id] = task.updates;
+            return { ...local, updates: mergeTaskProgress(base, local.updates, task.updates) };
+          }),
           ...before.tasks.filter((t) => dirtyIds.has(t.id) && !remoteTaskIds.has(t.id)),
         ];
 
@@ -362,6 +416,7 @@ export const useTaskStore = create<TaskState>()(
           tasks,
           members,
           advisor: before.dirtyAdvisor ? before.advisor : raw.advisor,
+          progressBases,
           mergedCount: dirtyCount,
         };
       };
@@ -382,6 +437,7 @@ export const useTaskStore = create<TaskState>()(
 
           set({
             tasks: merged.tasks,
+            progressBases: merged.progressBases,
             members: merged.members,
             advisor: merged.advisor,
             remoteSha: sha,
@@ -436,6 +492,7 @@ export const useTaskStore = create<TaskState>()(
         rateLimitResetAt: null,
         pullNotice: null,
         dirtyTaskIds: [],
+        progressBases: {},
         dirtyMembers: [],
         dirtyAdvisor: false,
         isPushing: false,
@@ -466,13 +523,16 @@ export const useTaskStore = create<TaskState>()(
           set((s) => {
             const t = s.tasks.find((x) => x.id === id);
             const title = t?.title ?? id;
-            const who = (t?.assignees ?? []).join("、");
+            if (!t) return s;
+            const who = t.assignees.join("、");
             const detail = u.note ? `${u.status}（${u.note}）` : u.status;
             return {
               tasks: s.tasks.map((x) =>
                 x.id === id ? { ...x, updates: sortUpdates([...x.updates, u]) } : x
               ),
               dirtyTaskIds: s.dirtyTaskIds.includes(id) ? s.dirtyTaskIds : [...s.dirtyTaskIds, id],
+              progressBases: Object.prototype.hasOwnProperty.call(s.progressBases, id)
+                ? s.progressBases : { ...s.progressBases, [id]: t.updates },
               pendingSummary: [...s.pendingSummary, `更新「${title}」→ ${detail}（${who}）`],
             };
           });
@@ -501,8 +561,11 @@ export const useTaskStore = create<TaskState>()(
         removeTask: (id) => {
           set((s) => {
             const t = s.tasks.find((x) => x.id === id);
+            const progressBases = { ...s.progressBases };
+            delete progressBases[id];
             return {
               tasks: s.tasks.filter((x) => x.id !== id),
+              progressBases,
               dirtyTaskIds: s.dirtyTaskIds.filter((x) => x !== id),
               pendingSummary: t ? [...s.pendingSummary, `永久删除任务「${t.title}」`] : s.pendingSummary,
             };
@@ -521,17 +584,23 @@ export const useTaskStore = create<TaskState>()(
             };
           });
         },
-        removeUpdate: (id, index) => {
-          set((s) => {
-            const t = s.tasks.find((x) => x.id === id);
-            return {
-              tasks: s.tasks.map((x) =>
-                x.id === id ? { ...x, updates: x.updates.filter((_, i) => i !== index) } : x
-              ),
-              dirtyTaskIds: s.dirtyTaskIds.includes(id) ? s.dirtyTaskIds : [...s.dirtyTaskIds, id],
-              pendingSummary: [...s.pendingSummary, `撤销任务「${t?.title ?? id}」的第 ${index + 1} 次进展`],
-            };
+        removeUpdate: (id, update) => {
+          const state = get();
+          const task = state.tasks.find((entry) => entry.id === id);
+          if (!task || task.archived) return false;
+          const index = task.updates.indexOf(update);
+          if (index < 0) return false;
+
+          set({
+            tasks: state.tasks.map((entry) =>
+              entry === task ? { ...task, updates: task.updates.filter((_, i) => i !== index) } : entry,
+            ),
+            dirtyTaskIds: state.dirtyTaskIds.includes(id) ? state.dirtyTaskIds : [...state.dirtyTaskIds, id],
+            progressBases: Object.prototype.hasOwnProperty.call(state.progressBases, id)
+              ? state.progressBases : { ...state.progressBases, [id]: task.updates },
+            pendingSummary: [...state.pendingSummary, `删除任务「${task.title}」的一条进展（${update.date}）`],
           });
+          return true;
         },
         setArchived: (id, archived) => {
           set((s) => {
@@ -568,6 +637,7 @@ export const useTaskStore = create<TaskState>()(
             members: seedMembers,
             advisor: seedAdvisor,
             dirtyTaskIds: seedTasks.map((t) => t.id),
+            progressBases: {},
             dirtyMembers: seedMembers.map((m) => m.name),
             dirtyAdvisor: true,
             pendingSummary: [...s.pendingSummary, `重置数据为初始种子`],
@@ -640,6 +710,7 @@ export const useTaskStore = create<TaskState>()(
         ghToken: state.ghToken,
         remoteSha: state.remoteSha,
         dirtyTaskIds: state.dirtyTaskIds,
+        progressBases: state.progressBases,
         dirtyMembers: state.dirtyMembers,
         dirtyAdvisor: state.dirtyAdvisor,
         pushHistory: state.pushHistory,

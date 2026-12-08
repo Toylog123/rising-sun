@@ -1,3 +1,4 @@
+import TaskDatePicker from "@/components/TaskDatePicker";
 import { useEffect, useState } from "react";
 import { X, Pencil, AlertCircle, GraduationCap, Users, Sparkles, Check } from "lucide-react";
 import { useTaskStore, type Task } from "@/store/tasks";
@@ -189,13 +190,8 @@ export default function TaskEditor({ open, task, onClose }: TaskEditorProps) {
           </div>
 
           <div>
-            <label className={label}>创建时间</label>
-            <input
-              type="date"
-              value={createdAt}
-              onChange={(e) => setCreatedAt(e.target.value)}
-              className={field}
-            />
+            <label htmlFor="task-edit-created-at" className={label}>创建时间</label>
+            <TaskDatePicker id="task-edit-created-at" label="创建时间" value={createdAt} onChange={setCreatedAt} className="w-full px-3.5 py-2.5" />
           </div>
 
           {error && (

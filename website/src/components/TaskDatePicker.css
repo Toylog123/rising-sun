@@ -1,0 +1,67 @@
+.task-date-calendar {
+  --rdp-accent-color: #a94a2c;
+  --rdp-today-color: #a94a2c;
+  --rdp-day-width: 36px;
+  --rdp-day-height: 36px;
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-border-radius: 9px;
+  --rdp-selected-border: 1px solid transparent;
+  --rdp-nav-height: 38px;
+  --rdp-nav_button-width: 30px;
+  --rdp-nav_button-height: 30px;
+  --rdp-outside-opacity: .52;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.task-date-calendar .rdp-month_caption {
+  justify-content: center;
+  font-weight: 700;
+}
+
+.task-date-calendar .rdp-caption_label {
+  font-size: 14px;
+}
+
+.task-date-calendar .rdp-weekday {
+  color: #6f645b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.task-date-calendar .rdp-day_button {
+  margin-inline: auto;
+}
+
+.task-date-calendar .rdp-day_button:hover,
+.task-date-calendar .rdp-button_previous:hover,
+.task-date-calendar .rdp-button_next:hover {
+  background: #fbede6;
+}
+
+.task-date-calendar .rdp-button_previous,
+.task-date-calendar .rdp-button_next {
+  border: 1px solid #e8e2d7;
+  border-radius: 8px;
+}
+
+.task-date-calendar .rdp-chevron {
+  height: 16px;
+  width: 16px;
+}
+
+.task-date-calendar .rdp-today:not(.rdp-selected) .rdp-day_button {
+  background: #fbede6;
+  font-weight: 700;
+}
+
+.task-date-calendar .rdp-selected {
+  font-size: inherit;
+}
+
+.task-date-calendar .rdp-selected .rdp-day_button,
+.task-date-calendar .rdp-selected .rdp-day_button:hover {
+  background: #a94a2c;
+  color: #fff;
+}

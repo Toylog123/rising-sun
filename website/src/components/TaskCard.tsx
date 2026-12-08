@@ -6,12 +6,14 @@ import {
   todayStr,
   STATUS_OPTIONS,
   type Task,
+  type TaskUpdate,
 } from "@/store/tasks";
-import { confirmDialog } from "@/store/ui";
+import { confirmDialog, showToast } from "@/store/ui";
 import { stalenessOf, updatedAgoLabel, STALE_TONE } from "@/lib/staleness";
 import { useDayTick } from "@/lib/useDayTick";
 import StatusBadge from "./StatusBadge";
 import TaskEditor from "./TaskEditor";
+import TaskDatePicker from "./TaskDatePicker";
 
 export default function TaskCard({ task }: { task: Task }) {
   const [open, setOpen] = useState(false);
@@ -22,6 +24,7 @@ export default function TaskCard({ task }: { task: Task }) {
   const [editing, setEditing] = useState(false);
 
   const addUpdate = useTaskStore((s) => s.addUpdate);
+  const removeUpdate = useTaskStore((s) => s.removeUpdate);
   const softRemoveTask = useTaskStore((s) => s.softRemoveTask);
   const setArchived = useTaskStore((s) => s.setArchived);
   const cur = latestStatus(task);
@@ -33,7 +36,7 @@ export default function TaskCard({ task }: { task: Task }) {
 
   // 卡片主体可直接点开/收起进展；同时保留键盘可达性（卡片是 div，得自己补 role 和按键处理）
   const onCardKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Enter" || e.key === " ") {
+    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       toggleOpen();
     }
@@ -57,6 +60,23 @@ export default function TaskCard({ task }: { task: Task }) {
     });
     if (!ok) return;
     softRemoveTask(task.id);
+  };
+
+  const handleRemoveUpdate = async (update: TaskUpdate) => {
+    const detail = update.note?.trim();
+    const notePreview = detail && detail.length > 120 ? `${detail.slice(0, 120)}…` : detail;
+    const ok = await confirmDialog({
+      title: "删除这条进展？",
+      description: [`${task.title} · ${update.date} · ${update.status}`, notePreview].filter(Boolean).join("\n"),
+      confirmText: "删除进展",
+      tone: "danger",
+    });
+    if (!ok) return;
+    if (removeUpdate(task.id, update)) {
+      showToast({ kind: "success", message: "已删除该条进展" });
+    } else {
+      showToast({ kind: "info", message: "这条进展已变动，请重新选择" });
+    }
   };
 
   const assigneeText =
@@ -166,7 +186,7 @@ export default function TaskCard({ task }: { task: Task }) {
           className="inline-flex items-center gap-1 text-xs text-faint hover:text-danger-ink transition-colors"
         >
           <Trash2 size={13} />
-          删除
+          删除任务
         </button>
       </div>
 
@@ -176,7 +196,7 @@ export default function TaskCard({ task }: { task: Task }) {
           className="mt-3 rounded-xl bg-paper border border-line p-3"
         >
           <div className="flex flex-wrap gap-2">
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent/40" />
+            <TaskDatePicker label="进展日期" value={date} onChange={setDate} className="min-h-9 text-xs" />
             <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent/40">
               {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
@@ -190,7 +210,8 @@ export default function TaskCard({ task }: { task: Task }) {
         // 这里不加 stopPropagation：卡片展开后中心落在时间线上，
         // 拦掉的话"再点一次收起"就会失灵。整块都算卡片，点哪都能切。
         <div className="mt-3 pl-1">
-          <div className="relative border-l border-line pl-4 space-y-3">
+          {timeline.length === 0 && <p className="py-1 text-xs text-muted">暂无进展记录</p>}
+          <div className="relative space-y-3 border-l border-line pl-4">
             {timeline.map((u, i) => (
               <div key={i} className="relative">
                 <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-accent" />
@@ -198,6 +219,16 @@ export default function TaskCard({ task }: { task: Task }) {
                   <span className="text-xs font-semibold text-muted">{u.date}</span>
                   <StatusBadge status={u.status} />
                   {u.note && <span className="text-xs text-faint">（{u.note}）</span>}
+                  {!task.archived && (
+                    <button
+                      type="button"
+                      onClick={(event) => { event.stopPropagation(); void handleRemoveUpdate(u); }}
+                      className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-danger-wash hover:text-danger-ink"
+                      aria-label={`删除 ${u.date} 的${u.status}进展${u.note ? `（${u.note}）` : ""}`}
+                    >
+                      <Trash2 size={12} aria-hidden="true" /> 删除该条
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

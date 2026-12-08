@@ -1,3 +1,4 @@
+import TaskDatePicker from "@/components/TaskDatePicker";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, ArrowLeft, GraduationCap, Users, Sparkles, X, Check } from "lucide-react";
@@ -159,13 +160,8 @@ export default function AddTask() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={label}>创建时间</label>
-            <input
-              type="date"
-              value={createdAt}
-              onChange={(e) => setCreatedAt(e.target.value)}
-              className={field}
-            />
+            <label htmlFor="task-add-created-at" className={label}>创建时间</label>
+            <TaskDatePicker id="task-add-created-at" label="创建时间" value={createdAt} onChange={setCreatedAt} className="w-full px-3.5 py-2.5" />
           </div>
           <div>
             <label className={label}>初始状态</label>
