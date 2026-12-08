@@ -1,3 +1,5 @@
+import SiteLogo from "@/components/SiteLogo";
+
 export default function Footer() {
   const year = new Date().getFullYear();
   return (
@@ -5,9 +7,7 @@ export default function Footer() {
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-5 py-8 text-center sm:flex-row sm:justify-between sm:gap-4 sm:px-8 sm:text-left">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-tag bg-accent-wash font-serif text-sm font-bold text-accent">
-            RS
-          </span>
+          <SiteLogo className="h-9 w-auto shrink-0" />
           <div>
             <p className="font-serif text-sm font-semibold text-ink">Rising Sun 课题组</p>
             <p className="text-xs text-faint">芯片设计自动化（EDA）· 成立于 2025</p>

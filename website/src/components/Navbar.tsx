@@ -2,6 +2,7 @@
 // 功能概述：站点顶部导航栏（品牌 logo + 栏目导航 + 同步工具区）
 // 1.3.0：贴顶整条页眉——横贯视口、下缘细线、滚动吸顶；品牌补上衬线字标；
 //        栏目紧贴品牌右侧，当前页用页眉下缘的赤陶细线标记，不再用漂浮小岛。
+import SiteLogo from "@/components/SiteLogo";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
@@ -166,11 +167,7 @@ export default function Navbar() {
             className="group flex shrink-0 items-center gap-2.5"
             aria-label="Rising Sun 首页"
           >
-              <img
-                src={import.meta.env.BASE_URL + "logo.svg"}
-                alt=""
-                className="h-8 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] sm:h-9"
-              />
+              <SiteLogo className="h-9 w-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.04] sm:h-10" />
               <span className="min-w-0">
                 <span className="block truncate font-serif text-[11.5px] font-bold uppercase leading-none tracking-[0.15em] text-ink sm:text-[13px] sm:tracking-[0.2em]">
                   Rising Sun

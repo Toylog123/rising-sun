@@ -7,7 +7,7 @@ import {
 import { useTaskStore, latestUpdate } from "@/store/tasks";
 import { timeAgo } from "@/lib/github";
 import StatusBadge from "@/components/StatusBadge";
-import HeroLogo from "@/components/HeroLogo";
+import SiteLogo from "@/components/SiteLogo";
 import MembersSection from "@/components/MembersSection";
 
 const DIRECTIONS = [
@@ -85,48 +85,36 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent/60 to-transparent" />
         <div className="pointer-events-none absolute -right-40 -top-40 h-[420px] w-[420px] rounded-full bg-accent/[0.09] blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-warning-wash/70 blur-3xl" />
+        <SiteLogo className="pointer-events-none absolute -right-24 top-[18%] h-auto w-72 max-w-none select-none opacity-[0.09] saturate-50 sm:-right-8 sm:top-8 sm:w-[clamp(20rem,48vw,30rem)] sm:opacity-[0.13] lg:right-0 lg:top-0 lg:w-[clamp(28rem,44vw,36rem)] lg:opacity-[0.16] 2xl:right-12" />
         <div className="relative mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
-          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="max-w-3xl">
-            <h1 className="rise-in font-serif text-5xl font-black leading-[1.12] tracking-heading text-ink sm:text-[4.5rem]" style={{ animationDelay: "100ms" }}>
-              Rising Sun
-              <span className="mt-3.5 block text-lg font-medium tracking-wider2 text-muted sm:text-xl">
-                芯片设计自动化课题组
-              </span>
-            </h1>
-            {/* 编辑式分隔线：左右镜像对称，两侧细线由外向内渐深，中间点缀圆点 */}
-            <div className="rise-in mt-8 flex items-center gap-3" style={{ animationDelay: "160ms" }}>
-              <span className="h-px w-16 bg-gradient-to-r from-transparent to-accent/60" />
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              <span className="h-px w-16 bg-gradient-to-l from-transparent to-accent/60" />
-            </div>
-            <p className="rise-in mt-7 max-w-[34rem] text-[15px] leading-[1.85] text-body-strong sm:text-base" style={{ animationDelay: "220ms" }}>
-              我们是一个年轻的课题组，成立于 2025 年，由郭阳研究员担任学术带头人，专注于
-              <strong className="font-semibold text-ink decoration-accent/40 underline-offset-4 hover:underline">芯片设计自动化（EDA）</strong>方向。
-              围绕物理设计、布局布线、工程变更优化（ECO）等关键环节，结合机器学习与运筹优化方法，
-              探索更智能、更高效的 EDA 算法与工具。
-            </p>
-            <div className="rise-in mt-10 flex flex-wrap gap-3" style={{ animationDelay: "300ms" }}>
-              <a href="#members" className="btn-primary group !rounded-full !px-6 !py-2.5">
-                <Users size={16} />了解组员<ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-              </a>
-              <Link to="/meetings" className="btn-secondary !rounded-full !px-6 !py-2.5">
-                <Calendar size={16} />组会记录
-              </Link>
-              <Link to="/tasks" className="btn-secondary !rounded-full !px-6 !py-2.5">
-                <BookOpen size={16} />研究进展
-              </Link>
-            </div>
+          <h1 className="rise-in font-serif text-5xl font-black leading-[1.12] tracking-heading text-ink sm:text-[4.5rem]" style={{ animationDelay: "100ms" }}>
+            Rising Sun
+            <span className="mt-3.5 block text-lg font-medium tracking-wider2 text-muted sm:text-xl">
+              芯片设计自动化课题组
+            </span>
+          </h1>
+          {/* 编辑式分隔线：左右镜像对称，两侧细线由外向内渐深，中间点缀圆点 */}
+          <div className="rise-in mt-8 flex items-center gap-3" style={{ animationDelay: "160ms" }}>
+            <span className="h-px w-16 bg-gradient-to-r from-transparent to-accent/60" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+            <span className="h-px w-16 bg-gradient-to-l from-transparent to-accent/60" />
           </div>
-
-          {/* 右侧：原创品牌徽章，填充留白、平衡构图（小屏隐藏避免拥挤） */}
-          <div className="hidden justify-center lg:flex">
-            <div className="rise-in relative" style={{ animationDelay: "200ms" }}>
-              {/* 徽章后的柔和光晕，增加层次 */}
-              <div className="pointer-events-none absolute inset-0 scale-125 rounded-full bg-accent/[0.06] blur-2xl" />
-              <HeroLogo className="relative w-[264px] drop-shadow-[0_8px_24px_rgba(80,50,30,0.10)]" />
-            </div>
-          </div>
+          <p className="rise-in mt-7 max-w-[34rem] text-[15px] leading-[1.85] text-body-strong sm:text-base" style={{ animationDelay: "220ms" }}>
+            我们是一个年轻的课题组，成立于 2025 年，由郭阳研究员担任学术带头人，专注于
+            <strong className="font-semibold text-ink decoration-accent/40 underline-offset-4 hover:underline">芯片设计自动化（EDA）</strong>方向。
+            围绕物理设计、布局布线、工程变更优化（ECO）等关键环节，结合机器学习与运筹优化方法，
+            探索更智能、更高效的 EDA 算法与工具。
+          </p>
+          <div className="rise-in mt-10 flex flex-wrap gap-3" style={{ animationDelay: "300ms" }}>
+            <a href="#members" className="btn-primary group !rounded-full !px-6 !py-2.5">
+              <Users size={16} />了解组员<ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <Link to="/meetings" className="btn-secondary !rounded-full !px-6 !py-2.5">
+              <Calendar size={16} />组会记录
+            </Link>
+            <Link to="/tasks" className="btn-secondary !rounded-full !px-6 !py-2.5">
+              <BookOpen size={16} />研究进展
+            </Link>
           </div>
         </div>
       </section>

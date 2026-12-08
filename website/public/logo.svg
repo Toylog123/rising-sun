@@ -1,47 +1,79 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg"
-     width="185" height="175" viewBox="0 0 185 175"
-     role="img" aria-labelledby="title desc">
-  <title id="title">Sunrise circuit logo</title>
-  <desc id="desc">A clean vector reconstruction of an orange sunrise above circuit traces, with a transparent background.</desc>
-  <g fill="#EF6B3F" stroke="#EF6B3F" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Sun rays -->
-    <path d="M99 35.5V51" fill="none" stroke-width="3.2"/>
-    <path d="M68.8 43.6L76.8 57" fill="none" stroke-width="3.2"/>
-    <path d="M45.5 66.7L59.1 74.2" fill="none" stroke-width="3.2"/>
-    <path d="M129.4 43.7L121.8 57" fill="none" stroke-width="3.2"/>
-    <path d="M152.6 66.6L139.2 74.1" fill="none" stroke-width="3.2"/>
-
-    <!-- Rising sun -->
-    <path d="M67.8 90.1A31.6 29.1 0 0 1 131 90.1Z" stroke="none"/>
-
-    <!-- Split horizon / top circuit trace -->
-    <path d="M31.5 97.4H80.6L96 101.5" fill="none" stroke-width="3.4"/>
-    <path d="M102.5 101.5L119.4 97.4H166.5" fill="none" stroke-width="3.4"/>
-
-    <!-- Small upper-left branch -->
-    <circle cx="33" cy="107.5" r="3.6" stroke="none"/>
-    <path d="M43 107.5H59.2" fill="none" stroke-width="3.3"/>
-
-    <!-- Small upper-right branch -->
-    <path d="M141.2 107.5H160.7" fill="none" stroke-width="3.3"/>
-    <circle cx="165" cy="107.5" r="3.4" fill="none" stroke-width="2.8"/>
-
-    <!-- Left circuit branch -->
-    <circle cx="57.2" cy="117.2" r="4.3" fill="none" stroke-width="3"/>
-    <path d="M61.5 117.2H84.7" fill="none" stroke-width="3.4"/>
-    <path d="M80.1 105.2V130.1" fill="none" stroke-width="3.4"/>
-    <circle cx="80.1" cy="132.1" r="4.4" stroke="none"/>
-
-    <!-- Center traces -->
-    <path d="M96.5 106.2V128.8" fill="none" stroke-width="3.4"/>
-    <circle cx="96.5" cy="133.1" r="4.2" fill="none" stroke-width="3"/>
-    <path d="M104.3 106.2V125.5" fill="none" stroke-width="3.4"/>
-
-    <!-- Right circuit branch -->
-    <path d="M119.1 105.2V130.1" fill="none" stroke-width="3.4"/>
-    <circle cx="119.1" cy="132.1" r="4.4" stroke="none"/>
-    <path d="M114.4 117.2H137.8" fill="none" stroke-width="3.4"/>
-    <circle cx="142.1" cy="117.2" r="4.3" fill="none" stroke-width="3"/>
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="615" height="808" viewBox="294 130 615 808" version="1.1">
+ <title>LC / IC · Golden Sunrise Semiconductor Logo</title>
+ <desc>Editable vector reconstruction of the supplied gold and graphite logo. All elements are vector paths, shapes, and gradients. No embedded raster images.</desc>
+ <defs>
+  <linearGradient id="sunFill" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+   <stop offset="0" stop-color="#ffad08"/><stop offset=".23" stop-color="#ffb81e" stop-opacity=".95"/><stop offset=".50" stop-color="#ffd47b" stop-opacity=".45"/><stop offset=".79" stop-color="#ffeac0" stop-opacity=".06"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="sunRim" x1="0" y1="0" x2="1" y2=".15"><stop stop-color="#f7b92b"/><stop offset=".56" stop-color="#ffb20b"/><stop offset="1" stop-color="#eea326"/></linearGradient>
+  <linearGradient id="lEdge" x1="0" y1="0" x2=".18" y2="1"><stop stop-color="#74808a"/><stop offset=".10" stop-color="#414c53"/><stop offset=".34" stop-color="#59646c"/><stop offset=".68" stop-color="#303b40"/><stop offset=".86" stop-color="#49423a"/><stop offset=".96" stop-color="#b66d04"/><stop offset="1" stop-color="#9c5901"/></linearGradient>
+  <linearGradient id="lFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#69747c"/><stop offset=".09" stop-color="#37434a"/><stop offset=".42" stop-color="#46525a"/><stop offset=".67" stop-color="#566168"/><stop offset=".78" stop-color="#44433b"/><stop offset=".89" stop-color="#ac782e"/><stop offset=".97" stop-color="#ffc439"/><stop offset="1" stop-color="#ffd66d"/></linearGradient>
+  <linearGradient id="foot" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffd771"/><stop offset=".3" stop-color="#ffb718"/><stop offset=".8" stop-color="#ffd46b"/><stop offset="1" stop-color="#ffb735"/></linearGradient>
+  <linearGradient id="cBase" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#67747d"/><stop offset=".25" stop-color="#303b43"/><stop offset=".55" stop-color="#46525b"/><stop offset=".82" stop-color="#263139"/><stop offset="1" stop-color="#151e25"/></linearGradient>
+  <linearGradient id="cFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9da8af"/><stop offset=".12" stop-color="#68757d"/><stop offset=".42" stop-color="#58656d"/><stop offset=".62" stop-color="#45535d"/><stop offset=".83" stop-color="#89959d"/><stop offset="1" stop-color="#c1cbd0"/></linearGradient>
+  <linearGradient id="pinStem" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#26323b"/><stop offset=".42" stop-color="#77858e"/><stop offset=".75" stop-color="#525f68"/><stop offset="1" stop-color="#252e35"/></linearGradient>
+  <linearGradient id="pinPad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#faf5e8"/><stop offset=".48" stop-color="#d8d2c8"/><stop offset="1" stop-color="#a7a19a"/></linearGradient>
+  <radialGradient id="goldGlint"><stop stop-color="#fff9e6"/><stop offset=".14" stop-color="#fff1b5" stop-opacity=".98"/><stop offset=".36" stop-color="#ffc66d" stop-opacity=".69"/><stop offset="1" stop-color="#ffbb47" stop-opacity="0"/></radialGradient>
+  <radialGradient id="silverGlint"><stop stop-color="#f8fcff" stop-opacity=".95"/><stop offset=".28" stop-color="#dbe4e9" stop-opacity=".7"/><stop offset="1" stop-color="#f5f9ff" stop-opacity="0"/></radialGradient>
+  <path id="lShape" d="M113 258 Q87 257 66 273 Q49 286 49 307 V713 Q49 744 83 745 H287 Q294 745 291 736 Q285 711 261 710 H129 Q113 710 113 693 Z"/>
+  <path id="cShape" d="M614 315 L614 326 Q614 328 610 328 H595 Q586 328 578 320 L557 301 Q550 295 536 295 H393 C324 295 260 367 246 449 C230 534 255 611 311 674 Q352 717 392 718 H527 Q541 718 549 709 L575 683 Q582 677 592 677 H610 V686 L572 730 Q561 744 542 744 H391 C341 744 301 717 263 671 C226 627 205 561 207 505 C207 427 238 357 290 312 C322 282 356 266 390 266 H539 Q563 266 577 281 Z"/>
+  <clipPath id="clipL"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#lShape"/></clipPath>
+  <clipPath id="clipC"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#cShape"/></clipPath>
+ </defs>
+ <g transform="translate(270 130)">
+  <g id="sun" inkscape:groupmode="layer" inkscape:label="sun">
+   <path fill="url(#sunFill)" d="M85 258 C127 142 223 55 340 55 C445 55 523 114 568 211 C591 260 597 293 598 323 H81 Q79 282 85 258 Z"/>
+   <path fill="url(#sunRim)" d="M85 220 C125 111 222 25 340 25 C437 25 518 74 558 160 C503 77 428 39 340 39 C230 39 137 110 85 220 Z"/>
   </g>
+  <g id="chip_pins" stroke-linejoin="round" inkscape:groupmode="layer" inkscape:label="chip_pins">
+   <!-- Individual editable contact groups -->
+   <g id="pin_top_1"><rect x="341" y="247" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="336" y="230" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M340 233 H352" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_bottom_1"><rect x="341" y="738" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="336" y="762" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M340 765 H352" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_top_2"><rect x="383" y="247" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="378" y="230" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M382 233 H394" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_bottom_2"><rect x="383" y="738" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="378" y="762" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M382 765 H394" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_top_3"><rect x="424" y="247" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="419" y="230" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M423 233 H435" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_bottom_3"><rect x="424" y="738" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="419" y="762" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M423 765 H435" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_top_4"><rect x="465" y="247" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="460" y="230" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M464 233 H476" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_bottom_4"><rect x="465" y="738" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="460" y="762" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M464 765 H476" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_top_5"><rect x="507" y="247" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="502" y="230" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M506 233 H518" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_bottom_5"><rect x="507" y="738" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="502" y="762" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M506 765 H518" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_top_6"><rect x="548" y="247" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="543" y="230" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M547 233 H559" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+   <g id="pin_bottom_6"><rect x="548" y="738" width="10" height="27" rx="1" fill="url(#pinStem)" stroke="#35404a" stroke-width=".7"/><rect x="543" y="762" width="20" height="20" rx="3" fill="url(#pinPad)" stroke="#625f5a" stroke-width="1.4"/><path d="M547 765 H559" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></g>
+  </g>
+  <g id="circuit_traces" fill="none" stroke="#36434a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" inkscape:groupmode="layer" inkscape:label="circuit_traces">
+   <path d="M256 401 H320 Q326 401 330 397 L353 374"/>
+   <path d="M371 367 H390 Q399 367 399 375 V441 Q399 447 405 452 L420 465"/>
+   <path d="M243 463 H386 Q391 463 395 467 L401 472 Q404 475 411 475 H417 Q422 475 422 468 V401 L455 365 Q459 361 459 353 V292"/>
+   <path d="M244 545 H286"/>
+   <path d="M477 292 V350 Q477 357 472 362 L438 400 V534 Q438 538 432 544 L390 584 V718"/>
+   <path d="M496 292 V354 Q496 361 504 361 H550"/>
+   <path d="M419 491 V526 Q419 531 414 536 L364 581 V628 M364 647 V717"/>
+   <path d="M408 585 V719"/>
+   <path d="M458 718 V661 M468 652 H495 Q505 652 510 646 L548 609"/>
+   <g id="via_pads" fill="#fff" stroke-width="3.0">
+    <circle cx="362" cy="367" r="9.3"/><circle cx="299" cy="463" r="9.2"/><circle cx="296" cy="545" r="9.2"/><circle cx="364" cy="637" r="9.4"/><circle cx="559" cy="361" r="9.2"/><circle cx="458" cy="652" r="9.4"/><circle cx="553" cy="602" r="9.2"/>
+   </g>
+  </g>
+  <g id="letter_C" inkscape:groupmode="layer" inkscape:label="letter_C">
+   <path fill="url(#cBase)" d="M614 315 L614 326 Q614 328 610 328 H595 Q586 328 578 320 L557 301 Q550 295 536 295 H393 C324 295 260 367 246 449 C230 534 255 611 311 674 Q352 717 392 718 H527 Q541 718 549 709 L575 683 Q582 677 592 677 H610 V686 L572 730 Q561 744 542 744 H391 C341 744 301 717 263 671 C226 627 205 561 207 505 C207 427 238 357 290 312 C322 282 356 266 390 266 H539 Q563 266 577 281 Z"/>
+   <path d="M612 317 Q598 314 583 300 L569 286 Q557 275 539 275 H392 C315 275 242 352 225 443 C207 534 238 621 296 681 Q346 725 391 725 H535 Q550 725 560 714 L586 688 Q598 679 609 680" fill="none" stroke="url(#cFace)" stroke-width="17" stroke-linejoin="round" stroke-linecap="butt" clip-path="url(#clipC)"/><path d="M611 321 Q600 320 587 308 L568 291 Q557 280 539 280 H392 C316 280 247 355 230 444 C212 534 242 620 299 682 Q347 731 391 731 H535 Q550 731 561 720 L586 693 Q600 680 610 678" fill="none" stroke="#eef4f7" stroke-width="1.75" stroke-linecap="round" opacity=".94"/>
+   <g clip-path="url(#clipC)">
+    <ellipse cx="299" cy="321" rx="72" ry="39" transform="rotate(-40 299 321)" fill="url(#goldGlint)"/>
+    <ellipse cx="588" cy="688" rx="31" ry="24" fill="url(#silverGlint)" opacity=".66"/>
+   </g>
+  </g>
+  <g id="letter_L_I" inkscape:groupmode="layer" inkscape:label="letter_L_I">
+   <path fill="url(#lEdge)" d="M113 258 Q87 257 66 273 Q49 286 49 307 V713 Q49 744 83 745 H287 Q294 745 291 736 Q285 711 261 710 H129 Q113 710 113 693 Z"/>
+   <path fill="url(#lFace)" d="M113 258 Q102 270 82 282 Q65 294 65 316 V696 Q65 728 96 730 H290 Q285 711 261 710 H129 Q113 710 113 693 Z"/>
+   <path fill="url(#foot)" d="M106 694 Q106 718 128 718 H261 Q279 718 289 730 H96 Q74 730 68 711 Q82 719 96 715 Q104 710 106 694 Z" opacity=".63"/>
+   <g clip-path="url(#clipL)">
+    <ellipse cx="65" cy="460" rx="31" ry="108" fill="url(#goldGlint)" opacity=".88"/>
+    <ellipse cx="88" cy="708" rx="77" ry="67" fill="url(#goldGlint)" opacity=".92"/>
+    <ellipse cx="79" cy="279" rx="38" ry="27" transform="rotate(-35 79 279)" fill="url(#silverGlint)" opacity=".83"/>
+   </g>
+   <path d="M112 259 Q102 270 82 282 Q65 294 65 316 V696 Q65 729 96 729 H282" fill="none" stroke="#f8f8eb" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>
+   <path d="M108 265 V692 Q108 714 129 714 H253" fill="none" stroke="#f0f1e7" stroke-width="1.2" opacity=".73"/>
+  </g>
+ </g>
 </svg>
