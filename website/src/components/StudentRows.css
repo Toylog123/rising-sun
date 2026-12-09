@@ -1,0 +1,61 @@
+@font-face {
+  font-family: "Noto Sans SC Member Names";
+  src: url("../assets/fonts/noto-sans-sc-member-names.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E9A, U+4F5F, U+4FCA, U+5218, U+5468, U+65F6, U+6770, U+7545, U+777F, U+8096, U+8C22, U+90ED, U+9633, U+96E8, U+98BF, U+9F99;
+}
+
+.student-directory > article + article {
+  margin-top: 1.3rem;
+}
+
+.student-directory .student-name,
+.student-directory .student-initials {
+  font-family: "Noto Sans SC Member Names", var(--font-ui);
+  font-weight: 700;
+}
+
+.student-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(170px, 1fr);
+  grid-template-areas: "identity identity" "info actions";
+  gap: 0.8rem 1.35rem;
+  min-width: 0;
+  align-items: start;
+  padding: 0.95rem 1rem 0.75rem;
+  border-inline-start: 1px solid #b8aea3;
+  background: linear-gradient(90deg, #a94a2c, transparent) top left / 3rem 2px no-repeat;
+  overflow-wrap: anywhere;
+}
+
+.student-id {
+  grid-area: identity;
+  margin-bottom: 0.2rem;
+}
+
+.student-info {
+  grid-area: info;
+  min-width: 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid #e7e2d8;
+}
+
+.student-bio {
+  margin-top: 0.45rem;
+}
+
+.student-actions {
+  grid-area: actions;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  background: #f2eee7;
+}
+
+@media (max-width: 620px) {
+  .student-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "identity" "info" "actions";
+  }
+}

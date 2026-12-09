@@ -161,19 +161,11 @@
     margin-block-end: .35rem;
   }
 
-  .team-student {
-    border-top: 1px solid #cfc6b9;
-  }
-
   @media (max-width:720px) {
     .team-teacher {
       grid-template-columns: minmax(0,1fr);
       --teacher-padding: 1.25rem;
     }
-  }
-
-  .team-student--former {
-    border-top-color: #e7e2d8;
   }
 
   /* —— 卡片小字排版：无衬线 + 精确的字号/字重/行高/字距/对比 ——
