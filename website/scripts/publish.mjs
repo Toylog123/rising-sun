@@ -86,7 +86,7 @@ function collectFiles() {
       files.push(`assets/${name}`);
     }
   }
-  files.push("index.html");
+  files.push("site-logo.webp", "site-icon.png", "index.html");
   return files;
 }
 

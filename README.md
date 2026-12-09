@@ -60,7 +60,8 @@ rising-sun/
 ├── assets/                          # 部署的 build 产物（commit 上去的，由 deploy 脚本同步）
 │   ├── index-XXXXX.js
 │   └── index-XXXXX.css
-├── logo.svg                         # favicon / 站点图标
+├── site-icon.png                    # 标签页图标
+├── site-logo.webp                   # 站点品牌图
 ├── uploads/                        # 组会汇报材料（PDF，网站前端直接上传到这里）
 │   └── meetings/
 │       └── README.md               # 目录说明 + 命名规则

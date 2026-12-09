@@ -160,10 +160,9 @@ if (oldAssets.length > 0) {
   console.log(`  保留旧产物 ${kept} 份（覆盖浏览器 HTML 缓存窗口）`);
 }
 
-// 5. logo.svg（public/logo.svg → dist/logo.svg → 根目录 favicon 用）
-const distLogo = path.join(websiteDir, "dist", "logo.svg");
-if (fs.existsSync(distLogo)) {
-  fs.copyFileSync(distLogo, path.join(rootDir, "logo.svg"));
+// 5. 同步 public/ 中的品牌图和标签页图标
+for (const brandFile of ["site-logo.webp", "site-icon.png"]) {
+  fs.copyFileSync(path.join(websiteDir, "dist", brandFile), path.join(rootDir, brandFile));
 }
 
 console.log(`✔ 部署完成：${js} + ${css}（共 ${buildAssets.length} 个产物文件）`);
