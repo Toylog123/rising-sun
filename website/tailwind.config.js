@@ -69,12 +69,8 @@ export default {
       },
 
       fontFamily: {
-        // 标题/大字：Times New Roman 衬线，中文回退宋体。衬线在大字号下最有编辑感。
-        serif: ['"Times New Roman"', '"Noto Serif SC"', "serif"],
-        // 全站默认正文（上一轮要求英文 Times）
-        sans: ['"Times New Roman"', '"Noto Sans SC"', "sans-serif"],
-        // 卡片小字用的无衬线栈定义在 index.css 的 --font-ui 变量里
-        // （不走 Tailwind 工具类，规避 @apply 解析时序问题）
+        serif: ["var(--font-heading)"],
+        sans: ["var(--font-ui)"],
       },
 
       // 统一的圆角系统：卡片 16 / 控件 12 / 徽标 8

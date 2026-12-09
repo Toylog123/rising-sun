@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600;700;900&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700;900&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,14 +8,10 @@
    ========================================================================== */
 @layer base {
   :root {
-    /* 卡片小字专用无衬线栈：小字号下笔画均匀、清晰耐看。
-       Inter 若已安装则优先，其后各平台系统 UI 字体兜底，中文回退 Noto Sans SC。
-       用 CSS 变量而非 Tailwind 工具类，避免 @apply 解析时序导致类缺失。 */
-    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-      "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-heading: "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Times New Roman", serif;
+    --font-ui: "Source Sans 3", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
 
-    /* 英文字形用 Times New Roman，无中文字形时自动回退到 Noto Sans SC */
-    font-family: "Times New Roman", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-family: var(--font-ui);
     line-height: 1.65;
     font-weight: 400;
     font-synthesis: none;
@@ -35,7 +31,12 @@
 
   /* 标题统一使用宋体 + 更紧凑的字距，建立稳定的视觉层级 */
   h1, h2, h3, h4 {
+    font-family: var(--font-heading);
     letter-spacing: -0.01em;
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
   }
 
   /* 键盘可达性：所有可交互元素给出一致的赤陶色焦点环 */
@@ -106,9 +107,77 @@
     @apply inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200;
   }
 
+  .team-teacher-stack {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .team-teacher-stack > section {
+    min-width: 0;
+  }
+
+  .team-teacher {
+    display: grid;
+    grid-template-columns: minmax(0,34%) minmax(0,1fr);
+    width: 100%;
+    background: #f6f3ed;
+    --teacher-padding: clamp(1.25rem,3vw,2.5rem);
+  }
+
+  .team-teacher-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+    min-width: 0;
+    padding: var(--teacher-padding);
+    overflow-wrap: anywhere;
+    background: var(--team-id,transparent);
+  }
+
+  .team-teacher-detail {
+    min-width: 0;
+    padding: var(--teacher-padding);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .team-teacher--lead {
+    border-left: .45rem solid #b9654a;
+    --team-id: #ece3d5;
+  }
+
+  .team-teacher--advisor {
+    border-block: 1px solid #cfc6b9;
+    background: linear-gradient(#b9654a,#b9654a) 0 0/3.5rem .18rem no-repeat,linear-gradient(90deg,#f6f3ed calc(100% - var(--teacher-padding)),#f3e4dc 0);
+  }
+
+  .team-teacher-role {
+    color: #913b24;
+    font-size: .8125rem;
+    letter-spacing: .08em;
+    font-weight: 600;
+    font-family: var(--font-ui);
+    margin-block-end: .35rem;
+  }
+
+  .team-student {
+    border-top: 1px solid #cfc6b9;
+  }
+
+  @media (max-width:720px) {
+    .team-teacher {
+      grid-template-columns: minmax(0,1fr);
+      --teacher-padding: 1.25rem;
+    }
+  }
+
+  .team-student--former {
+    border-top-color: #e7e2d8;
+  }
+
   /* —— 卡片小字排版：无衬线 + 精确的字号/字重/行高/字距/对比 ——
-     衬线（Times）在大标题下优雅，但 10~12px 小字笔画过细易糊，
-     所以小字统一走 ui 无衬线栈；同时按用途分三档，建立清晰层次。 */
+     小字使用全站无衬线字体，按用途设置不同字号和字重。 */
 
   /* 元数据小字：日期的月/星期、主讲、年份、附件名。
      11px + 0.01em 字距 + 中等字重 + muted 色，小而不虚。 */
