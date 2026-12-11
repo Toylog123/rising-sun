@@ -193,7 +193,7 @@ function HeroEditorial() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent-solid via-accent/60 to-transparent" />
       <div className="pointer-events-none absolute -right-40 -top-40 h-[420px] w-[420px] rounded-full bg-accent/[0.09] blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-warning-wash/70 blur-3xl" />
-      <SiteLogo className="pointer-events-none absolute -right-24 top-[18%] h-auto w-72 max-w-none select-none opacity-[0.09] saturate-50 sm:-right-8 sm:top-8 sm:w-[clamp(20rem,48vw,30rem)] sm:opacity-[0.13] lg:right-12 lg:top-0 lg:w-[clamp(28rem,44vw,36rem)] lg:opacity-[0.16] 2xl:right-20" />
+      <SiteLogo className="pointer-events-none absolute right-3 top-[18%] h-auto w-56 max-w-none select-none opacity-[0.09] saturate-50 sm:right-8 sm:top-8 sm:w-[clamp(20rem,48vw,30rem)] sm:opacity-[0.13] lg:right-12 lg:top-0 lg:w-[clamp(28rem,44vw,36rem)] lg:opacity-[0.16] 2xl:right-20" />
       <div className="relative mx-auto max-w-page px-5 py-20 sm:px-8 sm:py-28">
         <div className="rise-in" style={{ animationDelay: "100ms" }}>
           <h1 className="font-serif text-[clamp(1.875rem,6vw,3.5rem)] font-black leading-[1.2] tracking-heading text-ink">
