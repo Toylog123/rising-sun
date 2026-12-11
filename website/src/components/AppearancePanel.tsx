@@ -6,7 +6,6 @@ import {
   FONT_OPTIONS,
   HERO_OPTIONS,
   DIRECTIONS_OPTIONS,
-  MEETING_CARD_OPTIONS,
   DENSITY_OPTIONS,
   type Appearance,
 } from "@/store/appearance";
@@ -216,12 +215,6 @@ export default function AppearancePanel() {
           value={state.directions}
           options={DIRECTIONS_OPTIONS}
           onChange={setKey("directions")}
-        />
-        <OptionGroup
-          label="组会卡片"
-          value={state.meetingCard}
-          options={MEETING_CARD_OPTIONS}
-          onChange={setKey("meetingCard")}
         />
         <OptionGroup
           label="信息密度"

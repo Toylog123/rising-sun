@@ -6,7 +6,6 @@ import MeetingEditor from "@/components/MeetingEditor";
 import PageHeader from "@/components/PageHeader";
 import MeetingCard from "@/components/MeetingCard";
 import MeetingPreview from "@/components/MeetingPreview";
-import { useAppearance } from "@/store/appearance";
 import PdfPreview from "@/components/PdfPreview";
 import ImageLightbox from "@/components/ImageLightbox";
 import { downloadText, timestamp, meetingsToMarkdown } from "@/lib/download";
@@ -14,7 +13,6 @@ import { type MeetingAttachment } from "@/lib/uploads";
 import {
   classifyMeeting,
   groupByMonth,
-  MEETING_KIND_STYLES,
   parseMeetingDate,
 } from "@/lib/meetingCard";
 
@@ -32,7 +30,6 @@ export default function Meetings() {
   const [lightbox, setLightbox] = useState<{ key: string; index: number } | null>(null);
   const [speakerFilter, setSpeakerFilter] = useState<string | null>(null);
   const [openCard, setOpenCard] = useState<Meeting | null>(null);
-  const cardVariant = useAppearance((s) => s.meetingCard);
 
   // Esc 只关最上面那层：灯箱 > PDF 预览 > 组会预览
   useEffect(() => {
@@ -189,41 +186,12 @@ export default function Meetings() {
             添加第一期组会
           </button>
         </div>
-      ) : cardVariant === "grid" ? (
-        <div className="space-y-10">
-          {monthGroups.map((group) => (
-            <section key={group.group}>
-              <header className="mb-4 flex items-baseline gap-3 border-b border-line pb-3">
-                <h2 className="font-serif text-lg font-bold text-ink lg:text-xl">{group.label}</h2>
-                <span className="card-meta">共 {group.items.length} 场</span>
-              </header>
-              <div className="grid gap-4 lg:grid-cols-2">
-                {group.cards.map((c) => (
-                  <MeetingCard key={c.meeting.id} {...c} onEdit={openEdit} onPreview={setPreview} onOpenImage={(key, index) => setLightbox({ key, index })} />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
       ) : (
         <div className="space-y-10">
           {monthGroups.map((group) => (
-            <section
-              key={group.group}
-              className={
-                cardVariant === "compact"
-                  ? ""
-                  : "grid gap-4 border-t border-line pt-6 first:border-t-0 first:pt-0 lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-8"
-              }
-            >
-              {/* 月份分组标题：宽屏作为左侧日期栏，手机置于记录上方 */}
-              <header
-                className={
-                  cardVariant === "compact"
-                    ? "mb-3 flex items-baseline gap-3"
-                    : "lg:sticky lg:top-24 lg:self-start"
-                }
-              >
+            <section key={group.group}>
+              {/* 月份分组标题 */}
+              <header className="mb-3 flex items-baseline gap-3">
                 <div className="flex items-baseline gap-3 lg:block">
                   <h2 className="font-serif text-lg font-bold whitespace-nowrap text-ink lg:text-xl">
                     {group.label}
@@ -232,38 +200,13 @@ export default function Meetings() {
                     共 {group.items.length} 场
                   </span>
                 </div>
-                {cardVariant === "timeline" && (
-                  <span className="mt-3 hidden h-px w-12 bg-accent-solid lg:block" aria-hidden="true" />
-                )}
               </header>
 
-              {cardVariant === "compact" ? (
-                <div className="space-y-2">
-                  {group.cards.map((c) => (
-                    <MeetingCard key={c.meeting.id} {...c} onEdit={openEdit} onPreview={setPreview} onOpenImage={(key, index) => setLightbox({ key, index })} onOpen={setOpenCard} />
-                  ))}
-                </div>
-              ) : (
-                /* 时间轴：竖线贯穿整组，节点与卡片日期块对齐 */
-                <div className="relative min-w-0 space-y-4 pl-9 sm:pl-11">
-                  <span
-                    className="absolute bottom-3 left-[11px] top-3 w-px bg-line-strong sm:left-[15px]"
-                    aria-hidden="true"
-                  />
-                  {group.cards.map((c) => (
-                    <div key={c.meeting.id} className="relative">
-                      {/* 时间轴节点：与卡片类型同色，滚动时一眼分辨场次性质 */}
-                      <span
-                        className={`absolute -left-[31px] top-6 h-3 w-3 rounded-full ring-4 ring-canvas sm:-left-[35px] ${
-                          MEETING_KIND_STYLES[c.kind].node
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <MeetingCard {...c} onEdit={openEdit} onPreview={setPreview} onOpenImage={(key, index) => setLightbox({ key, index })} />
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="space-y-2">
+                {group.cards.map((c) => (
+                  <MeetingCard key={c.meeting.id} {...c} onEdit={openEdit} onOpen={setOpenCard} />
+                ))}
+              </div>
             </section>
           ))}
         </div>

@@ -14,7 +14,6 @@ export type ThemeId = "terracotta" | "ember" | "classic" | "pine" | "slate" | "p
 export type FontId = "web" | "system";
 export type HeroId = "editorial" | "split";
 export type DirectionsId = "journal" | "cards" | "numbered";
-export type MeetingCardId = "timeline" | "grid" | "compact";
 export type DensityId = "comfortable" | "compact";
 
 export interface Appearance {
@@ -23,7 +22,6 @@ export interface Appearance {
   dark: boolean;
   hero: HeroId;
   directions: DirectionsId;
-  meetingCard: MeetingCardId;
   density: DensityId;
 }
 
@@ -33,7 +31,6 @@ export const DEFAULTS: Appearance = {
   dark: false,
   hero: "editorial",
   directions: "journal",
-  meetingCard: "compact",
   density: "comfortable",
 };
 
@@ -63,28 +60,21 @@ export const DIRECTIONS_OPTIONS: { id: DirectionsId; label: string; note: string
   { id: "numbered", label: "C 编号列表", note: "大号序号 + 标题，最克制" },
 ];
 
-export const MEETING_CARD_OPTIONS: { id: MeetingCardId; label: string; note: string }[] = [
-  { id: "timeline", label: "A 月份时间轴", note: "按月分组 + 左侧日期轴" },
-  { id: "grid", label: "B 双栏网格", note: "宽屏一行两张，缩短页面长度" },
-  { id: "compact", label: "C 紧凑列表（默认）", note: "一行一条，点击弹出纪要与图示预览" },
-];
-
 export const DENSITY_OPTIONS: { id: DensityId; label: string; note: string }[] = [
   { id: "comfortable", label: "舒适", note: "默认间距" },
   { id: "compact", label: "紧凑", note: "列表页一屏多放约三成内容" },
 ];
 
 /**
- * 存储键带版本：默认值变了就升版本，让旧浏览器里存下的偏好失效，
- * 否则用户会一直看到旧默认（比如组会页默认版式从时间轴改成紧凑列表）。
+ * 存储键带版本：默认值或可选项变了就升版本，让旧浏览器里存下的偏好失效，
+ * 否则用户会一直停在旧默认上。
  */
-const STORAGE_KEY = "rising-sun:appearance:v2";
+const STORAGE_KEY = "rising-sun:appearance:v3";
 
 const isTheme = (v: unknown): v is ThemeId => THEME_OPTIONS.some((o) => o.id === v);
 const isFont = (v: unknown): v is FontId => FONT_OPTIONS.some((o) => o.id === v);
 const isHero = (v: unknown): v is HeroId => HERO_OPTIONS.some((o) => o.id === v);
 const isDirections = (v: unknown): v is DirectionsId => DIRECTIONS_OPTIONS.some((o) => o.id === v);
-const isMeetingCard = (v: unknown): v is MeetingCardId => MEETING_CARD_OPTIONS.some((o) => o.id === v);
 const isDensity = (v: unknown): v is DensityId => DENSITY_OPTIONS.some((o) => o.id === v);
 
 function readStorage(): Partial<Appearance> {
@@ -98,7 +88,6 @@ function readStorage(): Partial<Appearance> {
     if (typeof p.dark === "boolean") out.dark = p.dark;
     if (isHero(p.hero)) out.hero = p.hero;
     if (isDirections(p.directions)) out.directions = p.directions;
-    if (isMeetingCard(p.meetingCard)) out.meetingCard = p.meetingCard;
     if (isDensity(p.density)) out.density = p.density;
     return out;
   } catch {
@@ -121,8 +110,6 @@ function readUrl(): Partial<Appearance> {
     if (isHero(hero)) out.hero = hero;
     const directions = q.get("directions");
     if (isDirections(directions)) out.directions = directions;
-    const meetingCard = q.get("card");
-    if (isMeetingCard(meetingCard)) out.meetingCard = meetingCard;
     const density = q.get("density");
     if (isDensity(density)) out.density = density;
     return out;
@@ -138,7 +125,6 @@ export function applyAppearance(a: Appearance): void {
   el.dataset.font = a.font;
   el.dataset.hero = a.hero;
   el.dataset.directions = a.directions;
-  el.dataset.card = a.meetingCard;
   el.dataset.density = a.density;
   el.classList.toggle("dark", a.dark);
 }
