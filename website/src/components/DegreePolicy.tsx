@@ -103,12 +103,17 @@ export default function DegreePolicy({ program, degree, students, selectedStuden
             </div>
             <div className="max-w-3xl space-y-3 text-[15px] leading-7 text-body-strong"><ClauseText text={requirement?.basic} /></div>
           </section>
-          <section className="grid gap-3 bg-accent-wash/30 px-4 py-5 sm:px-7 sm:py-6 md:grid-cols-[168px_minmax(0,1fr)] md:gap-10">
-            <div className="md:border-r md:border-accent-line md:pr-6">
-              <h3 className="font-serif text-lg font-semibold text-accent-deep">公开评阅</h3>
+          {/* 公开评阅：默认收起。基本要求达成后才需要看这一段，默认展开会把页面撑长 */}
+          <details className="group bg-accent-wash/30">
+            <summary className="grid cursor-pointer list-none grid-cols-[168px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-5 hover:bg-accent-wash/50 [&::-webkit-details-marker]:hidden sm:px-7 sm:py-6 md:gap-10">
+              <h3 className="font-serif text-lg font-semibold text-accent-deep md:border-r md:border-accent-line md:pr-6">公开评阅</h3>
+              <span className="text-sm text-muted">满足基本要求后适用</span>
+              <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-accent-deep transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="grid gap-3 border-t border-accent-line/60 px-4 pb-6 pt-4 sm:px-7 md:grid-cols-[168px_minmax(0,1fr)] md:gap-10">
+              <div className="max-w-3xl space-y-3 text-[15px] leading-7 text-body-strong md:col-start-2"><ClauseText text={requirement?.publicReview} /></div>
             </div>
-            <div className="max-w-3xl space-y-3 text-[15px] leading-7 text-body-strong"><ClauseText text={requirement?.publicReview} /></div>
-          </section>
+          </details>
         </div>
         {requirement?.note && (
           <p className="border-t border-line bg-wash/30 px-4 py-4 text-sm leading-6 text-muted sm:px-7">

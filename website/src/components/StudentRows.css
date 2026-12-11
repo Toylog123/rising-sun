@@ -25,8 +25,8 @@
   min-width: 0;
   align-items: start;
   padding: 0.95rem 1rem 0.75rem;
-  border-inline-start: 1px solid #b8aea3;
-  background: linear-gradient(90deg, #a94a2c, transparent) top left / 3rem 2px no-repeat;
+  border-inline-start: 1px solid rgb(var(--c-line-strong));
+  background: linear-gradient(90deg, rgb(var(--c-accent-solid)), transparent) top left / 3rem 2px no-repeat;
   overflow-wrap: anywhere;
 }
 
@@ -39,7 +39,7 @@
   grid-area: info;
   min-width: 0;
   padding-top: 0.65rem;
-  border-top: 1px solid #e7e2d8;
+  border-top: 1px solid rgb(var(--c-line));
 }
 
 .student-bio {
@@ -50,7 +50,7 @@
   grid-area: actions;
   min-width: 0;
   padding: 0.6rem 0.8rem;
-  background: #f2eee7;
+  background: rgb(var(--c-wash));
 }
 
 @media (max-width: 620px) {

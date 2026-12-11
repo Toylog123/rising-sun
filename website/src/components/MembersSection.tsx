@@ -89,7 +89,7 @@ export default function MembersSection() {
           <button
             type="button"
             onClick={openAdd}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-accent-deep"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-accent-solid px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-accent-solid-deep"
           >
             <Plus size={15} />
             添加成员
@@ -102,7 +102,7 @@ export default function MembersSection() {
             <p className="mt-3 text-sm text-muted">还没有学生档案</p>
             <button
               onClick={openAdd}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-accent-solid px-4 py-2 text-sm font-medium text-white"
             >
               <Plus size={15} />
               添加第一个学生

@@ -98,10 +98,17 @@ export default function FigureCarousel({ images, onOpen }: FigureCarouselProps) 
                 onClick={() => setIndex(i)}
                 title={img.caption}
                 aria-label={`第 ${i + 1} 张：${img.caption}`}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === index ? "w-5 bg-accent" : "w-1.5 bg-line hover:bg-accent/40"
-                }`}
-              />
+                className="group flex h-6 w-6 items-center justify-center rounded-full"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-1.5 rounded-full transition-all ${
+                    i === index
+                      ? "w-5 bg-accent-solid"
+                      : "w-1.5 bg-line-strong group-hover:bg-accent"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}

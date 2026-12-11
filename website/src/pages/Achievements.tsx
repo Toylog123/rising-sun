@@ -9,6 +9,7 @@ import {
 } from "@/store/achievements";
 import AchievementEditor from "@/components/AchievementEditor";
 import DegreeBoard from "@/components/DegreeBoard";
+import PageHeader from "@/components/PageHeader";
 import { useTaskStore } from "@/store/tasks";
 import { levelLabel } from "@/data/degreeAwards";
 
@@ -204,7 +205,7 @@ function CompetitionCard({ a, onEdit, onRemove }: { a: CompetitionAchievement; o
                   <Calendar size={11} />
                   {a.year}
                 </span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-accent text-white text-xs font-bold">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-accent-solid text-white text-xs font-bold">
                   {a.award}
                 </span>
               </div>
@@ -305,37 +306,28 @@ export default function Achievements() {
     <div className="font-sans">
       <section className="relative overflow-hidden border-b border-line bg-paper">
         <div className="paper-grain pointer-events-none absolute inset-0 opacity-[0.035]" />
-        <div className="relative mx-auto max-w-6xl px-5 sm:px-8 py-10 sm:py-12">
-          <div className="border-t-2 border-ink pt-5">
-            <div className="flex items-end justify-between gap-6 flex-wrap">
-              <div className="max-w-3xl">
-                <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-ink">
-                  课题组成果
-                </h1>
-                <p className="mt-2 text-sm text-muted">论文 · 专利 · 比赛获奖 · 共 {total} 项</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => pull()}
-                  className="rounded-xl border border-line bg-paper px-3 py-2 text-sm text-muted hover:border-accent/40 transition-colors"
-                >
+        <div className="relative mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
+          <PageHeader
+            title="课题组成果"
+            description={`论文 · 专利 · 比赛获奖 · 共 ${total} 项`}
+            actions={
+              <>
+                <button onClick={() => pull()} className="btn-secondary !px-3 !py-2">
                   刷新
                 </button>
-                <button
-                  onClick={openAdd}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-accent-deep"
-                >
+                <button onClick={openAdd} className="btn-primary">
                   <Plus size={15} />
                   新增成果
                 </button>
-              </div>
-            </div>
-          </div>
+              </>
+            }
+            className="!mb-0"
+          />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 sm:px-8 py-10">
-        <div hidden={!counts.length && !students.length} className="mb-8 rounded-xl border border-line/70 bg-paper p-3">
+      <section className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
+        <div hidden={!counts.length && !students.length} className="surface mb-8 px-3 py-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <nav hidden={!counts.length && !rangeStudent} aria-label="学位概览与成果表导航" className="flex-wrap items-center gap-1.5 [&:not([hidden])]:flex">
               {rangeStudent && (
@@ -371,7 +363,7 @@ export default function Achievements() {
                   aria-pressed={ownerFilter === null}
                   className={`rounded-full border px-3 py-1 text-xs transition-colors ${
                     ownerFilter === null
-                      ? "bg-accent text-white border-accent"
+                      ? "bg-accent-solid text-white border-accent-solid"
                       : "bg-paper text-muted border-line hover:border-accent/40"
                   }`}
                 >
@@ -386,7 +378,7 @@ export default function Achievements() {
                       aria-pressed={ownerFilter === m.name}
                       className={`rounded-full border px-3 py-1 text-xs transition-colors ${
                         ownerFilter === m.name
-                          ? "bg-accent text-white border-accent"
+                          ? "bg-accent-solid text-white border-accent-solid"
                           : "bg-paper text-muted border-line hover:border-accent/40"
                       }`}
                     >
@@ -421,7 +413,7 @@ export default function Achievements() {
             <p className="mt-1 text-xs text-faint">课题组 2025 年成立，添加新成果时点"新增成果"</p>
             <button
               onClick={openAdd}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-accent-solid px-4 py-2 text-sm font-medium text-white"
             >
               <Plus size={15} />
               添加第一个成果

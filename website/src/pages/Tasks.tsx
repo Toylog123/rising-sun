@@ -1,8 +1,9 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, ListTodo, Users, Plus, Archive, Download } from "lucide-react";
+import { Search, Users, Plus, Archive, Download } from "lucide-react";
 import { useTaskStore, latestStatus } from "@/store/tasks";
 import TaskCard from "@/components/TaskCard";
+import PageHeader from "@/components/PageHeader";
 import { downloadText, timestamp, tasksToMarkdown } from "@/lib/download";
 
 const STATUS_OPTIONS = ["全部", "进行中", "挂起", "已完成", "未开始"];
@@ -56,69 +57,64 @@ export default function Tasks() {
   const chipCls = (active: boolean) => `chip ${active ? "chip-active" : "chip-idle"}`;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-control bg-gradient-to-br from-accent to-accent-deep text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15">
-            <ListTodo size={22} />
-          </div>
-          <div>
-            <h1 className="font-serif text-3xl font-bold leading-none tracking-heading text-ink">任务</h1>
-            <p className="mt-2 text-sm text-muted">共 {visible.length} 项任务 · 按成员分组查看进展</p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() =>
-              downloadText(
-                `tasks-${timestamp()}.md`,
-                tasksToMarkdown({
-                  advisor,
-                  members,
-                  tasks: allTasks,
-                })
-              )
-            }
-            title="导出全部任务 + 成员为 Markdown（可直接阅读）"
-            className="btn-secondary !px-3 !py-2"
-          >
-            <Download size={14} />
-            导出
-          </button>
-          <Link to="/archive" className="btn-secondary !px-3 !py-2">
-            <Archive size={15} />
-            归档
-          </Link>
-          <Link to="/new" className="btn-primary">
-            <Plus size={15} />
-            新建任务
-          </Link>
-        </div>
-      </div>
+    <div className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
+      <PageHeader
+        title="任务"
+        description={`共 ${visible.length} 项任务 · 按成员分组查看进展`}
+        actions={
+          <>
+            <button
+              onClick={() =>
+                downloadText(
+                  `tasks-${timestamp()}.md`,
+                  tasksToMarkdown({ advisor, members, tasks: allTasks })
+                )
+              }
+              title="导出全部任务 + 成员为 Markdown（可直接阅读）"
+              className="btn-secondary !px-3 !py-2"
+            >
+              <Download size={14} />
+              导出
+            </button>
+            <Link to="/archive" className="btn-secondary !px-3 !py-2">
+              <Archive size={15} />
+              归档
+            </Link>
+            <Link to="/new" className="btn-primary">
+              <Plus size={15} />
+              新建任务
+            </Link>
+          </>
+        }
+      />
 
-      <div className="surface mb-8 grid gap-4 p-4 shadow-soft sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-4">
-        <div className="relative lg:row-span-3 lg:self-center">
+      <div className="surface mb-8 p-4 sm:p-6">
+        <div className="relative">
           <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" />
           <input
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="搜索任务标题或负责人..."
+            aria-label="搜索任务标题或负责人"
             className="field w-full !py-2.5 !pl-10"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="w-10 shrink-0 text-xs font-semibold text-faint">状态</span>
-          {STATUS_OPTIONS.map((c) => (
-            <button key={c} onClick={() => setStatusFilter(c)} aria-pressed={statusFilter === c} className={chipCls(statusFilter === c)}>{c}</button>
-          ))}
+        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-start sm:gap-4">
+          <span className="w-10 shrink-0 pt-1.5 text-xs font-semibold text-faint">状态</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {STATUS_OPTIONS.map((c) => (
+              <button key={c} onClick={() => setStatusFilter(c)} aria-pressed={statusFilter === c} className={chipCls(statusFilter === c)}>{c}</button>
+            ))}
+          </div>
         </div>
-        <div className="h-px bg-wash" />
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="w-10 shrink-0 text-xs font-semibold text-faint">成员</span>
-          {memberChips.map((c) => (
-            <button key={c} onClick={() => setMember(c)} aria-pressed={member === c} className={chipCls(member === c)}>{c}</button>
-          ))}
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+          <span className="w-10 shrink-0 pt-1.5 text-xs font-semibold text-faint">成员</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {memberChips.map((c) => (
+              <button key={c} onClick={() => setMember(c)} aria-pressed={member === c} className={chipCls(member === c)}>{c}</button>
+            ))}
+          </div>
         </div>
       </div>
 

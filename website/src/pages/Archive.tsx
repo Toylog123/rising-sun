@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Archive as ArchiveIcon, CheckCheck, Trash2, RotateCcw } from "lucide-react";
 import { useTaskStore, statusTone, latestStatus, type Task } from "@/store/tasks";
 import { confirmDialog } from "@/store/ui";
+import PageHeader from "@/components/PageHeader";
 
 type TabKey = "all" | "completed" | "removed";
 
@@ -71,42 +72,28 @@ export default function Archive() {
     setArchived(t.id, false);
   };
 
-  const tabCls = (active: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
-      active
-        ? "bg-muted text-white shadow-sm"
-        : "bg-paper border border-line text-muted hover:border-muted/40 hover:text-ink"
-    }`;
+  const tabCls = (active: boolean) => `chip ${active ? "chip-active" : "chip-idle"}`;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-muted text-white">
-              <ArchiveIcon size={16} />
-            </div>
-            <h1 className="font-serif text-3xl font-bold text-ink">归档</h1>
-          </div>
-          <p className="text-muted ml-11">已归档 {archived.length} 项 · 删除任务会归档在此，可恢复或永久删除</p>
-        </div>
-        {doneActive > 0 && (
-          <button
-            onClick={archiveCompleted}
-            className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-accent-deep"
-          >
-            <CheckCheck size={16} />
-            归档全部已完成（{doneActive}）
-          </button>
-        )}
-      </div>
+    <div className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
+      <PageHeader
+        title="归档"
+        description={`已归档 ${archived.length} 项 · 删除任务会归档在此，可恢复或永久删除`}
+      />
 
       <div className="mb-7 flex flex-wrap items-center gap-2 border-b border-line pb-4">
         {TABS.map((t) => (
-          <button key={t.key} onClick={() => setTab(t.key)} className={tabCls(tab === t.key)}>
+          <button key={t.key} onClick={() => setTab(t.key)} aria-pressed={tab === t.key} className={tabCls(tab === t.key)}>
             {t.label} <span className="ml-1 text-xs opacity-70">({counts[t.key]})</span>
           </button>
         ))}
+        {/* 批量归档是破坏性操作：用次按钮，放在筛选行里而不是页头 */}
+        {doneActive > 0 && (
+          <button onClick={archiveCompleted} className="btn-secondary ml-auto !min-h-9 !px-3 !py-1.5 !text-sm">
+            <CheckCheck size={15} />
+            归档全部已完成（{doneActive}）
+          </button>
+        )}
       </div>
 
       {current.length === 0 ? (

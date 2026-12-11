@@ -72,7 +72,7 @@ export default function PdfPreview({ attachment, onClose }: PdfPreviewProps) {
       >
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-wash">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="flex items-center justify-center h-7 w-7 rounded-lg bg-accent text-white shrink-0">
+            <div className="flex items-center justify-center h-7 w-7 rounded-lg bg-accent-solid text-white shrink-0">
               <FileText size={14} />
             </div>
             <div className="min-w-0">
@@ -133,7 +133,7 @@ export default function PdfPreview({ attachment, onClose }: PdfPreviewProps) {
                 <a
                   href={dlUrl}
                   download={attachment.name}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-accent-solid px-4 py-2 text-sm font-medium text-white"
                 >
                   <Download size={14} />
                   直接下载
@@ -166,7 +166,7 @@ export default function PdfPreview({ attachment, onClose }: PdfPreviewProps) {
               <a
                 href={dlUrl}
                 download={attachment.name}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-accent-solid px-4 py-2 text-sm font-medium text-white"
               >
                 <Download size={14} />
                 下载 PDF

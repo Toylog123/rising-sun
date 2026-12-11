@@ -91,7 +91,7 @@ export default function TokenSetup({ open, onClose }: TokenSetupProps) {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-wash">
           <div className="flex items-center gap-2">
-            <div className="flex items-center justify-center h-7 w-7 rounded-lg bg-accent text-white">
+            <div className="flex items-center justify-center h-7 w-7 rounded-lg bg-accent-solid text-white">
               <KeyRound size={14} />
             </div>
             <h2 className="font-serif text-lg font-bold text-ink">GitHub 同步设置</h2>
@@ -189,7 +189,7 @@ export default function TokenSetup({ open, onClose }: TokenSetupProps) {
           </button>
           <button
             onClick={handleSave}
-            className="ml-auto rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-accent-deep"
+            className="ml-auto rounded-xl bg-accent-solid px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-accent-solid-deep"
           >
             保存
           </button>

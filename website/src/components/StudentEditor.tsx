@@ -158,7 +158,7 @@ export default function StudentEditor({ open, initial, onClose }: StudentEditorP
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-wash">
           <div className="flex items-center gap-2">
-            <div className="flex items-center justify-center h-7 w-7 rounded-lg bg-accent text-white">
+            <div className="flex items-center justify-center h-7 w-7 rounded-lg bg-accent-solid text-white">
               {isEdit ? <Pencil size={14} /> : <Plus size={14} />}
             </div>
             <h2 className="font-serif text-lg font-bold text-ink">
@@ -183,7 +183,7 @@ export default function StudentEditor({ open, initial, onClose }: StudentEditorP
                   onClick={() => setRole("student")}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all ${
                     role === "student"
-                      ? "bg-accent text-white border-accent"
+                      ? "bg-accent-solid text-white border-accent-solid"
                       : "bg-paper text-muted border-line hover:border-accent/40"
                   }`}
                 >
@@ -195,7 +195,7 @@ export default function StudentEditor({ open, initial, onClose }: StudentEditorP
                   onClick={() => setRole("teacher")}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all ${
                     role === "teacher"
-                      ? "bg-accent text-white border-accent"
+                      ? "bg-accent-solid text-white border-accent-solid"
                       : "bg-paper text-muted border-line hover:border-accent/40"
                   }`}
                 >
@@ -378,7 +378,7 @@ export default function StudentEditor({ open, initial, onClose }: StudentEditorP
           </button>
           <button
             onClick={submit}
-            className="ml-auto rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-accent-deep"
+            className="ml-auto rounded-xl bg-accent-solid px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-accent-solid-deep"
           >
             保存
           </button>

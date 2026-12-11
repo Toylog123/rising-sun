@@ -71,7 +71,7 @@ export default function Confirm() {
             className={`rounded-xl px-4 py-2 text-sm font-medium text-white shadow-sm transition-all ${
               isDanger
                 ? "bg-red-600 hover:bg-red-700"
-                : "bg-accent hover:bg-accent-deep"
+                : "bg-accent-solid hover:bg-accent-solid-deep"
             }`}
           >
             {spec.confirmText ?? "确认"}

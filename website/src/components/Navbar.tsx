@@ -63,7 +63,7 @@ function CommitButton() {
       className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition-colors ${
         isError
           ? "bg-danger-ink text-white hover:brightness-110"
-          : "bg-accent text-white hover:bg-accent-deep"
+          : "bg-accent-solid text-white hover:bg-accent-solid-deep"
       } disabled:opacity-70`}
     >
       {isPushing ? (
@@ -112,7 +112,7 @@ function SyncIndicator() {
     }
     if (dirtyCount > 0) {
       return {
-        color: "bg-warning-wash0",
+        color: "bg-warning-ink",
         icon: Upload,
         label: `未提交 ${dirtyCount}`,
         title: pullNotice
@@ -121,16 +121,16 @@ function SyncIndicator() {
       };
     }
     if (syncStatus === "pulling") {
-      return { color: "bg-warning-wash0 animate-pulse", icon: CloudDownload, label: "拉取", title: "拉取中…" };
+      return { color: "bg-warning-ink animate-pulse", icon: CloudDownload, label: "拉取", title: "拉取中…" };
     }
     if (syncStatus === "pushing") {
-      return { color: "bg-warning-wash0 animate-pulse", icon: CloudUpload, label: "推送", title: "推送中…" };
+      return { color: "bg-warning-ink animate-pulse", icon: CloudUpload, label: "推送", title: "推送中…" };
     }
     if (syncStatus === "error") {
       const errorMsg = countdown ?? syncError ?? "同步失败";
-      return { color: "bg-danger-wash0", icon: CloudOff, label: countdown ? "限速" : "失败", title: `同步失败：${errorMsg}` };
+      return { color: "bg-danger-ink", icon: CloudOff, label: countdown ? "限速" : "失败", title: `同步失败：${errorMsg}` };
     }
-    return { color: "bg-success-wash0", icon: CloudDownload, label: timeAgo(lastSyncedAt), title: `已同步 · ${timeAgo(lastSyncedAt)}` };
+    return { color: "bg-success-ink", icon: CloudDownload, label: timeAgo(lastSyncedAt), title: `已同步 · ${timeAgo(lastSyncedAt)}` };
   })();
 
   const Icon = config.icon;

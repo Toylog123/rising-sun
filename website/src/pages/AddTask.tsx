@@ -1,9 +1,10 @@
 import TaskDatePicker from "@/components/TaskDatePicker";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, ArrowLeft, GraduationCap, Users, Sparkles, X, Check } from "lucide-react";
+import { ArrowLeft, GraduationCap, Users, Sparkles, X, Check } from "lucide-react";
 import { useTaskStore, todayStr, STATUS_OPTIONS } from "@/store/tasks";
 import Combobox from "@/components/Combobox";
+import PageHeader from "@/components/PageHeader";
 
 export default function AddTask() {
   const navigate = useNavigate();
@@ -62,22 +63,19 @@ export default function AddTask() {
     "w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink placeholder-faint outline-none transition-all focus:border-accent/40 focus:ring-2 focus:ring-accent/10";
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-10">
-      <button
-        onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-accent transition-colors mb-6"
-      >
-        <ArrowLeft size={15} /> 返回
-      </button>
+    <div className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
+      <div className="mx-auto max-w-2xl">
+        <PageHeader
+          title="新建任务"
+          description="填写任务信息后保存，任务会出现在任务列表里"
+          eyebrow={
+            <button onClick={() => navigate(-1)} className="link-action !min-h-8">
+              <ArrowLeft size={15} /> 返回
+            </button>
+          }
+        />
 
-      <div className="mb-5 flex items-center gap-3 border-b border-line pb-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-control bg-gradient-to-br from-accent to-accent-deep text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15">
-          <Plus size={16} />
-        </div>
-        <h1 className="font-serif text-2xl font-bold text-ink">新建任务</h1>
-      </div>
-
-      <div className="space-y-5 rounded-2xl border border-line bg-paper p-5 shadow-soft sm:space-y-6 sm:p-8">
+        <div className="space-y-5 rounded-card border border-line bg-paper p-5 shadow-soft sm:space-y-6 sm:p-8">
         <div>
           <label className={label}>
             <span className="inline-flex items-center gap-1.5">
@@ -197,10 +195,11 @@ export default function AddTask() {
 
         <button
           onClick={submit}
-          className="w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-accent/20 transition-colors hover:bg-accent-deep"
-        >
-          创建任务
-        </button>
+            className="btn-primary w-full sm:w-auto sm:px-8"
+          >
+            创建任务
+          </button>
+        </div>
       </div>
     </div>
   );

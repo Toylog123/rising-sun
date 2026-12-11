@@ -9,7 +9,7 @@ import {
   type TaskUpdate,
 } from "@/store/tasks";
 import { confirmDialog, showToast } from "@/store/ui";
-import { stalenessOf, updatedAgoLabel, STALE_TONE } from "@/lib/staleness";
+import { stalenessOf, updatedAgoLabel, STALE_TONE, STALE_DOT } from "@/lib/staleness";
 import { useDayTick } from "@/lib/useDayTick";
 import StatusBadge from "./StatusBadge";
 import TaskEditor from "./TaskEditor";
@@ -126,9 +126,14 @@ export default function TaskCard({ task }: { task: Task }) {
         {stale && (
           <span
             title={`上次更新：${stale.lastDate}`}
-            className={`ml-auto inline-flex items-center gap-1 text-xs ${STALE_TONE[stale.level]}`}
+            className={`ml-auto inline-flex items-center gap-1.5 text-xs ${STALE_TONE[stale.level]}`}
           >
-            <CalendarClock size={12} />
+            {STALE_DOT[stale.level] && (
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${STALE_DOT[stale.level]}`}
+              />
+            )}
             {updatedAgoLabel(stale.days)}
           </span>
         )}
@@ -195,7 +200,7 @@ export default function TaskCard({ task }: { task: Task }) {
               {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
             <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="备注（可选）" className="flex-1 min-w-[140px] rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs text-ink placeholder-faint outline-none focus:border-accent/40" />
-            <button type="submit" className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-deep transition-colors">保存</button>
+            <button type="submit" className="rounded-lg bg-accent-solid px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-solid-deep transition-colors">保存</button>
           </div>
         </form>
       )}

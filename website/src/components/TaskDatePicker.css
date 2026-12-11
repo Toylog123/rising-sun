@@ -1,6 +1,6 @@
 .task-date-calendar {
-  --rdp-accent-color: #a94a2c;
-  --rdp-today-color: #a94a2c;
+  --rdp-accent-color: rgb(var(--c-accent-solid));
+  --rdp-today-color: rgb(var(--c-accent-solid));
   --rdp-day-width: 36px;
   --rdp-day-height: 36px;
   --rdp-day_button-width: 34px;
@@ -25,7 +25,7 @@
 }
 
 .task-date-calendar .rdp-weekday {
-  color: #6f645b;
+  color: rgb(var(--c-muted));
   font-size: 11px;
   font-weight: 600;
 }
@@ -37,12 +37,12 @@
 .task-date-calendar .rdp-day_button:hover,
 .task-date-calendar .rdp-button_previous:hover,
 .task-date-calendar .rdp-button_next:hover {
-  background: #fbede6;
+  background: rgb(var(--c-accent-wash));
 }
 
 .task-date-calendar .rdp-button_previous,
 .task-date-calendar .rdp-button_next {
-  border: 1px solid #e8e2d7;
+  border: 1px solid rgb(var(--c-line));
   border-radius: 8px;
 }
 
@@ -52,7 +52,7 @@
 }
 
 .task-date-calendar .rdp-today:not(.rdp-selected) .rdp-day_button {
-  background: #fbede6;
+  background: rgb(var(--c-accent-wash));
   font-weight: 700;
 }
 
@@ -62,6 +62,6 @@
 
 .task-date-calendar .rdp-selected .rdp-day_button,
 .task-date-calendar .rdp-selected .rdp-day_button:hover {
-  background: #a94a2c;
+  background: rgb(var(--c-accent-solid));
   color: #fff;
 }

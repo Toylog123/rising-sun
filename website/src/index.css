@@ -4,13 +4,222 @@
 @tailwind utilities;
 
 /* ==========================================================================
+   设计令牌：颜色全部走 CSS 变量
+   --------------------------------------------------------------------------
+   三层覆盖，后面的覆盖前面的：
+     1. :root                —— 暖色赤陶（默认，已压深到 WCAG AA）
+     2. [data-theme="..."]   —— 换强调色（松绿 / 石板蓝 / 梅紫 / 经典赤陶 / 余烬）
+     3. .dark                —— 夜间模式（纸面翻成深色，强调色翻成浅色）
+   Tailwind 里 accent / paper / ink 等语义 token 都映射到这些变量，
+   所以切换只是改 <html> 上的属性，不需要重新构建。
+
+   对比度验收（亮色，正文要求 ≥4.5:1）：
+     text-accent 在 paper/canvas/wash/teamid 四种底上全部 ≥4.5
+     白字配 bg-accent-solid ≥4.5；faint 在四种底上 ≥4.5
+   ========================================================================== */
+
+:root,
+[data-theme="terracotta"] {
+  /* 强调色（文字/图标用）：默认赤陶已从 #c96442 压深到 #a34129 */
+  --c-accent: 163 65 41;
+  --c-accent-deep: 122 54 32;
+  --c-accent-wash: 246 230 222;
+  --c-accent-line: 227 188 174;
+  /* 强调色（实心按钮底色用）：白字 6.28:1 */
+  --c-accent-solid: 163 65 41;
+  --c-accent-solid-deep: 122 54 32;
+
+  /* 纸面层级 */
+  --c-paper: 251 250 247;
+  --c-canvas: 246 243 237;
+  --c-wash: 242 238 231;
+
+  /* 描边 */
+  --c-line: 231 226 216;
+  --c-line-strong: 207 200 189;
+
+  /* 墨色 */
+  --c-ink: 27 26 24;
+  --c-body-strong: 65 59 54;
+  --c-muted: 96 90 84;
+  /* faint 从 #8b847d（纸面 3.53:1）压到 #6a635b（纸面 5.67:1） */
+  --c-faint: 106 99 91;
+
+  /* 状态色 */
+  --c-danger-wash: 253 242 238;
+  --c-danger-line: 236 192 178;
+  --c-danger-ink: 156 63 37;
+  --c-success-wash: 238 246 238;
+  --c-success-line: 191 224 191;
+  --c-success-ink: 61 122 61;
+  --c-warning-wash: 251 243 228;
+  --c-warning-line: 236 217 174;
+  --c-warning-ink: 138 99 32;
+  --c-info-wash: 238 242 248;
+  --c-info-line: 194 208 228;
+  --c-info-ink: 61 88 120;
+
+  /* 阴影基色（暖调） */
+  --c-shadow: 80 50 30;
+
+  /* 成员卡身份栏底色 */
+  --c-team-id: 236 227 213;
+
+  --font-heading: "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Times New Roman", serif;
+  --font-ui: "Source Sans 3", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+/* —— 换强调色方案 —— */
+[data-theme="ember"] {
+  --c-accent: 156 74 46;
+  --c-accent-deep: 122 54 32;
+  --c-accent-wash: 246 228 220;
+  --c-accent-line: 224 182 166;
+  --c-accent-solid: 156 74 46;
+  --c-accent-solid-deep: 122 54 32;
+  --c-shadow: 90 45 30;
+}
+
+[data-theme="pine"] {
+  --c-accent: 63 111 82;
+  --c-accent-deep: 44 85 60;
+  --c-accent-wash: 230 239 233;
+  --c-accent-line: 188 213 198;
+  --c-accent-solid: 63 111 82;
+  --c-accent-solid-deep: 44 85 60;
+  --c-shadow: 35 60 45;
+}
+
+[data-theme="slate"] {
+  --c-accent: 63 106 148;
+  --c-accent-deep: 45 82 118;
+  --c-accent-wash: 230 237 245;
+  --c-accent-line: 188 207 226;
+  --c-accent-solid: 63 106 148;
+  --c-accent-solid-deep: 45 82 118;
+  --c-shadow: 35 50 70;
+}
+
+[data-theme="plum"] {
+  --c-accent: 138 74 107;
+  --c-accent-deep: 110 55 84;
+  --c-accent-wash: 244 232 238;
+  --c-accent-line: 223 192 208;
+  --c-accent-solid: 138 74 107;
+  --c-accent-solid-deep: 110 55 84;
+  --c-shadow: 70 40 55;
+}
+
+/* 经典赤陶：保留品牌原色 #c96442 的色相与饱和度，
+   明度压深到 #a44c2f，使小字强调色在四种纸面底上全部 ≥4.5:1。
+   （原色 #c96442 在纸面上只有 3.74:1，只够大标题/图标用。） */
+[data-theme="classic"] {
+  --c-accent: 164 76 47;
+  --c-accent-deep: 131 61 37;
+  --c-accent-wash: 251 237 230;
+  --c-accent-line: 240 207 192;
+  --c-accent-solid: 163 65 41;
+  --c-accent-solid-deep: 122 54 32;
+  --c-shadow: 80 50 30;
+}
+
+/* ==========================================================================
+   夜间模式：纸面翻成深色，强调色翻成浅色
+   强调色只给「文字/图标」用；实心按钮仍走 accent-solid（深底白字）。
+   ========================================================================== */
+.dark {
+  --c-paper: 33 31 29;
+  --c-canvas: 24 23 21;
+  --c-wash: 42 40 37;
+  --c-line: 58 55 51;
+  --c-line-strong: 82 78 72;
+  --c-ink: 244 241 234;
+  --c-body-strong: 222 218 209;
+  --c-muted: 179 173 162;
+  --c-faint: 150 144 133;
+  --c-shadow: 0 0 0;
+
+  --c-accent: 232 145 111;
+  --c-accent-deep: 243 171 141;
+  --c-accent-wash: 58 41 34;
+  --c-accent-line: 94 61 48;
+  --c-accent-solid: 163 65 41;
+  --c-accent-solid-deep: 122 54 32;
+
+  --c-danger-wash: 58 35 30;
+  --c-danger-line: 107 58 46;
+  --c-danger-ink: 240 165 140;
+  --c-success-wash: 31 47 34;
+  --c-success-line: 58 90 62;
+  --c-success-ink: 159 211 164;
+  --c-warning-wash: 52 41 26;
+  --c-warning-line: 92 72 38;
+  --c-warning-ink: 230 192 120;
+  --c-info-wash: 31 39 51;
+  --c-info-line: 58 74 96;
+  --c-info-ink: 164 192 224;
+
+  --c-team-id: 44 40 35;
+}
+
+.dark[data-theme="pine"] {
+  --c-accent: 127 184 148;
+  --c-accent-deep: 154 208 172;
+  --c-accent-wash: 31 46 37;
+  --c-accent-line: 52 79 62;
+  --c-accent-solid: 63 111 82;
+  --c-accent-solid-deep: 44 85 60;
+}
+
+.dark[data-theme="slate"] {
+  --c-accent: 134 174 214;
+  --c-accent-deep: 163 196 230;
+  --c-accent-wash: 30 40 52;
+  --c-accent-line: 50 68 90;
+  --c-accent-solid: 63 106 148;
+  --c-accent-solid-deep: 45 82 118;
+}
+
+.dark[data-theme="plum"] {
+  --c-accent: 209 140 176;
+  --c-accent-deep: 227 168 198;
+  --c-accent-wash: 50 34 43;
+  --c-accent-line: 82 56 70;
+  --c-accent-solid: 138 74 107;
+  --c-accent-solid-deep: 110 55 84;
+}
+
+/* —— 字体方案：system = 中文走系统字体，只保留西文字族（首屏字体请求 26 → 5）—— */
+[data-font="system"] {
+  --font-heading: "Source Serif 4", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Times New Roman", serif;
+  --font-ui: "Source Sans 3", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 系统字体下，中文宋体（Songti / SimSun）没有粗体字重，而 :root 关掉了 font-synthesis，
+   大标题会明显发虚。这里只给标题重新打开「合成粗体」，正文仍然不合成。 */
+[data-font="system"] :is(h1, h2, h3, h4) {
+  font-synthesis: weight;
+}
+
+/* —— 密度方案 ——
+   comfortable（默认）：16px rem 基准，保持现在的呼吸感。
+   compact：rem 基准降到 14.75px（约 92%），Tailwind 的间距/字号/圆角
+   都是 rem 写的，所以全站一起收紧，不需要逐组件改内距。 */
+html[data-density="compact"] {
+  font-size: 14.75px;
+  line-height: 1.6;
+}
+
+html[data-density="compact"] .card-note {
+  line-height: 1.62;
+}
+
+/* ==========================================================================
    基础层：统一全站的排版节奏、焦点态和滚动体验
    ========================================================================== */
 @layer base {
   :root {
-    --font-heading: "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Times New Roman", serif;
-    --font-ui: "Source Sans 3", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-
     font-family: var(--font-ui);
     line-height: 1.65;
     font-weight: 400;
@@ -18,6 +227,11 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
   }
 
   html {
@@ -25,8 +239,8 @@
   }
 
   body {
-    background-color: #f6f3ed; /* canvas */
-    color: #413b36; /* body-strong */
+    background-color: rgb(var(--c-canvas));
+    color: rgb(var(--c-body-strong));
   }
 
   /* 标题统一使用宋体 + 更紧凑的字距，建立稳定的视觉层级 */
@@ -41,14 +255,14 @@
 
   /* 键盘可达性：所有可交互元素给出一致的赤陶色焦点环 */
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #c96442;
+    outline: 2px solid rgb(var(--c-accent-solid));
     outline-offset: 2px;
     border-radius: 4px;
   }
 
   ::selection {
-    background-color: rgba(201, 100, 66, 0.16);
-    color: #1b1a18;
+    background-color: rgb(var(--c-accent-solid) / 0.16);
+    color: rgb(var(--c-ink));
   }
 }
 
@@ -56,6 +270,11 @@
    组件层：全站复用的「纸感」基础构件
    ========================================================================== */
 @layer components {
+  /* 跳转正文链接：键盘 Tab 第一下就能跳过导航 */
+  .skip-link {
+    @apply pointer-events-none absolute left-4 top-2 z-[60] -translate-y-12 rounded-control bg-accent-solid px-3 py-2 text-sm font-medium text-white shadow-lift transition-transform focus:translate-y-0;
+  }
+
   /* 通用卡片：白纸浮起 + 上缘高光 + 分层柔光，纸感更立体 */
   .surface {
     @apply rounded-card border border-line bg-paper shadow-soft;
@@ -76,25 +295,26 @@
   }
   .section-mark::before {
     content: "";
-    @apply absolute left-0 top-[0.22em] h-[0.78em] w-[2px] rounded-full bg-accent;
+    @apply absolute left-0 top-[0.22em] h-[0.78em] w-[2px] rounded-full bg-accent-solid;
   }
 
-  /* 主按钮 / 次按钮：统一圆角、内距、字重与悬停反馈 */
+  /* 主按钮 / 次按钮：统一圆角、内距、字重与悬停反馈。
+     主按钮用 accent-solid（而非 accent），保证夜间模式下白字仍然可读。 */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-control bg-accent-deep px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-accent-deep;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-control bg-accent-solid px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-accent-solid-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-accent-solid;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-control border border-line bg-paper px-4 py-2.5 text-sm font-medium text-ink transition-colors duration-200 hover:border-accent/40 hover:bg-wash hover:text-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-control border border-line bg-paper px-4 py-2.5 text-sm font-medium text-ink transition-colors duration-200 hover:border-accent/40 hover:bg-wash hover:text-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60;
   }
 
-  /* 图标按钮（编辑/删除/设置等） */
+  /* 图标按钮（编辑/删除/设置等）：统一 32px 命中区 */
   .icon-btn {
-    @apply inline-flex items-center justify-center rounded-tag p-1.5 text-muted transition-colors hover:bg-wash hover:text-accent;
+    @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-tag text-muted transition-colors hover:bg-wash hover:text-accent-deep;
   }
 
   .icon-btn-danger {
-    @apply inline-flex items-center justify-center rounded-tag p-1.5 text-muted transition-colors hover:bg-danger-wash hover:text-danger-ink;
+    @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-tag text-muted transition-colors hover:bg-danger-wash hover:text-danger-ink;
   }
 
   /* 表单控件：统一输入框与下拉框的外观 */
@@ -104,9 +324,23 @@
 
   /* 筛选胶囊：状态/成员/主讲人筛选统一形态 */
   .chip {
-    @apply inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200;
+    @apply inline-flex min-h-9 items-center rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200;
   }
 
+  .chip-active {
+    @apply bg-accent-solid text-white;
+  }
+
+  .chip-idle {
+    @apply border border-line bg-paper text-muted transition-colors hover:border-accent/40 hover:bg-wash hover:text-ink;
+  }
+
+  /* 行内文字操作（查看进展 / 展开全文 / 归档…）：统一 36px 命中区 */
+  .link-action {
+    @apply inline-flex min-h-9 items-center gap-1 rounded-tag px-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent-wash hover:text-accent-deep;
+  }
+
+  /* —— 成员卡（老师）—— */
   .team-teacher-stack {
     display: grid;
     gap: 1.75rem;
@@ -120,7 +354,7 @@
     display: grid;
     grid-template-columns: minmax(0,34%) minmax(0,1fr);
     width: 100%;
-    background: #f6f3ed;
+    background: rgb(var(--c-canvas));
     --teacher-padding: clamp(1.25rem,3vw,2.5rem);
   }
 
@@ -143,17 +377,22 @@
   }
 
   .team-teacher--lead {
-    border-left: .45rem solid #b9654a;
-    --team-id: #ece3d5;
+    border-left: .45rem solid rgb(var(--c-accent-solid));
+    --team-id: rgb(var(--c-team-id));
   }
 
+  /* 指导教师卡：去掉原来右侧那条 #f3e4dc 竖带（看起来像渲染残留），
+     改成左侧与「学术带头人」一致的强调色粗边 + 顶部一条短横线。 */
   .team-teacher--advisor {
-    border-block: 1px solid #cfc6b9;
-    background: linear-gradient(#b9654a,#b9654a) 0 0/3.5rem .18rem no-repeat,linear-gradient(90deg,#f6f3ed calc(100% - var(--teacher-padding)),#f3e4dc 0);
+    border-inline-start: .45rem solid rgb(var(--c-accent-solid));
+    background:
+      linear-gradient(rgb(var(--c-accent-solid)), rgb(var(--c-accent-solid))) 0 0 / 3.5rem .18rem no-repeat,
+      rgb(var(--c-canvas));
+    --team-id: rgb(var(--c-team-id));
   }
 
   .team-teacher-role {
-    color: #913b24;
+    color: rgb(var(--c-accent-deep));
     font-size: .8125rem;
     letter-spacing: .08em;
     font-weight: 600;
@@ -169,44 +408,34 @@
   }
 
   /* —— 卡片小字排版：无衬线 + 精确的字号/字重/行高/字距/对比 ——
-     小字使用全站无衬线字体，按用途设置不同字号和字重。 */
+     小字使用全站无衬线字体，按用途设置不同字号和字重。
+     字号下限从 10px 提到 11px：投影时 10px 偏小。 */
 
-  /* 元数据小字：日期的月/星期、主讲、年份、附件名。
-     11px + 0.01em 字距 + 中等字重 + muted 色，小而不虚。 */
+  /* 元数据小字：日期的月/星期、主讲、年份、附件名。 */
   .card-meta {
     @apply text-[11px] font-medium leading-snug tracking-[0.01em] text-muted;
     font-family: var(--font-ui);
   }
 
   /* 分区标签：纪要/关键图示/汇报材料这类眉标。
-     10px + 半粗 + 0.08em 字距，靠字距拉开而非放大字号，形成"标签感"；
-     颜色用 muted 而非 faint——10px 下 faint 只有约 3.5:1，偏淡看不清。 */
+     靠字距拉开而非放大字号，形成"标签感"；颜色用 muted 而非 faint。 */
   .card-label {
-    @apply text-[10px] font-semibold uppercase tracking-[0.08em] text-muted;
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
     font-family: var(--font-ui);
   }
 
   /* 卡片正文：纪要内容。
-     13px（比原 14px 略收）+ 1.7 行高 + 0.01em 字距，长段落更透气易读；
-     颜色用 body-strong 保证对比度。 */
+     13px + 1.7 行高 + 0.01em 字距；宽度由 .card-note 的 max-w 限制在 42em
+     （约 42 个汉字一行），避免 830px 宽卡片一行 60 字。 */
   .card-note {
-    @apply text-[13px] leading-[1.7] tracking-[0.01em] text-body-strong;
+    @apply max-w-prose text-[13px] leading-[1.7] tracking-[0.01em] text-body-strong;
     font-family: var(--font-ui);
   }
 
-  /* 分类徽标：卡片顶部的会议类型标签。
-     10px 半粗 + 0.04em 字距，紧凑但不糊。 */
+  /* 分类徽标：卡片顶部的会议类型标签。 */
   .card-chip {
-    @apply text-[10px] font-semibold tracking-[0.04em];
+    @apply text-[11px] font-semibold tracking-[0.04em];
     font-family: var(--font-ui);
-  }
-
-  .chip-active {
-    @apply bg-accent-deep text-white;
-  }
-
-  .chip-idle {
-    @apply border border-line bg-paper text-muted transition-colors hover:border-accent/40 hover:bg-wash hover:text-ink;
   }
 }
 
@@ -224,7 +453,7 @@
 
   /* 纸纹网格背景：极淡的圆点纹理，给大面积留白增加质感 */
   .paper-grain {
-    background-image: radial-gradient(circle, #c96442 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgb(var(--c-accent-solid)) 1px, transparent 1px);
     background-size: 28px 28px;
   }
 
@@ -276,14 +505,14 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f6f3ed;
+  background: rgb(var(--c-canvas));
 }
 ::-webkit-scrollbar-thumb {
-  background: #cfc8bd;
+  background: rgb(var(--c-line-strong));
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #c96442;
+  background: rgb(var(--c-accent-solid));
 }
 
 /* 尊重系统的「减少动态效果」偏好 */
@@ -295,5 +524,32 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   打印：学位要求页是会被打印的东西
+   ========================================================================== */
+@media print {
+  nav[aria-label="主导航"],
+  footer,
+  .skip-link,
+  [data-no-print] {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  main * {
+    box-shadow: none !important;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    word-break: break-all;
   }
 }

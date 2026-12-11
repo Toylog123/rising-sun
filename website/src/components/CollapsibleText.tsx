@@ -10,8 +10,15 @@ import MathText from "./MathText";
  */
 const PREVIEW_LINES = 4;
 
-export default function CollapsibleText({ text }: { text: string }) {
-  const [open, setOpen] = useState(false);
+export default function CollapsibleText({
+  text,
+  defaultOpen = false,
+}: {
+  text: string;
+  /** 预览弹窗里直接给全文，不折叠 */
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const lines = text.split("\n");
   const long = lines.length > PREVIEW_LINES;
 
@@ -29,8 +36,10 @@ export default function CollapsibleText({ text }: { text: string }) {
         <MathText text={text} />
       </p>
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        className="card-meta mt-1.5 inline-flex items-center gap-1 text-accent hover:underline"
+        aria-expanded={open}
+        className="link-action mt-1"
       >
         {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         {open ? "收起" : `展开全文（${text.length} 字）`}

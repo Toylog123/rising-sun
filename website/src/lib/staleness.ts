@@ -97,9 +97,21 @@ export function updatedAgoLabel(days: number): string {
   return `${days} 天前更新`;
 }
 
-/** 提醒配色：越久越刺眼（阈值只影响颜色，不影响显示口径） */
+/** 提醒文字配色：默认中性，warn 起才加琥珀，stale 保持琥珀不再加粗 */
 export const STALE_TONE: Record<StaleLevel, string> = {
-  fresh: "text-muted",
-  warn: "text-amber-700",
-  stale: "text-red-600 font-semibold",
+  fresh: "text-faint",
+  warn: "text-muted",
+  stale: "text-muted",
+};
+
+/**
+ * 提醒圆点配色：文字保持中性，只有圆点承载提醒。
+ *
+ * 改造前文字本身变色：任务列表里 30 天以上没更新的任务占大多数，
+ * 整页被染成琥珀色，红色状态徽标反而被淹没。现在只在图标前放一个圆点。
+ */
+export const STALE_DOT: Record<StaleLevel, string> = {
+  fresh: "",
+  warn: "bg-warning-ink",
+  stale: "bg-danger-ink",
 };

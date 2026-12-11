@@ -29,3 +29,5 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# 设计预览截图与量测脚本（本地验收用，体积大，不进仓库）
+design-preview/
