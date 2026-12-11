@@ -158,7 +158,7 @@ export default function Navbar() {
       {/* 贴顶整条页眉：横贯视口、下缘一条细线，滚动时吸顶。
           不做悬浮卡片，避免与内容之间出现割裂的缝隙。 */}
       <nav
-        className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-md"
+        className="sticky top-0 z-50 border-b border-line bg-paper/95 [scrollbar-gutter:stable] backdrop-blur-md"
         aria-label="主导航"
       >
         <div className="mx-auto flex h-16 max-w-[1400px] items-center px-4 sm:px-6 lg:px-8">

@@ -304,29 +304,22 @@ export default function Achievements() {
 
   return (
     <div className="font-sans">
-      <section className="relative overflow-hidden border-b border-line bg-paper">
-        <div className="paper-grain pointer-events-none absolute inset-0 opacity-[0.035]" />
-        <div className="relative mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
-          <PageHeader
-            title="课题组成果"
-            description={`论文 · 专利 · 比赛获奖 · 共 ${total} 项`}
-            actions={
-              <>
-                <button onClick={() => pull()} className="btn-secondary !px-3 !py-2">
-                  刷新
-                </button>
-                <button onClick={openAdd} className="btn-primary">
-                  <Plus size={15} />
-                  新增成果
-                </button>
-              </>
-            }
-            className="!mb-0"
-          />
-        </div>
-      </section>
-
       <section className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
+        <PageHeader
+          title="课题组成果"
+          description={`论文 · 专利 · 比赛获奖 · 共 ${total} 项`}
+          actions={
+            <>
+              <button onClick={() => pull()} className="btn-secondary !px-3 !py-2">
+                刷新
+              </button>
+              <button onClick={openAdd} className="btn-primary">
+                <Plus size={15} />
+                新增成果
+              </button>
+            </>
+          }
+        />
         <div hidden={!counts.length && !students.length} className="surface mb-8 px-3 py-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <nav hidden={!counts.length && !rangeStudent} aria-label="学位概览与成果表导航" className="flex-wrap items-center gap-1.5 [&:not([hidden])]:flex">

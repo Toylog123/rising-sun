@@ -236,6 +236,8 @@ html[data-density="compact"] .card-note {
 
   html {
     scroll-behavior: smooth;
+    /* 始终预留滚动条槽位：页面长短变化时正文与顶栏不会左右跳动 */
+    scrollbar-gutter: stable;
   }
 
   body {
