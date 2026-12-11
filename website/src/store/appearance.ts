@@ -33,7 +33,7 @@ export const DEFAULTS: Appearance = {
   dark: false,
   hero: "editorial",
   directions: "journal",
-  meetingCard: "timeline",
+  meetingCard: "compact",
   density: "comfortable",
 };
 
@@ -64,9 +64,9 @@ export const DIRECTIONS_OPTIONS: { id: DirectionsId; label: string; note: string
 ];
 
 export const MEETING_CARD_OPTIONS: { id: MeetingCardId; label: string; note: string }[] = [
-  { id: "timeline", label: "A 月份时间轴", note: "现状：按月分组 + 左侧日期轴" },
+  { id: "timeline", label: "A 月份时间轴", note: "按月分组 + 左侧日期轴" },
   { id: "grid", label: "B 双栏网格", note: "宽屏一行两张，缩短页面长度" },
-  { id: "compact", label: "C 紧凑列表", note: "一行一条，折叠纪要，检索最快" },
+  { id: "compact", label: "C 紧凑列表（默认）", note: "一行一条，点击弹出纪要与图示预览" },
 ];
 
 export const DENSITY_OPTIONS: { id: DensityId; label: string; note: string }[] = [
@@ -74,7 +74,11 @@ export const DENSITY_OPTIONS: { id: DensityId; label: string; note: string }[] =
   { id: "compact", label: "紧凑", note: "列表页一屏多放约三成内容" },
 ];
 
-const STORAGE_KEY = "rising-sun:appearance:v1";
+/**
+ * 存储键带版本：默认值变了就升版本，让旧浏览器里存下的偏好失效，
+ * 否则用户会一直看到旧默认（比如组会页默认版式从时间轴改成紧凑列表）。
+ */
+const STORAGE_KEY = "rising-sun:appearance:v2";
 
 const isTheme = (v: unknown): v is ThemeId => THEME_OPTIONS.some((o) => o.id === v);
 const isFont = (v: unknown): v is FontId => FONT_OPTIONS.some((o) => o.id === v);
