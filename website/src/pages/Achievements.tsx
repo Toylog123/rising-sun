@@ -10,10 +10,8 @@ import {
 import AchievementEditor from "@/components/AchievementEditor";
 import DegreeBoard from "@/components/DegreeBoard";
 import PageHeader from "@/components/PageHeader";
-import AchievementOverview from "@/components/AchievementOverview";
-import { achievementTotals } from "@/data/achievementTotals";
-import PublicOutputMaterials from "@/components/PublicOutputMaterials";
-import { publicOutputMaterials } from "@/data/publicOutputMaterials";
+import AchievementArchive from "@/components/AchievementArchive";
+import { archiveEntries } from "@/data/archiveEntries";
 import { useTaskStore } from "@/store/tasks";
 import { levelLabel } from "@/data/degreeAwards";
 
@@ -309,23 +307,17 @@ export default function Achievements() {
   return (
     <div className="font-sans">
       <section className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
-        <PageHeader
-          title="课题组成果"
-          description={`论文 · 专利 · 比赛获奖 · 台账记录 ${total} 项`}
-          actions={
-            <>
-              <button onClick={() => pull()} className="btn-secondary !px-3 !py-2">
-                刷新
-              </button>
-              <button onClick={openAdd} className="btn-primary">
-                <Plus size={15} />
-                新增成果
-              </button>
-            </>
-          }
-        />
-        <AchievementOverview totals={achievementTotals} />
-        <PublicOutputMaterials items={publicOutputMaterials} />
+        <PageHeader title="成果档案" description="论文、专利和竞赛获奖，一处查看记录与附件。" />
+        <AchievementArchive entries={archiveEntries} />
+        <details className="mt-8 rounded-2xl border border-line bg-paper p-4 sm:p-5">
+          <summary className="cursor-pointer rounded-sm font-serif text-lg font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">成果台账管理</summary>
+          <div className="mb-4 mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted">台账记录 {total} 项 · 单独维护，不计入上述档案。</p>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => pull()} className="btn-secondary !px-3 !py-2">刷新</button>
+              <button onClick={openAdd} className="btn-primary"><Plus size={15} /> 新增成果</button>
+            </div>
+          </div>
         <div hidden={!counts.length && !students.length} className="surface mb-8 px-3 py-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <nav hidden={!counts.length && !rangeStudent} aria-label="学位概览与成果表导航" className="flex-wrap items-center gap-1.5 [&:not([hidden])]:flex">
@@ -450,6 +442,7 @@ export default function Achievements() {
         <p className="mt-6 text-xs text-faint">
           提示：仅收录 2025 年课题组成立以来的成果。任何写入都会自动同步到 GitHub 仓库的 <code>achievements.json</code>。
         </p>
+        </details>
       </section>
 
       <AchievementEditor
