@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from "react";
+import { lazy, Suspense, useId, useState, type FormEvent } from "react";
 import { Pencil, CalendarClock, History, ChevronDown, Plus, Trash2, Archive, ArchiveRestore } from "lucide-react";
 import {
   useTaskStore,
@@ -12,8 +12,8 @@ import { confirmDialog, showToast } from "@/store/ui";
 import { stalenessOf, updatedAgoLabel, STALE_TONE, STALE_DOT } from "@/lib/staleness";
 import { useDayTick } from "@/lib/useDayTick";
 import StatusBadge from "./StatusBadge";
-import TaskEditor from "./TaskEditor";
-import TaskDatePicker from "./TaskDatePicker";
+const TaskEditor = lazy(() => import("./TaskEditor"));
+const TaskDatePicker = lazy(() => import("./TaskDatePicker"));
 
 export default function TaskCard({ task }: { task: Task }) {
   const timelineId = useId();
@@ -191,6 +191,7 @@ export default function TaskCard({ task }: { task: Task }) {
       </div>
 
       {adding && !task.archived && (
+        <Suspense fallback={<p role="status" className="mt-3 text-xs text-muted">正在加载进展表单…</p>}>
         <form id={progressFormId} onSubmit={submit}
             className="mt-3 rounded-xl border border-line bg-wash/50 p-3"
         >
@@ -203,6 +204,7 @@ export default function TaskCard({ task }: { task: Task }) {
             <button type="submit" className="rounded-lg bg-accent-solid px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-solid-deep transition-colors">保存</button>
           </div>
         </form>
+        </Suspense>
       )}
 
       {open && (
@@ -233,7 +235,11 @@ export default function TaskCard({ task }: { task: Task }) {
         </div>
       )}
 
-      {editing && <TaskEditor task={task} onClose={() => setEditing(false)} />}
+      {editing && (
+        <Suspense fallback={<p role="status" className="mt-3 text-xs text-muted">正在加载任务编辑…</p>}>
+          <TaskEditor task={task} onClose={() => setEditing(false)} />
+        </Suspense>
+      )}
     </article>
   );
 }

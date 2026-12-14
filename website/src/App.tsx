@@ -12,6 +12,7 @@ const Archive = lazy(() => import("@/pages/Archive"));
 const AddTask = lazy(() => import("@/pages/AddTask"));
 const Meetings = lazy(() => import("@/pages/Meetings"));
 const Achievements = lazy(() => import("@/pages/Achievements"));
+const AchievementManagement = lazy(() => import("@/pages/AchievementManagement"));
 
 function PageLoading() {
   return (
@@ -38,6 +39,7 @@ export default function App() {
             }
           />
           <Route path="/achievements" element={<Suspense fallback={<PageLoading />}><Achievements /></Suspense>} />
+          <Route path="/achievements/manage" element={<Suspense fallback={<PageLoading />}><AchievementManagement /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

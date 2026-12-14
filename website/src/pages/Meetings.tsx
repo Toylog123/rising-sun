@@ -1,13 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Users, Download, AlertCircle, GraduationCap, Eye, Search } from "lucide-react";
 import { useMeetingStore, type Meeting } from "@/store/meetings";
-import MeetingEditor from "@/components/MeetingEditor";
 import PageHeader from "@/components/PageHeader";
 import MeetingCard from "@/components/MeetingCard";
-import MeetingPreview from "@/components/MeetingPreview";
-import PdfPreview from "@/components/PdfPreview";
-import ImageLightbox from "@/components/ImageLightbox";
 import { downloadText, timestamp, meetingsToMarkdown } from "@/lib/download";
 import { type MeetingAttachment } from "@/lib/uploads";
 import {
@@ -19,6 +15,15 @@ import {
 } from "@/lib/meetingCard";
 
 
+
+const MeetingEditor = lazy(() => import("@/components/MeetingEditor"));
+const MeetingPreview = lazy(() => import("@/components/MeetingPreview"));
+const PdfPreview = lazy(() => import("@/components/PdfPreview"));
+const ImageLightbox = lazy(() => import("@/components/ImageLightbox"));
+
+function PanelLoading() {
+  return <p role="status" className="pointer-events-none fixed bottom-6 left-1/2 z-[99] -translate-x-1/2 rounded-full border border-line bg-paper px-4 py-2 text-sm text-muted shadow">正在加载…</p>;
+}
 
 export default function Meetings() {
   const meetings = useMeetingStore((s) => s.meetings);
@@ -268,29 +273,43 @@ export default function Meetings() {
         </div>
       )}
 
-      <MeetingEditor
-        open={editorOpen}
-        initial={editing}
-        onClose={() => setEditorOpen(false)}
-      />
+      {editorOpen && (
+        <Suspense fallback={<PanelLoading />}>
+          <MeetingEditor
+            open={editorOpen}
+            initial={editing}
+            onClose={() => setEditorOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <MeetingPreview
-        card={openCard ? { meeting: openCard, kind: classifyMeeting(openCard), date: parseMeetingDate(openCard.date) } : null}
-        onClose={() => setOpenCard(null)}
-        onEdit={openEdit}
-        onPreview={setPreview}
-        onOpenImage={(key, index) => setLightbox({ key, index })}
-      />
+      {openCard && (
+        <Suspense fallback={<PanelLoading />}>
+          <MeetingPreview
+            card={openCard ? { meeting: openCard, kind: classifyMeeting(openCard), date: parseMeetingDate(openCard.date) } : null}
+            onClose={() => setOpenCard(null)}
+            onEdit={openEdit}
+            onPreview={setPreview}
+            onOpenImage={(key, index) => setLightbox({ key, index })}
+          />
+        </Suspense>
+      )}
 
-      <PdfPreview attachment={preview} onClose={() => setPreview(null)} />
+      {preview && (
+        <Suspense fallback={<PanelLoading />}>
+          <PdfPreview attachment={preview} onClose={() => setPreview(null)} />
+        </Suspense>
+      )}
 
       {lightbox && (
+        <Suspense fallback={<PanelLoading />}>
         <ImageLightbox
           images={meetings.find((m) => m.id === lightbox.key)?.images ?? []}
           index={lightbox.index}
           onIndexChange={(next) => setLightbox(next === null ? null : { ...lightbox, index: next })}
           title={meetings.find((m) => m.id === lightbox.key)?.topic}
         />
+        </Suspense>
       )}
     </div>
   );
