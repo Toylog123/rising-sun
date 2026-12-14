@@ -27,7 +27,7 @@ function Viewer({ item, close }: { item: ArchiveEntry; close: () => void }) {
         <div><h3 className="font-semibold">{item.pdf ? "摘要" : "获奖简介"}</h3><p className="mt-1 text-sm leading-relaxed text-muted">{item.description}</p></div>
         {item.pdf && (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">论文 PDF</h3><a download={item.pdf.startsWith("/") ? true : undefined} href={item.pdf} target={item.pdf.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer" className="btn-primary"><ArrowDownToLine size={15} aria-hidden="true" /> {item.pdf.startsWith("/") ? "下载论文 PDF" : "打开论文 PDF"}</a></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">论文 PDF</h3><a download={item.pdf.startsWith("/") ? (item.pdfFilename ?? true) : undefined} href={item.pdf} target={item.pdf.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer" className="btn-primary"><ArrowDownToLine size={15} aria-hidden="true" /> {item.pdf.startsWith("/") ? "下载论文 PDF" : "打开论文 PDF"}</a></div>
             <iframe title={item.title + " PDF"} src={item.pdf} className="block h-[37dvh] min-h-40 w-full rounded-xl border border-line bg-wash sm:h-96" />
             <a href={item.pdf} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 text-sm text-accent-deep underline"><FileText size={14} aria-hidden="true" />在新标签页打开 PDF</a>
           </>
