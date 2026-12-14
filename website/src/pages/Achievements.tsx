@@ -10,6 +10,10 @@ import {
 import AchievementEditor from "@/components/AchievementEditor";
 import DegreeBoard from "@/components/DegreeBoard";
 import PageHeader from "@/components/PageHeader";
+import AchievementOverview from "@/components/AchievementOverview";
+import { achievementTotals } from "@/data/achievementTotals";
+import PublicOutputMaterials from "@/components/PublicOutputMaterials";
+import { publicOutputMaterials } from "@/data/publicOutputMaterials";
 import { useTaskStore } from "@/store/tasks";
 import { levelLabel } from "@/data/degreeAwards";
 
@@ -307,7 +311,7 @@ export default function Achievements() {
       <section className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
         <PageHeader
           title="课题组成果"
-          description={`论文 · 专利 · 比赛获奖 · 共 ${total} 项`}
+          description={`论文 · 专利 · 比赛获奖 · 台账记录 ${total} 项`}
           actions={
             <>
               <button onClick={() => pull()} className="btn-secondary !px-3 !py-2">
@@ -320,6 +324,8 @@ export default function Achievements() {
             </>
           }
         />
+        <AchievementOverview totals={achievementTotals} />
+        <PublicOutputMaterials items={publicOutputMaterials} />
         <div hidden={!counts.length && !students.length} className="surface mb-8 px-3 py-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <nav hidden={!counts.length && !rangeStudent} aria-label="学位概览与成果表导航" className="flex-wrap items-center gap-1.5 [&:not([hidden])]:flex">
