@@ -4,9 +4,9 @@
 //        栏目紧贴品牌右侧，当前页用页眉下缘的赤陶细线标记，不再用漂浮小岛。
 import SiteLogo from "@/components/SiteLogo";
 import { groupIdentity } from "@/data/groupIdentity";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
+import { Menu, X, ChevronDown, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
 import { useTaskStore } from "@/store/tasks";
 import { timeAgo } from "@/lib/github";
 import TokenSetup from "./TokenSetup";
@@ -37,12 +37,15 @@ function ClearCacheButton() {
   );
 }
 
-const navLinks = [
+const publicLinks = [
   { to: "/", label: "首页" },
+  { to: "/achievements", label: "成果" },
+];
+
+const workspaceLinks = [
   { to: "/tasks", label: "任务" },
   { to: "/meetings", label: "组会" },
-  { to: "/achievements", label: "成果" },
-  { to: "/degree-requirements", label: "学位要求" },
+  { to: "/degree-requirements", label: "培养与投稿" },
 ];
 
 function CommitButton() {
@@ -182,7 +185,7 @@ export default function Navbar() {
           {/* 栏目导航：紧贴品牌区右侧，用页眉下缘的赤陶细线标出当前页，
               不做漂浮小岛，滚动时视线沿一条水平带移动 */}
           <div className="ml-6 hidden h-full items-stretch lg:flex lg:ml-8">
-            {navLinks.map((link) => {
+            {publicLinks.map((link) => {
               const isActive = location.pathname === link.to;
               return (
                 <Link
@@ -199,6 +202,38 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            <details
+              key={location.pathname}
+              className="group/workspace relative"
+              onKeyDown={(event) => {
+                if (event.key !== "Escape" || !event.currentTarget.open) return;
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }}
+            >
+              <summary className={`relative flex h-full cursor-pointer list-none items-center gap-1.5 px-3.5 text-sm [&::-webkit-details-marker]:hidden ${
+                workspaceLinks.some((link) => location.pathname === link.to)
+                  ? "font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-accent"
+                  : "text-muted hover:text-ink"
+              }`}>
+                组内工作台
+                <ChevronDown size={14} aria-hidden="true" className="transition-transform group-open/workspace:rotate-180" />
+              </summary>
+              <div className="absolute left-0 top-full mt-2 min-w-40 rounded-control border border-line bg-paper p-1.5 shadow-lg">
+                {workspaceLinks.map((link) => {
+                  const active = location.pathname === link.to;
+                  return (
+                    <Link key={link.to} to={link.to} aria-current={active ? "page" : undefined}
+                      onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+                      className={`block rounded-control px-3 py-2 text-sm ${
+                        active ? "bg-accent-wash font-semibold text-accent-deep" : "text-ink hover:bg-wash"
+                      }`}>
+                      {link.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </details>
           </div>
 
           {/* 右：工具区，只留图标与一条细线，不与导航争视觉 */}
@@ -233,22 +268,26 @@ export default function Navbar() {
           {mobileOpen && (
             <div id="mobile-nav" className="animate-rise max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-paper px-4 pb-6 pt-2 sm:px-6 lg:hidden">
               <div className="space-y-1">
-                {navLinks.map((link) => {
+                {[...publicLinks, ...workspaceLinks].map((link) => {
                   const isActive = location.pathname === link.to;
                   return (
-                    <Link
-                      key={link.to}
-                      to={link.to}
-                      onClick={() => setMobileOpen(false)}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`flex min-h-12 items-center border-l-2 px-4 py-2.5 text-[15px] leading-6 transition-colors ${
-                        isActive
-                          ? "border-accent bg-accent-wash font-semibold text-accent-deep"
-                          : "border-transparent text-ink hover:bg-wash"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
+                    <Fragment key={link.to}>
+                      {link.to === workspaceLinks[0].to && (
+                        <p className="mt-3 border-t border-line px-4 pt-3 text-xs font-semibold text-muted">组内工作台</p>
+                      )}
+                      <Link
+                        to={link.to}
+                        onClick={() => setMobileOpen(false)}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`flex min-h-12 items-center border-l-2 px-4 py-2.5 text-[15px] leading-6 transition-colors ${
+                          isActive
+                            ? "border-accent bg-accent-wash font-semibold text-accent-deep"
+                            : "border-transparent text-ink hover:bg-wash"
+                        }`}
+                      >
+                        {link.label}
+                      </Link>
+                    </Fragment>
                   );
                 })}
               </div>
