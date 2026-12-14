@@ -64,7 +64,12 @@ function MaterialCard({ output }: { output: PublicOutput }) {
           )}
         </details>
       ) : (
-        <p className="mt-3 text-xs leading-relaxed text-muted">{stateLabel[material.status]}</p>
+        <details className="group mt-3">
+          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 rounded-sm text-sm font-semibold text-accent-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+            查看材料状态 <ChevronDown size={14} aria-hidden="true" className="group-open:rotate-180" />
+          </summary>
+          <p className="mt-1 rounded-lg bg-wash/70 p-3 text-sm leading-relaxed text-muted">{stateLabel[material.status]}</p>
+        </details>
       )}
     </article>
   );
