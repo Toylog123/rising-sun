@@ -92,10 +92,8 @@ function HeroEditorial() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent-solid via-accent/60 to-transparent" />
       <div className="pointer-events-none absolute -right-40 -top-40 h-[420px] w-[420px] rounded-full bg-accent/[0.09] blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-warning-wash/70 blur-3xl" />
+      <SiteLogo className="pointer-events-none absolute right-3 top-[18%] h-auto w-56 max-w-none select-none opacity-[0.09] saturate-50 sm:right-8 sm:top-8 sm:w-[clamp(20rem,48vw,30rem)] sm:opacity-[0.13] lg:right-12 lg:top-0 lg:w-[clamp(28rem,44vw,36rem)] lg:opacity-[0.16] 2xl:right-20" />
       <div className="relative mx-auto max-w-page px-5 py-12 sm:px-8 sm:py-16 lg:py-[4.5rem]">
-        <div aria-hidden="true" className="pointer-events-none absolute right-10 top-1/2 hidden h-52 w-52 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/60 lg:flex xl:right-20 xl:h-64 xl:w-64">
-          <SiteLogo className="h-auto w-4/5 select-none" />
-        </div>
         <div className="lg:pr-64 xl:pr-80">
         <p className="mb-4 font-mono text-xs tracking-[0.17em] text-accent-deep" lang="en">LCRG / ELECTRONIC DESIGN AUTOMATION</p>
         <div className="rise-in" style={{ animationDelay: "100ms" }}>
