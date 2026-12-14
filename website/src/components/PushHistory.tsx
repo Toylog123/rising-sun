@@ -1,14 +1,15 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import { History, ChevronDown, X, GitCommit } from "lucide-react";
 import { useTaskStore } from "@/store/tasks";
 import { timeAgo } from "@/lib/github";
 
 export default function PushHistory() {
   const history = useTaskStore((s) => s.pushHistory);
-  const lastSyncedAt = useTaskStore((s) => s.lastSyncedAt);
+  const panelId = useId();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -24,31 +25,35 @@ export default function PushHistory() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="lg:relative">
       <button
+        ref={trigger}
         onClick={() => setOpen((v) => !v)}
-        title="推送历史"
-        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs text-muted hover:bg-wash transition-colors"
+        title="查看推送历史"
+        aria-label="查看推送历史"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs text-muted transition-colors hover:bg-wash hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:h-[2.125rem]"
       >
-        <History size={14} className="text-muted" />
-        <span className="hidden lg:inline whitespace-nowrap">
-          {lastSyncedAt ? timeAgo(lastSyncedAt) : "未推送"}
-        </span>
+        <History size={14} aria-hidden="true" className="text-muted" />
+        <span className="whitespace-nowrap">历史</span>
         <ChevronDown
-          size={12}
+          size={12} aria-hidden="true"
           className={`transition-transform duration-200 ${open ? "rotate-180 text-accent" : ""}`}
         />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-1.5 w-96 max-h-[28rem] overflow-y-auto rounded-xl border border-line bg-paper shadow-xl shadow-accent/5">
+        <div id={panelId} className="absolute inset-x-0 top-full z-50 mt-1.5 max-h-[min(28rem,50dvh)] overflow-y-auto rounded-xl border border-line bg-paper shadow-xl shadow-accent/5 lg:left-auto lg:right-0 lg:w-96">
           <div className="sticky top-0 bg-paper border-b border-wash px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <GitCommit size={14} className="text-accent" />
@@ -58,7 +63,8 @@ export default function PushHistory() {
               </span>
             </div>
             <button
-              onClick={() => setOpen(false)}
+              onClick={() => { setOpen(false); trigger.current?.focus(); }}
+              aria-label="关闭推送历史"
               className="text-faint hover:text-ink"
             >
               <X size={14} />

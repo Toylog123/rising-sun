@@ -29,10 +29,11 @@ function ClearCacheButton() {
   return (
     <button
       onClick={handleClick}
-      title="清空本地缓存 + 重新拉取"
-      className="icon-btn h-10 w-10"
+      title="清空本地缓存后重新拉取"
+      aria-label="清空缓存并重新拉取"
+      className="icon-btn h-9 w-9 lg:h-[2.125rem]"
     >
-      <RefreshCw size={15} className={spinning ? "animate-spin" : ""} />
+      <RefreshCw size={15} aria-hidden="true" className={spinning ? "animate-spin" : ""} />
     </button>
   );
 }
@@ -141,12 +142,14 @@ function SyncIndicator() {
   return (
     <button
       onClick={() => pullNow()}
-      title={config.title}
-      className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-xs leading-none text-muted transition-colors hover:bg-wash hover:text-ink"
+      title={`同步状态：${config.title}。点击重新拉取。`}
+      aria-label={`同步，${config.title}。重新拉取数据`}
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-wash/60 px-2.5 text-xs leading-none text-muted transition-colors hover:border-accent-line hover:bg-accent-wash hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${config.color}`} />
-      <Icon size={13} className="shrink-0 text-muted" />
-      <span className="whitespace-nowrap">{config.label}</span>
+      <Icon size={14} aria-hidden="true" className="shrink-0 text-muted" />
+      <span className="whitespace-nowrap font-semibold text-ink">同步</span>
+      <span aria-hidden="true" className={`ml-1 h-1.5 w-1.5 shrink-0 rounded-full ${config.color}`} />
+      <span className="whitespace-nowrap tabular-nums">{config.label}</span>
     </button>
   );
 }
@@ -184,7 +187,7 @@ export default function Navbar() {
 
           {/* 栏目导航：紧贴品牌区右侧，用页眉下缘的赤陶细线标出当前页，
               不做漂浮小岛，滚动时视线沿一条水平带移动 */}
-          <div className="ml-6 hidden h-full items-stretch lg:flex lg:ml-8">
+          <div className="ml-7 hidden h-full items-center gap-1.5 lg:flex xl:ml-9">
             {publicLinks.map((link) => {
               const isActive = location.pathname === link.to;
               return (
@@ -192,10 +195,10 @@ export default function Navbar() {
                   key={link.to}
                   to={link.to}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative flex items-center px-3.5 text-sm leading-5 tracking-[0.01em] transition-colors duration-200 ${
+                  className={`inline-flex h-9 items-center rounded-lg px-3.5 text-sm leading-5 tracking-[0.01em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     isActive
-                      ? "font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-accent"
-                      : "text-muted hover:text-ink"
+                      ? "bg-accent-wash font-semibold text-accent-deep"
+                      : "text-muted hover:bg-wash hover:text-ink"
                   }`}
                 >
                   {link.label}
@@ -211,15 +214,15 @@ export default function Navbar() {
                 event.currentTarget.querySelector("summary")?.focus();
               }}
             >
-              <summary className={`relative flex h-full cursor-pointer list-none items-center gap-1.5 px-3.5 text-sm [&::-webkit-details-marker]:hidden ${
+              <summary className={`inline-flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg px-3.5 text-sm transition-colors group-open/workspace:bg-wash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden ${
                 workspaceLinks.some((link) => location.pathname === link.to)
-                  ? "font-semibold text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-accent"
-                  : "text-muted hover:text-ink"
+                  ? "bg-accent-wash font-semibold text-accent-deep"
+                  : "text-muted hover:bg-wash hover:text-ink"
               }`}>
                 组内工作台
                 <ChevronDown size={14} aria-hidden="true" className="transition-transform group-open/workspace:rotate-180" />
               </summary>
-              <div className="absolute left-0 top-full mt-2 w-60 rounded-card border border-line bg-paper p-2.5 shadow-lg">
+              <div className="absolute left-0 top-full mt-2.5 w-60 rounded-card border border-line bg-paper p-2.5 shadow-lg">
                 <div className="mx-2 mb-1 border-b border-line px-1 pb-2 pt-1 text-xs font-semibold tracking-wide text-muted">常用入口</div>
                 {workspaceLinks.map((link) => {
                   const active = location.pathname === link.to;
@@ -240,21 +243,22 @@ export default function Navbar() {
           </div>
 
           {/* 右：工具区，只留图标与一条细线，不与导航争视觉 */}
-          <div className="ml-auto flex items-center gap-1">
-            <div className="hidden items-center border-r border-line pr-3 lg:flex">
-              <SyncIndicator />
+          <div className="ml-auto flex items-center gap-1 lg:gap-2.5">
+            <div className="hidden items-center lg:flex"><SyncIndicator /></div>
+            <div className="flex items-center gap-0.5 lg:rounded-lg lg:border lg:border-line lg:bg-paper lg:px-0.5">
+              <div className="hidden items-center gap-0.5 lg:flex">
+                <PushHistory />
+                <ClearCacheButton />
+              </div>
+              <button
+                onClick={() => setTokenOpen(true)}
+                title="GitHub 同步设置"
+                aria-label="GitHub 同步设置"
+                className="icon-btn h-10 w-10 lg:h-[2.125rem] lg:w-9"
+              >
+                <Settings size={16} aria-hidden="true" />
+              </button>
             </div>
-            <div className="hidden items-center gap-0.5 lg:flex">
-              <PushHistory />
-              <ClearCacheButton />
-            </div>
-            <button
-              onClick={() => setTokenOpen(true)}
-              title="GitHub 同步设置"
-              className="icon-btn h-10 w-10"
-            >
-              <Settings size={16} />
-            </button>
             <button
               aria-label={mobileOpen ? "关闭菜单" : "打开菜单"}
               aria-expanded={mobileOpen}
@@ -294,7 +298,7 @@ export default function Navbar() {
                   );
                 })}
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+              <div className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                 <CommitButton />
                 <SyncIndicator />
                 <PushHistory />
