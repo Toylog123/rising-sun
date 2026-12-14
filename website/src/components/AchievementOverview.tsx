@@ -17,6 +17,7 @@ export default function AchievementOverview({ totals }: { totals: AchievementTot
     <section aria-labelledby="achievement-overview" className="mb-8 rounded-2xl border border-line bg-wash/60 px-4 py-5 sm:px-6">
       <p className="mb-1 font-mono text-[11px] tracking-[0.15em] text-accent-deep" lang="en">AT A GLANCE</p>
       <h2 id="achievement-overview" className="font-serif text-2xl font-bold text-ink">成果总览</h2>
+      <p className="mt-1 text-xs leading-relaxed text-muted">自 2025 年 10 月起已核验的公开收录，并非课题组全部成果。</p>
       <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {metrics.map(({ key, title, unit, description, icon: Icon }) => {
           const count = totals[key];
