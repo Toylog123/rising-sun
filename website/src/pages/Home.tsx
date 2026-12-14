@@ -1,13 +1,10 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
-  Users, TrendingUp, FlaskConical, Cpu, Sparkles, BookOpen,
-  AlertCircle, RefreshCw, CloudOff, Calendar, ArrowRight,
+  FlaskConical, Cpu, Sparkles, Calendar, ArrowRight,
 } from "lucide-react";
-import { useTaskStore, latestUpdate } from "@/store/tasks";
+import { useTaskStore } from "@/store/tasks";
 import { useAppearance } from "@/store/appearance";
-import { timeAgo } from "@/lib/github";
-import StatusBadge from "@/components/StatusBadge";
 import SiteLogo from "@/components/SiteLogo";
 import { groupIdentity } from "@/data/groupIdentity";
 import MembersSection from "@/components/MembersSection";
@@ -50,73 +47,28 @@ const NAME_ORIGIN = (
 
 const HERO_LINKS = (
   <>
-    <a href="#members" className="btn-primary group rounded-full px-6">
-      <Users size={16} />
-      了解团队成员
+    <a href="#research-directions" className="btn-primary group rounded-full px-6">
+      了解研究方向
       <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
     </a>
     <Link to="/meetings" className="btn-secondary rounded-full px-6">
       <Calendar size={16} />
       组会记录
     </Link>
-    <Link to="/tasks" className="btn-secondary rounded-full px-6">
-      <BookOpen size={16} />
-      研究进展
-    </Link>
   </>
 );
 
 export default function Home() {
-  const allTasks = useTaskStore((s) => s.tasks);
-  const tasks = allTasks.filter((t) => !t.archived);
-  const syncStatus = useTaskStore((s) => s.syncStatus);
-  const syncError = useTaskStore((s) => s.syncError);
-  const lastSyncedAt = useTaskStore((s) => s.lastSyncedAt);
-  const ghToken = useTaskStore((s) => s.ghToken);
-  const pull = useTaskStore((s) => s.pull);
   const hero = useAppearance((s) => s.hero);
 
+  // 共享数据供成员区使用；公开首页不展示组内任务进展。
   useEffect(() => {
-    if (syncStatus === "idle") pull();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const state = useTaskStore.getState();
+    if (state.syncStatus === "idle") void state.pull();
   }, []);
-
-  const feed = tasks
-    .map((t) => ({ t, u: latestUpdate(t) }))
-    .filter((x) => x.u)
-    .sort((a, b) => (b.u!.date).localeCompare(a.u!.date))
-    .slice(0, 6);
 
   return (
     <div className="font-sans">
-      {/* 同步状态横幅 */}
-      {syncStatus === "pulling" && (
-        <div className="border-b border-warning-line bg-warning-wash">
-          <div className="mx-auto flex max-w-page items-center gap-2 px-5 py-2 text-xs text-warning-ink sm:px-8">
-            <RefreshCw size={13} className="shrink-0 animate-spin" />
-            <span>正在拉取最新任务数据…</span>
-          </div>
-        </div>
-      )}
-      {syncStatus === "error" && (
-        <div className="border-b border-danger-line bg-danger-wash">
-          <div className="mx-auto flex max-w-page items-center gap-2 px-5 py-2 text-xs text-danger-ink sm:px-8">
-            <AlertCircle size={13} className="shrink-0" />
-            <span className="flex-1">同步失败：{syncError}</span>
-            <button onClick={() => pull()} className="font-medium underline hover:no-underline">重试</button>
-          </div>
-        </div>
-      )}
-      {!ghToken && syncStatus === "ready" && (
-        <div className="border-b border-line bg-paper">
-          <div className="mx-auto flex max-w-page items-center gap-2 px-5 py-2 text-xs text-muted sm:px-8">
-            <CloudOff size={13} className="shrink-0" />
-            <span className="flex-1">未配置 PAT，目前为只读浏览 · 数据 {timeAgo(lastSyncedAt)} 拉取</span>
-            <Link to="/tasks" className="font-medium text-accent hover:underline">前往设置 →</Link>
-          </div>
-        </div>
-      )}
-
       {hero === "split" ? <HeroSplit /> : <HeroEditorial />}
 
       <DirectionsSection />
@@ -124,59 +76,6 @@ export default function Home() {
       {/* ================= 成员（整合原成员页完整内容） ================= */}
       <MembersSection />
 
-      {/* ================= 最近进展：日期轴行 ================= */}
-      <section className="border-t border-line bg-paper">
-        <div className="mx-auto max-w-page px-5 py-14 sm:px-8 sm:py-16">
-          <div className="mb-8 flex items-center gap-3 border-b border-ink/80 pb-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-control bg-gradient-to-br from-accent-solid to-accent-solid-deep text-white shadow-brand shadow-hairline ring-1 ring-inset ring-white/15">
-              <TrendingUp size={17} />
-            </div>
-            <h2 className="section-mark font-serif text-2xl font-bold tracking-heading text-ink sm:text-3xl">最近进展</h2>
-          </div>
-
-          {feed.length === 0 ? (
-            <p className="border-y border-line py-10 text-center text-sm text-faint">暂无进展记录</p>
-          ) : (
-            <div>
-              {feed.map(({ t, u }, index) => {
-                const isLast = index === feed.length - 1;
-                return (
-                  <article
-                    key={t.id}
-                    className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 gap-y-2 sm:grid-cols-[92px_20px_minmax(0,1fr)] sm:gap-x-5 sm:gap-y-0"
-                  >
-                    <time dateTime={u!.date} className="col-start-2 row-start-1 font-mono text-xs leading-5 text-faint sm:col-start-1 sm:pt-1 sm:text-right">
-                      {u!.date}
-                    </time>
-
-                    <div aria-hidden="true" className="relative col-start-1 row-span-2 row-start-1 sm:col-start-2">
-                      <span
-                        className={`absolute bottom-0 left-1/2 top-2 w-px -translate-x-1/2 bg-line ${isLast ? "hidden" : ""}`}
-                      />
-                      <span className="absolute left-1/2 top-1.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-accent-solid bg-paper" />
-                    </div>
-
-                    <div
-                      className={`col-start-2 row-start-2 min-w-0 sm:col-start-3 sm:row-start-1 ${isLast ? "pb-0" : "pb-7"}`}
-                    >
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <span className="text-sm font-semibold text-ink">
-                          {t.assignees.length === 1 ? t.assignees[0] : `${t.assignees.slice(0, 2).join("、")}${t.assignees.length > 2 ? " 等" : ""}`}
-                        </span>
-                        <StatusBadge status={u!.status} />
-                      </div>
-                      <p className="mt-2 max-w-prose text-sm leading-relaxed text-body-strong">{t.title}</p>
-                      {u!.note && (
-                        <p className="mt-1 text-xs leading-relaxed text-faint">（{u!.note}）</p>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
     </div>
   );
 }
@@ -193,8 +92,12 @@ function HeroEditorial() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent-solid via-accent/60 to-transparent" />
       <div className="pointer-events-none absolute -right-40 -top-40 h-[420px] w-[420px] rounded-full bg-accent/[0.09] blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-warning-wash/70 blur-3xl" />
-      <SiteLogo className="pointer-events-none absolute right-3 top-[18%] h-auto w-56 max-w-none select-none opacity-[0.09] saturate-50 sm:right-8 sm:top-8 sm:w-[clamp(20rem,48vw,30rem)] sm:opacity-[0.13] lg:right-12 lg:top-0 lg:w-[clamp(28rem,44vw,36rem)] lg:opacity-[0.16] 2xl:right-20" />
-      <div className="relative mx-auto max-w-page px-5 py-20 sm:px-8 sm:py-28">
+      <div className="relative mx-auto max-w-page px-5 py-12 sm:px-8 sm:py-16 lg:py-[4.5rem]">
+        <div aria-hidden="true" className="pointer-events-none absolute right-10 top-1/2 hidden h-52 w-52 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/60 lg:flex xl:right-20 xl:h-64 xl:w-64">
+          <SiteLogo className="h-auto w-4/5 select-none" />
+        </div>
+        <div className="lg:pr-64 xl:pr-80">
+        <p className="mb-4 font-mono text-xs tracking-[0.17em] text-accent-deep" lang="en">LCRG / ELECTRONIC DESIGN AUTOMATION</p>
         <div className="rise-in" style={{ animationDelay: "100ms" }}>
           <h1 className="font-serif text-[clamp(1.875rem,6vw,3.5rem)] font-black leading-[1.2] tracking-heading text-ink">
             {groupIdentity.fullName}
@@ -208,7 +111,7 @@ function HeroEditorial() {
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-solid" />
           <span className="h-px w-16 bg-gradient-to-l from-transparent to-accent/60" />
         </div>
-        <div className="rise-in mt-8 sm:mt-14" style={{ animationDelay: "190ms" }}>
+        <div className="rise-in mt-6 sm:mt-8" style={{ animationDelay: "190ms" }}>
           <p className="font-serif text-[clamp(1.5rem,2.8vw,2rem)] font-semibold text-ink">{groupIdentity.motto}</p>
           <p className="mt-2 text-[clamp(1.0625rem,1.8vw,1.375rem)] text-muted" lang="en">
             {groupIdentity.englishMotto}
@@ -225,6 +128,7 @@ function HeroEditorial() {
         </details>
         <div className="rise-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: "300ms" }}>
           {HERO_LINKS}
+        </div>
         </div>
       </div>
     </section>
@@ -286,17 +190,18 @@ function DirectionsSection() {
   const variant = useAppearance((s) => s.directions);
 
   const heading = (
-    <div className="mb-12 grid gap-4 border-b border-ink/80 pb-6 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] md:items-end md:gap-10">
-      <h2 className="section-mark font-serif text-3xl font-bold tracking-heading text-ink sm:text-4xl">我们在做什么</h2>
-      <p className="text-sm leading-relaxed text-muted md:pb-1">
-        从算法到工具，从理论到工程 —— 我们围绕芯片设计自动化的关键难题展开研究。
-      </p>
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-t-2 border-ink/80 pt-6 sm:mb-9">
+      <div>
+        <p className="mb-2 font-mono text-xs tracking-[0.17em] text-accent-deep" lang="en">RESEARCH AREAS</p>
+        <h2 className="font-serif text-3xl font-bold tracking-heading text-ink sm:text-4xl">研究方向</h2>
+      </div>
+      <a href="#members" className="link-action">团队成员 <ArrowRight size={14} /></a>
     </div>
   );
 
   if (variant === "cards") {
     return (
-      <section className="border-b border-line bg-paper">
+      <section id="research-directions" className="scroll-mt-24 border-b border-line bg-paper">
         <div className="mx-auto max-w-page px-5 py-16 sm:px-8 sm:py-20">
           {heading}
           <div className="grid gap-5 md:grid-cols-3">
@@ -322,7 +227,7 @@ function DirectionsSection() {
 
   if (variant === "numbered") {
     return (
-      <section className="border-b border-line bg-paper">
+      <section id="research-directions" className="scroll-mt-24 border-b border-line bg-paper">
         <div className="mx-auto max-w-page px-5 py-16 sm:px-8 sm:py-20">
           {heading}
           <ol className="divide-y divide-line border-y border-line">
@@ -345,43 +250,20 @@ function DirectionsSection() {
     );
   }
 
-  // variant === "journal"（现状）
   return (
-    <section className="border-b border-line bg-paper">
-      <div className="mx-auto max-w-page px-5 py-16 sm:px-8 sm:py-20">
+    <section id="research-directions" className="scroll-mt-24 border-b border-line bg-paper">
+      <div className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
         {heading}
-        <div className="grid gap-10 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] md:gap-x-0 md:gap-y-8">
-          <article className="flex h-full flex-col border-t-2 border-ink pt-6 md:col-start-1 md:row-span-2 md:border-r md:border-r-line md:pb-8 md:pr-10">
-            <div className="flex h-11 w-11 items-center justify-center rounded-control bg-accent-wash text-accent ring-1 ring-inset ring-accent/15">
-              <Cpu size={20} />
-            </div>
-            <h3 className="mt-6 font-serif text-3xl font-bold leading-snug tracking-heading text-ink sm:text-4xl">
-              {DIRECTIONS[0].title}
-            </h3>
-            <p className="mt-5 max-w-[44ch] text-base leading-[1.95] text-body-strong">
-              {DIRECTIONS[0].desc}
-            </p>
-          </article>
-
-          {DIRECTIONS.slice(1).map((d, i) => {
-            const Icon = d.icon;
-            return (
-              <article
-                key={d.title}
-                className={`flex flex-col border-t border-line pt-5 md:col-start-2 md:pl-10 ${i === 0 ? "md:row-start-1" : "md:row-start-2"}`}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-accent-wash text-accent ring-1 ring-inset ring-accent/15">
-                    <Icon size={17} />
-                  </div>
-                  <h3 className="min-w-0 font-serif text-xl font-bold leading-snug text-ink">
-                    {d.title}
-                  </h3>
-                </div>
-                <p className="mt-3 text-sm leading-[1.9] text-body-strong">{d.desc}</p>
-              </article>
-            );
-          })}
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+          {DIRECTIONS.map(({ icon: Icon, title, desc }, i) => (
+            <article key={title} className={i === 0 ? "surface p-6 md:row-span-2 sm:p-8" : "rounded-card border border-line bg-wash p-5 sm:p-6"}>
+              <div className="mb-3 flex items-center gap-2 font-mono text-xs tracking-widest text-accent-deep">
+                {String(i + 1).padStart(2, "0")} <Icon size={16} aria-hidden="true" />
+              </div>
+              <h3 className={i === 0 ? "font-serif text-2xl font-bold text-ink sm:text-3xl" : "font-serif text-xl font-bold text-ink"}>{title}</h3>
+              <p className="mt-3 max-w-prose text-sm leading-relaxed text-body-strong">{desc}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>

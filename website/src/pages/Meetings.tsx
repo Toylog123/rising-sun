@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Users, Download, AlertCircle, GraduationCap } from "lucide-react";
+import { Plus, Users, Download, AlertCircle, GraduationCap, Eye, Search } from "lucide-react";
 import { useMeetingStore, type Meeting } from "@/store/meetings";
 import MeetingEditor from "@/components/MeetingEditor";
 import PageHeader from "@/components/PageHeader";
@@ -14,6 +14,8 @@ import {
   classifyMeeting,
   groupByMonth,
   parseMeetingDate,
+  MEETING_KIND_STYLES,
+  type MeetingKind,
 } from "@/lib/meetingCard";
 
 
@@ -29,6 +31,8 @@ export default function Meetings() {
   const [preview, setPreview] = useState<MeetingAttachment | null>(null);
   const [lightbox, setLightbox] = useState<{ key: string; index: number } | null>(null);
   const [speakerFilter, setSpeakerFilter] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [kindFilter, setKindFilter] = useState<MeetingKind | "">("");
   const [openCard, setOpenCard] = useState<Meeting | null>(null);
 
   // Esc 只关最上面那层：灯箱 > PDF 预览 > 组会预览
@@ -65,7 +69,17 @@ export default function Meetings() {
     return Array.from(map.entries()).sort((a, b) => b[1].count - a[1].count);
   }, [sorted]);
 
-  const visible = speakerFilter ? sorted.filter((m) => m.speaker === speakerFilter) : sorted;
+  const query = search.trim().toLocaleLowerCase();
+  const isFiltered = Boolean(speakerFilter || kindFilter || query);
+  const featured = !isFiltered ? sorted[0] : undefined;
+  const visible = useMemo(
+    () => sorted.filter((m) =>
+      (!speakerFilter || m.speaker === speakerFilter) &&
+      (!kindFilter || classifyMeeting(m) === kindFilter) &&
+      (!query || [m.topic, m.speaker].some((value) => value.toLocaleLowerCase().includes(query)))
+    ),
+    [sorted, speakerFilter, kindFilter, query]
+  );
 
   // 按月分组 + 预计算每张卡片的分类/日期，避免渲染期重复推断
   const monthGroups = useMemo(
@@ -147,6 +161,47 @@ export default function Meetings() {
         </div>
       )}
 
+      {featured && (
+        <section aria-labelledby="latest-meeting-heading"
+          className="mb-9 flex flex-col items-start justify-between gap-4 rounded-card border border-line border-l-4 border-l-accent-solid bg-paper px-5 py-6 sm:flex-row sm:items-end sm:px-7">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-accent-deep">
+              <span>最新一期</span>
+              <time dateTime={featured.date} className="font-mono">{featured.date}</time>
+            </div>
+            <h2 id="latest-meeting-heading" className="mt-3 break-words font-serif text-xl font-bold text-ink sm:text-2xl">{featured.topic}</h2>
+            <p className="mt-2 text-sm text-muted">
+              {MEETING_KIND_STYLES[classifyMeeting(featured)].label} · 主讲 {featured.speaker}
+              {!!featured.attachments?.length && <> · {featured.attachments.length} 份材料</>}
+              {!!featured.images?.length && <> · {featured.images.length} 张图</>}
+            </p>
+          </div>
+          <button type="button" onClick={() => setOpenCard(featured)} aria-haspopup="dialog" className="btn-primary shrink-0 rounded-full">
+            <Eye size={16} aria-hidden="true" />{featured.attachments?.length || featured.images?.length ? "预览材料" : "预览纪要"}
+          </button>
+        </section>
+      )}
+
+      {sorted.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-serif text-xl font-bold text-ink sm:text-2xl">历次组会</h2>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <label className="relative min-w-0 flex-1 sm:w-60">
+              <span className="sr-only">搜索标题或主讲人</span>
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
+                placeholder="搜索标题或主讲人"
+                className="w-full rounded-control border border-line bg-paper py-2 pl-9 pr-3 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" />
+            </label>
+            <select aria-label="组会类型" value={kindFilter} onChange={(e) => setKindFilter(e.target.value as MeetingKind | "")}
+              className="rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+              <option value="">全部类型</option>
+              {Object.entries(MEETING_KIND_STYLES).map(([id, style]) => <option key={id} value={id}>{style.label}</option>)}
+            </select>
+          </div>
+        </div>
+      )}
+
       {/* 按主讲人筛选：一眼看清谁汇报过几次、传了几份材料 */}
       {speakerStats.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-1.5 rounded-card border border-line bg-paper px-3 py-2.5">
@@ -179,12 +234,13 @@ export default function Meetings() {
         <div className="surface px-6 py-16 text-center">
           <Users size={32} className="mx-auto text-faint" />
           <p className="mt-3 text-sm text-muted">
-            {speakerFilter ? `「${speakerFilter}」还没有组会记录` : "还没有组会记录"}
+            {isFiltered ? "没有符合当前筛选的组会记录" : "还没有组会记录"}
           </p>
-          <button onClick={openAdd} className="btn-primary mt-4">
-            <Plus size={15} />
-            添加第一期组会
-          </button>
+          {isFiltered ? (
+            <button type="button" className="btn-secondary mt-4" onClick={() => { setSearch(""); setKindFilter(""); setSpeakerFilter(null); }}>清除筛选</button>
+          ) : (
+            <button type="button" onClick={openAdd} className="btn-primary mt-4"><Plus size={15} />添加第一期组会</button>
+          )}
         </div>
       ) : (
         <div className="space-y-10">
@@ -193,9 +249,9 @@ export default function Meetings() {
               {/* 月份分组标题 */}
               <header className="mb-3 flex items-baseline gap-3">
                 <div className="flex items-baseline gap-3 lg:block">
-                  <h2 className="font-serif text-lg font-bold whitespace-nowrap text-ink lg:text-xl">
+                  <h3 className="font-serif text-lg font-bold whitespace-nowrap text-ink lg:text-xl">
                     {group.label}
-                  </h2>
+                  </h3>
                   <span className="card-meta whitespace-nowrap lg:mt-2 lg:block">
                     共 {group.items.length} 场
                   </span>
