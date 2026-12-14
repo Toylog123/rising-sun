@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
-  FlaskConical, Cpu, Sparkles, Calendar, ArrowRight,
+  FlaskConical, Cpu, Sparkles, ShieldCheck, Layers3, Calendar, ArrowRight,
 } from "lucide-react";
 import { useTaskStore } from "@/store/tasks";
 import { useAppearance } from "@/store/appearance";
@@ -12,18 +12,28 @@ import MembersSection from "@/components/MembersSection";
 const DIRECTIONS = [
   {
     icon: Cpu,
-    title: "芯片设计自动化",
-    desc: "聚焦物理设计、布局布线、时序分析等关键环节，用算法和机器学习替代传统人工迭代，缩短设计周期、提升芯片性能与良率。",
-  },
-  {
-    icon: Sparkles,
-    title: "AI for EDA",
-    desc: "将大模型、强化学习、图神经网络等前沿 AI 技术应用于 EDA 工具链，探索智能布图、跨层优化、可解释性分析等新范式。",
+    title: "芯片物理设计",
+    desc: "研究布局与布线方法，关注时序、拥塞和面积之间的权衡。",
   },
   {
     icon: FlaskConical,
     title: "工程变更优化（ECO）",
-    desc: "面向设计后期的工程变更场景，研究高效、低代价的 ECO 求解方法，自动化修复时序、功耗、拥塞违例，加速流片进程。",
+    desc: "研究设计后期的时序修复与局部网表优化，在保持功能一致的前提下控制修改范围。",
+  },
+  {
+    icon: Sparkles,
+    title: "AI for EDA",
+    desc: "探索机器学习在芯片布局与设计空间搜索中的应用，关注训练数据构建、跨设计迁移及评估方法。",
+  },
+  {
+    icon: ShieldCheck,
+    title: "硬件可靠性与验证",
+    desc: "关注单粒子翻转等软错误，研究故障注入、故障定位和电路加固方法。",
+  },
+  {
+    icon: Layers3,
+    title: "三维集成设计调研",
+    desc: "跟踪三维集成电路的布局规划、垂直互连和时序分析方法。",
   },
 ];
 
@@ -33,16 +43,12 @@ const INTRO = (
     <strong className="font-semibold text-ink decoration-accent/40 underline-offset-4 hover:underline">
       芯片设计自动化（EDA）
     </strong>
-    方向。围绕物理设计、布局布线、工程变更优化（ECO）等关键环节，结合机器学习与运筹优化方法，
-    探索更智能、更高效的 EDA 算法与工具。
+    方向，研究布局布线、工程变更优化与硬件可靠性，并探索机器学习在芯片设计中的应用。
   </>
 );
 
 const NAME_ORIGIN = (
-  <>
-    <p>“曜”象征太阳、光明与智慧，呼应老师姓名中的“阳”。“芯”代表集成电路科研方向。</p>
-    <p>LumiCore 由 Lumi（光芒）与 Core（核心）组合而成，首字母 LC 又与老师姓名及课题组标志相呼应。</p>
-  </>
+  <p>“曜”取光亮之意，“芯”指集成电路；LumiCore 由 Lumi（光）与 Core（核心）组成。</p>
 );
 
 const HERO_LINKS = (
