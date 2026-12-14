@@ -6,7 +6,7 @@ import SiteLogo from "@/components/SiteLogo";
 import { groupIdentity } from "@/data/groupIdentity";
 import { Fragment, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, ChevronDown, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
+import { Menu, X, ChevronDown, ListTodo, CalendarDays, GraduationCap, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
 import { useTaskStore } from "@/store/tasks";
 import { timeAgo } from "@/lib/github";
 import TokenSetup from "./TokenSetup";
@@ -43,9 +43,9 @@ const publicLinks = [
 ];
 
 const workspaceLinks = [
-  { to: "/tasks", label: "任务" },
-  { to: "/meetings", label: "组会" },
-  { to: "/degree-requirements", label: "培养与投稿" },
+  { to: "/tasks", label: "任务", note: "科研进度与任务归档", icon: ListTodo },
+  { to: "/meetings", label: "组会", note: "纪要与汇报材料", icon: CalendarDays },
+  { to: "/degree-requirements", label: "培养与投稿", note: "学位要求、日历与刊会等级", icon: GraduationCap },
 ];
 
 function CommitButton() {
@@ -219,16 +219,19 @@ export default function Navbar() {
                 组内工作台
                 <ChevronDown size={14} aria-hidden="true" className="transition-transform group-open/workspace:rotate-180" />
               </summary>
-              <div className="absolute left-0 top-full mt-2 min-w-40 rounded-control border border-line bg-paper p-1.5 shadow-lg">
+              <div className="absolute left-0 top-full mt-2 w-60 rounded-card border border-line bg-paper p-2.5 shadow-lg">
+                <div className="mx-2 mb-1 border-b border-line px-1 pb-2 pt-1 text-xs font-semibold tracking-wide text-muted">常用入口</div>
                 {workspaceLinks.map((link) => {
                   const active = location.pathname === link.to;
+                  const Icon = link.icon;
                   return (
                     <Link key={link.to} to={link.to} aria-current={active ? "page" : undefined}
                       onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
-                      className={`block rounded-control px-3 py-2 text-sm ${
+                      className={`flex min-h-12 items-center gap-3 rounded-control px-2.5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                         active ? "bg-accent-wash font-semibold text-accent-deep" : "text-ink hover:bg-wash"
                       }`}>
-                      {link.label}
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-accent-wash text-accent-deep"><Icon size={16} aria-hidden="true" /></span>
+                      <span><span className="block font-semibold">{link.label}</span><span className="mt-0.5 block text-xs text-muted">{link.note}</span></span>
                     </Link>
                   );
                 })}

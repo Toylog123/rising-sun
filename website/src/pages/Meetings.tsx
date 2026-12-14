@@ -163,13 +163,13 @@ export default function Meetings() {
 
       {featured && (
         <section aria-labelledby="latest-meeting-heading"
-          className="mb-9 flex flex-col items-start justify-between gap-4 rounded-card border border-line border-l-4 border-l-accent-solid bg-paper px-5 py-6 sm:flex-row sm:items-end sm:px-7">
+          className="mb-9 flex flex-col items-start justify-between gap-5 rounded-card border border-line border-l-4 border-l-accent-solid bg-gradient-to-r from-paper via-paper to-accent-wash/45 px-5 py-6 sm:flex-row sm:items-center sm:px-7 sm:py-7">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-accent-deep">
-              <span>最新一期</span>
-              <time dateTime={featured.date} className="font-mono">{featured.date}</time>
+              <span className="rounded-full border border-accent-line bg-accent-wash px-2.5 py-1 text-xs">最新一期</span>
+              <time dateTime={featured.date} className="font-mono text-xs tabular-nums text-muted">{featured.date}</time>
             </div>
-            <h2 id="latest-meeting-heading" className="mt-3 break-words font-serif text-xl font-bold text-ink sm:text-2xl">{featured.topic}</h2>
+            <h2 id="latest-meeting-heading" className="mt-3 max-w-[34ch] break-words font-serif text-xl font-bold leading-snug text-ink sm:text-[1.65rem]">{featured.topic}</h2>
             <p className="mt-2 text-sm text-muted">
               {MEETING_KIND_STYLES[classifyMeeting(featured)].label} · 主讲 {featured.speaker}
               {!!featured.attachments?.length && <> · {featured.attachments.length} 份材料</>}
@@ -183,8 +183,8 @@ export default function Meetings() {
       )}
 
       {sorted.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif text-xl font-bold text-ink sm:text-2xl">历次组会</h2>
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-4">
+          <div><p className="mb-1 font-mono text-[10px] tracking-[0.16em] text-accent-deep" lang="en">MEETING ARCHIVE</p><h2 className="font-serif text-xl font-bold text-ink sm:text-2xl">历次组会</h2></div>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <label className="relative min-w-0 flex-1 sm:w-60">
               <span className="sr-only">搜索标题或主讲人</span>
@@ -204,7 +204,7 @@ export default function Meetings() {
 
       {/* 按主讲人筛选：一眼看清谁汇报过几次、传了几份材料 */}
       {speakerStats.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center gap-1.5 rounded-card border border-line bg-paper px-3 py-2.5">
+        <div className="mb-6 flex flex-wrap items-center gap-1.5 rounded-control border border-line bg-wash px-3 py-2">
           <span className="mr-1 text-xs font-medium text-muted">按主讲人：</span>
           <button
             type="button"
@@ -247,12 +247,12 @@ export default function Meetings() {
           {monthGroups.map((group) => (
             <section key={group.group}>
               {/* 月份分组标题 */}
-              <header className="mb-3 flex items-baseline gap-3">
-                <div className="flex items-baseline gap-3 lg:block">
+              <header className="mb-3 flex items-baseline gap-3 border-b border-line pb-2.5">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <h3 className="font-serif text-lg font-bold whitespace-nowrap text-ink lg:text-xl">
                     {group.label}
                   </h3>
-                  <span className="card-meta whitespace-nowrap lg:mt-2 lg:block">
+                  <span className="card-meta whitespace-nowrap">
                     共 {group.items.length} 场
                   </span>
                 </div>

@@ -31,7 +31,7 @@ export default function MeetingCard({
   const style = MEETING_KIND_STYLES[kind];
 
   return (
-    <article className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-card border border-line bg-paper px-3 py-2.5 sm:grid-cols-[3.5rem_auto_minmax(0,1fr)_auto_auto_auto] sm:px-4">
+    <article className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-control border border-line bg-paper px-3 py-2.5 transition-colors hover:border-accent-line sm:grid-cols-[3.5rem_auto_minmax(0,1fr)_auto_auto_auto] sm:px-4">
       <span
         className="row-span-2 rounded-tag bg-wash py-1 text-center sm:row-span-1"
         title={`${m.date} ${date.weekday}`}
@@ -41,7 +41,7 @@ export default function MeetingCard({
         </span>
         <span className="card-meta ml-1">{date.month}</span>
       </span>
-      <span className="card-chip hidden w-fit shrink-0 items-center rounded-md border border-line bg-wash px-2 py-0.5 text-muted sm:inline-flex">
+      <span className="card-chip hidden w-fit shrink-0 items-center rounded-full border border-line bg-wash px-2 py-0.5 text-muted sm:inline-flex">
         {style.label}
       </span>
 
@@ -61,7 +61,7 @@ export default function MeetingCard({
         {!!m.images?.length && <> · {m.images.length} 张图</>}
       </span>
       <button type="button" onClick={() => onOpen(m)}
-        className="link-action col-start-3 row-start-1 shrink-0 rounded-control bg-accent-wash px-2 py-1 text-accent-deep sm:col-auto sm:row-auto"
+        className="link-action col-start-3 row-start-1 shrink-0 rounded-control bg-accent-wash px-2.5 py-1.5 font-medium text-accent-deep hover:bg-accent-soft sm:col-auto sm:row-auto"
         aria-haspopup="dialog">
         <Eye size={13} aria-hidden="true" />
         {m.attachments?.length || m.images?.length ? "预览材料" : "预览纪要"}
