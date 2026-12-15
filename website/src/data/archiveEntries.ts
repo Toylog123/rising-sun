@@ -1,10 +1,11 @@
 import seuFirstPage from "@/assets/seu-register-paper-first-page.webp";
 
-// Entries in the group archive; certificate images remain on their original host.
+// Entries in the group archive; certificate images use their published source URLs.
 type Kind = "论文" | "专利" | "获奖";
 export type ArchiveEntry = { id:string; kind:Kind; year:number; title:string; line:string; description:string; keywords?:readonly string[]; firstPagePreview?:string; publicationStatus?:"published"; pdfVersion?:"author-manuscript"; image?:string; pdf?:`https://${string}` | `/${string}`; pdfFilename?:string; officialUrl?:`https://${string}` };
 export const archiveEntries: readonly ArchiveEntry[] = [
   { id:"seu-register-localization-author", kind:"论文", year:2026, title:"Event-Driven Register-Level SEU Fault Localization for Integrated Circuits Using CNN-SE-BiLSTM", line:"谢俊杰、刘胜、刘畅", publicationStatus:"published", pdfVersion:"author-manuscript", description:"芯片发生单粒子翻转后，故障现象可由波形观察，但仅凭波形不易确定是哪个寄存器发生了翻转。论文将故障注入前后的波形差异转换为事件序列，由模型按可能性排列候选寄存器。在跨工作负载测试中，真实故障寄存器排在首位的比例为 80.65%，进入前三位的比例为 97.53%。排序结果可作为波形回放和人工排查的线索。", keywords:["单粒子翻转", "故障注入", "寄存器故障定位"], firstPagePreview:seuFirstPage, pdf:"/rising-sun/materials/papers/seu-register-fault-localization-author.pdf", pdfFilename:"Event-Driven Register-Level SEU Fault Localization for Integrated Circuits Using CNN-SE-BiLSTM.pdf" },
   { id:"award-2026", kind:"获奖", year:2026, title:"集成电路创新创业大赛 · 华中赛区二等奖", line:"第十届集创赛 · 七星微企业命题", description:"第十届全国大学生集成电路创新创业大赛华中赛区二等奖。", officialUrl:"https://univ.ciciec.com/h-nd-1090.html", image:"https://toylog123.github.io/honors/2026_%E9%9B%86%E6%88%90%E7%94%B5%E8%B7%AF%E5%88%9B%E6%96%B0%E5%88%9B%E4%B8%9A%E5%A4%A7%E8%B5%9B_%E5%8D%8E%E4%B8%AD%E8%B5%9B%E5%8C%BA%E4%BA%8C%E7%AD%89%E5%A5%96.jpg" },
+  { id:"cicc-2026-huazhong-third", kind:"获奖", year:2026, title:"集成电路创新创业大赛 · 华中赛区三等奖", line:"第十届集创赛 · 七星微企业命题", description:"周雨时、朱鹏志、刘志杰在刘畅老师指导下，以《基于 RISC-V 的高性能 CPU 设计及 FPGA 验证》参加第十届全国大学生集成电路创新创业大赛，获华中赛区三等奖。", image:"/rising-sun/materials/awards/cicc-2026-huazhong-third.jpg" },
   { id:"award-2025", kind:"获奖", year:2025, title:"EDA 精英挑战赛 · 全国三等奖", line:"中国研究生创“芯”大赛", description:"中国研究生创“芯”大赛·EDA 精英挑战赛全国三等奖。", officialUrl:"https://cpipc.acge.org.cn/cw/contestNews/detail/2c9080158ee9c272018f229208b610a6/2c9080179ac2cc93019addd36604182b?page=0", image:"https://toylog123.github.io/honors/2025_EDA%E7%B2%BE%E8%8B%B1%E6%8C%91%E6%88%98%E8%B5%9B_%E5%85%A8%E5%9B%BD%E4%B8%89%E7%AD%89%E5%A5%96.png" },
 ];
