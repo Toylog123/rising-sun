@@ -63,15 +63,9 @@ export default function Meetings() {
 
   // 所有主讲人 + 各自汇报次数，方便「看谁每次汇报了啥」
   const speakerStats = useMemo(() => {
-    const map = new Map<string, { count: number; files: number; last: string }>();
-    for (const m of sorted) {
-      const cur = map.get(m.speaker) ?? { count: 0, files: 0, last: m.date };
-      cur.count += 1;
-      cur.files += m.attachments?.length ?? 0;
-      if (m.date > cur.last) cur.last = m.date;
-      map.set(m.speaker, cur);
-    }
-    return Array.from(map.entries()).sort((a, b) => b[1].count - a[1].count);
+    const map = new Map<string, number>();
+    for (const m of sorted) map.set(m.speaker, (map.get(m.speaker) ?? 0) + 1);
+    return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
   }, [sorted]);
 
   const query = search.trim().toLocaleLowerCase();
@@ -86,10 +80,12 @@ export default function Meetings() {
     [sorted, speakerFilter, kindFilter, query]
   );
 
+  const archive = useMemo(() => featured ? visible.filter((m) => m.id !== featured.id) : visible, [visible, featured]);
+
   // 按月分组 + 预计算每张卡片的分类/日期，避免渲染期重复推断
   const monthGroups = useMemo(
     () =>
-      groupByMonth(visible).map((g) => ({
+      groupByMonth(archive).map((g) => ({
         ...g,
         cards: g.items.map((m) => ({
           meeting: m,
@@ -97,7 +93,7 @@ export default function Meetings() {
           date: parseMeetingDate(m.date),
         })),
       })),
-    [visible]
+    [archive]
   );
 
   const openAdd = () => {
@@ -110,7 +106,7 @@ export default function Meetings() {
   };
 
   return (
-    <div className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
+    <div className="mx-auto max-w-page px-4 py-6 sm:px-8 sm:py-8">
       <PageHeader
         title="组会记录"
         description={`每周组会的简要纪要与汇报材料 · 共 ${meetings.length} 期`}
@@ -152,46 +148,50 @@ export default function Meetings() {
         }
       />
 
-      {/* 同步失败提示：拉不到远端时要说清楚，而不是让页面看起来就是空的 */}
       {syncError && (
-        <div className="mb-5 rounded-xl border border-danger-line bg-danger-wash px-4 py-3 text-sm text-danger-ink flex items-center gap-2 flex-wrap">
-          <AlertCircle size={15} className="shrink-0" />
-          <span className="flex-1">同步失败：{syncError}</span>
-          <button
-            onClick={() => pull()}
-            className="font-medium underline hover:no-underline"
-          >
-            重试
-          </button>
-        </div>
+        meetings.length > 0 ? (
+          <div role="status" className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-control border border-line bg-wash px-3 py-2 text-xs leading-relaxed text-muted" title={syncError}>
+            <AlertCircle size={14} className="shrink-0 text-accent-deep" aria-hidden="true" />
+            <span className="font-semibold text-ink">远端暂未同步</span>
+            <span className="flex-1">正在显示当前可用的记录</span>
+            <button onClick={() => pull()} disabled={syncStatus === "pulling"} className="rounded px-2 py-1 font-semibold text-accent-deep hover:bg-accent-wash disabled:opacity-50">
+              {syncStatus === "pulling" ? "正在重试…" : "重试"}
+            </button>
+          </div>
+        ) : (
+          <div role="alert" className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-danger-line bg-danger-wash px-4 py-3 text-sm text-danger-ink">
+            <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
+            <span className="flex-1">同步失败，暂时没有可显示的组会记录：{syncError}</span>
+            <button onClick={() => pull()} className="font-medium underline hover:no-underline">重试</button>
+          </div>
+        )
       )}
 
       {featured && (
-        <section aria-labelledby="latest-meeting-heading"
-          className="mb-9 flex flex-col items-start justify-between gap-5 rounded-card border border-line border-l-4 border-l-accent-solid bg-gradient-to-r from-paper via-paper to-accent-wash/45 px-5 py-6 sm:flex-row sm:items-center sm:px-7 sm:py-7">
+        <section aria-labelledby="latest-meeting-heading" className="mb-6 grid gap-3 rounded-card border border-accent-line bg-gradient-to-r from-accent-wash/70 via-paper to-paper px-4 py-4 sm:grid-cols-[7.25rem_minmax(0,1fr)_auto] sm:items-center sm:px-5">
+          <div className="flex items-center gap-2 border-accent-line sm:block sm:border-r sm:pr-4">
+            <span className="text-xs font-semibold tracking-wide text-accent-deep">最新一期</span>
+            <time dateTime={featured.date} className="font-mono text-xs tabular-nums text-muted sm:mt-1 sm:block">{featured.date}</time>
+          </div>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-accent-deep">
-              <span className="rounded-full border border-accent-line bg-accent-wash px-2.5 py-1 text-xs">最新一期</span>
-              <time dateTime={featured.date} className="font-mono text-xs tabular-nums text-muted">{featured.date}</time>
-            </div>
-            <h2 id="latest-meeting-heading" className="mt-3 max-w-[34ch] break-words font-serif text-xl font-bold leading-snug text-ink sm:text-[1.65rem]">{featured.topic}</h2>
-            <p className="mt-2 text-sm text-muted">
+            <h2 id="latest-meeting-heading" className="break-words font-serif text-lg font-bold leading-snug text-ink sm:text-[1.3rem]">{featured.topic}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
               {MEETING_KIND_STYLES[classifyMeeting(featured)].label} · 主讲 {featured.speaker}
               {!!featured.attachments?.length && <> · {featured.attachments.length} 份材料</>}
               {!!featured.images?.length && <> · {featured.images.length} 张图</>}
             </p>
           </div>
-          <button type="button" onClick={() => setOpenCard(featured)} aria-haspopup="dialog" className="btn-primary shrink-0 rounded-full">
-            <Eye size={16} aria-hidden="true" />{featured.attachments?.length || featured.images?.length ? "预览材料" : "预览纪要"}
+          <button type="button" onClick={() => setOpenCard(featured)} aria-haspopup="dialog" className="btn-primary w-fit shrink-0 !px-3 !py-2 text-sm">
+            <Eye size={15} aria-hidden="true" />{featured.attachments?.length || featured.images?.length ? "预览材料" : "预览纪要"}
           </button>
         </section>
       )}
 
       {sorted.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-4">
+        <div className="mb-4 space-y-3 border-t border-line pt-4">
           <div><p className="mb-1 font-mono text-[10px] tracking-[0.16em] text-accent-deep" lang="en">MEETING ARCHIVE</p><h2 className="font-serif text-xl font-bold text-ink sm:text-2xl">历次组会</h2></div>
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <label className="relative min-w-0 flex-1 sm:w-60">
+          <div className="grid grid-cols-2 gap-2 rounded-card border border-line bg-wash p-2.5 sm:grid-cols-[minmax(0,1fr)_11rem_11rem_auto] sm:items-center">
+            <label className="relative col-span-2 min-w-0 sm:col-span-1">
               <span className="sr-only">搜索标题或主讲人</span>
               <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
               <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
@@ -199,39 +199,19 @@ export default function Meetings() {
                 className="w-full rounded-control border border-line bg-paper py-2 pl-9 pr-3 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" />
             </label>
             <select aria-label="组会类型" value={kindFilter} onChange={(e) => setKindFilter(e.target.value as MeetingKind | "")}
-              className="rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+              className="min-w-0 rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
               <option value="">全部类型</option>
               {Object.entries(MEETING_KIND_STYLES).map(([id, style]) => <option key={id} value={id}>{style.label}</option>)}
             </select>
+            <select aria-label="主讲人" value={speakerFilter ?? ""} onChange={(e) => setSpeakerFilter(e.target.value || null)}
+                className="min-w-0 rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+              <option value="">全部主讲人</option>
+              {speakerStats.map(([name, count]) => <option value={name} key={name}>{name}（{count}）</option>)}
+            </select>
+            <span aria-live="polite" className={isFiltered ? "col-span-2 px-2 text-xs text-muted sm:col-span-1" : "hidden px-2 text-xs text-muted sm:block"}>
+              {isFiltered ? <>匹配 {visible.length} 期 <button className="ml-2 font-semibold text-accent-deep underline" onClick={() => { setSearch(""); setKindFilter(""); setSpeakerFilter(null); }}>清除</button></> : <>往期 {archive.length} 期</>}
+            </span>
           </div>
-        </div>
-      )}
-
-      {/* 按主讲人筛选：一眼看清谁汇报过几次、传了几份材料 */}
-      {speakerStats.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center gap-1.5 rounded-control border border-line bg-wash px-3 py-2">
-          <span className="mr-1 text-xs font-medium text-muted">按主讲人：</span>
-          <button
-            type="button"
-            onClick={() => setSpeakerFilter(null)}
-            aria-pressed={speakerFilter === null}
-            className={`chip !min-h-8 !px-3 !py-1 !text-xs ${speakerFilter === null ? "chip-active" : "chip-idle"}`}
-          >
-            全部 {sorted.length}
-          </button>
-          {speakerStats.map(([name, st]) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => setSpeakerFilter(speakerFilter === name ? null : name)}
-              aria-pressed={speakerFilter === name}
-              title={`最近一次：${st.last}`}
-              className={`chip !min-h-8 !px-3 !py-1 !text-xs ${speakerFilter === name ? "chip-active" : "chip-idle"}`}
-            >
-              {name} {st.count}
-              {st.files > 0 && <span className="ml-1 opacity-70">· {st.files} 份材料</span>}
-            </button>
-          ))}
         </div>
       )}
 
@@ -247,8 +227,10 @@ export default function Meetings() {
             <button type="button" onClick={openAdd} className="btn-primary mt-4"><Plus size={15} />添加第一期组会</button>
           )}
         </div>
+      ) : archive.length === 0 ? (
+        <p className="rounded-control border border-line bg-paper px-4 py-8 text-center text-sm text-muted">暂无往期记录，最新一期在上方。</p>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-7">
           {monthGroups.map((group) => (
             <section key={group.group}>
               {/* 月份分组标题 */}
