@@ -138,7 +138,7 @@ export default function SubmissionCalendar() {
   return (
     <section aria-labelledby="calendar-heading" className="space-y-6">
       <div className="border-l-2 border-accent pl-4 sm:pl-5">
-        <h2 id="calendar-heading" className="font-serif text-3xl font-semibold text-ink">投稿日历</h2>
+        <h2 id="calendar-heading" className="sr-only">征稿与投稿记录</h2>
         <p className="mt-2 flex max-w-2xl items-start gap-2 text-sm leading-relaxed text-muted">
           <Clock3 aria-hidden="true" size={15} className="mt-0.5 shrink-0" />
           按下一步投稿节点排序。已知时分和时区的节点换算为北京时间。

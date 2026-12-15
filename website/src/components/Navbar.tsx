@@ -6,7 +6,7 @@ import SiteLogo from "@/components/SiteLogo";
 import { groupIdentity } from "@/data/groupIdentity";
 import { Fragment, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, ChevronDown, ListTodo, CalendarDays, GraduationCap, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
+import { Menu, X, ChevronDown, ListTodo, CalendarDays, GraduationCap, Search, CalendarClock, Settings, CloudOff, CloudDownload, CloudUpload, Upload, Loader2, RefreshCw } from "lucide-react";
 import { useTaskStore } from "@/store/tasks";
 import { timeAgo } from "@/lib/github";
 import TokenSetup from "./TokenSetup";
@@ -46,7 +46,9 @@ const publicLinks = [
 const workspaceLinks = [
   { to: "/tasks", label: "任务", note: "科研进度与任务归档", icon: ListTodo },
   { to: "/meetings", label: "组会", note: "纪要与汇报材料", icon: CalendarDays },
-  { to: "/degree-requirements", label: "培养与投稿", note: "学位要求、日历与刊会等级", icon: GraduationCap },
+  { to: "/degree-requirements", label: "学位要求", note: "核对培养方案", icon: GraduationCap },
+  { to: "/submission-calendar", label: "投稿日历", note: "追踪征稿节点", icon: CalendarClock },
+  { to: "/venue-rankings", label: "刊会等级", note: "按刊会检索等级", icon: Search },
 ];
 
 function CommitButton() {

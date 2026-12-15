@@ -7,6 +7,8 @@ import NotFound from "@/pages/NotFound";
 // 选刊手册的数据量很大（CCF 全量 + 中科院分区 3.8 万条），按需加载，
 // 不让它拖慢其它页面的首屏。
 const DegreeRequirements = lazy(() => import("@/pages/DegreeRequirements"));
+const SubmissionCalendarPage = lazy(() => import("@/pages/SubmissionCalendarPage"));
+const VenueRankings = lazy(() => import("@/pages/VenueRankings"));
 const Tasks = lazy(() => import("@/pages/Tasks"));
 const Archive = lazy(() => import("@/pages/Archive"));
 const AddTask = lazy(() => import("@/pages/AddTask"));
@@ -38,6 +40,8 @@ export default function App() {
               </Suspense>
             }
           />
+          <Route path="/submission-calendar" element={<Suspense fallback={<PageLoading />}><SubmissionCalendarPage /></Suspense>} />
+          <Route path="/venue-rankings" element={<Suspense fallback={<PageLoading />}><VenueRankings /></Suspense>} />
           <Route path="/achievements" element={<Suspense fallback={<PageLoading />}><Achievements /></Suspense>} />
           <Route path="/achievements/manage" element={<Suspense fallback={<PageLoading />}><AchievementManagement /></Suspense>} />
           <Route path="*" element={<NotFound />} />

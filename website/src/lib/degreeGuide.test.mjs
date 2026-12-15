@@ -70,3 +70,11 @@ assert.equal(schedule("CHES 2027 · 第 3 期", "2026-12-07T00:00:00+08:00").nex
 assert.equal(schedule("CHES 2027 · 第 4 期", "2026-12-07T00:00:00+08:00").phase, "closed");
 
 console.log("degree guide: all passed");
+
+const union = new Set([...search(ice, "", { grade: "A-2" }), ...search(ice, "", { grade: "A-3" })].map(venueIdentity));
+assert.ok(union.size > 0);
+assert.deepEqual(new Set(search(ice, "", { grades: ["A-2", "A-3"] }).map(venueIdentity)), union);
+assert.deepEqual(new Set(search(ice, "", { grades: ["A-2", "A-3"], kinds: ["会议"] }).map(venueIdentity)),
+  new Set([...search(ice, "", { grade: "A-2", kind: "会议" }), ...search(ice, "", { grade: "A-3", kind: "会议" })].map(venueIdentity)));
+const externalUnion = new Set([...search(ice, "", { classification: "ccf", rank: "A" }), ...search(ice, "", { classification: "cas", rank: "2区" })].map(venueIdentity));
+assert.deepEqual(new Set(search(ice, "", { external: [{ classification: "ccf", rank: "A" }, { classification: "cas", rank: "2区" }] }).map(venueIdentity)), externalUnion);

@@ -20,6 +20,10 @@ interface VenueFilters {
   grade?: GradeId;
   classification?: Classification;
   rank?: string;
+  kinds?: readonly VenueKind[];
+  fields?: readonly FieldTag[];
+  grades?: readonly GradeId[];
+  external?: readonly { classification: Classification; rank?: string }[];
 }
 
 function normalize(value: string): string {
@@ -111,6 +115,13 @@ export function filterVenues(rows: GradedVenue[], filters: VenueFilters): Graded
     if (field && !row.fields.includes(field)) return [];
     if (grade === "" && row.grade) return [];
     if (grade && !row.matches.includes(grade)) return [];
+    if (filters.kinds?.length && !filters.kinds.includes(row.kind)) return [];
+    if (filters.fields?.length && !filters.fields.some((f) => row.fields.includes(f))) return [];
+    if (filters.grades?.length && !filters.grades.some((g) => g ? row.matches.includes(g) : !row.grade)) return [];
+    if (filters.external?.length && !filters.external.some(({ classification, rank }) => {
+      const value = externalRank(row, classification);
+      return Boolean(value && (!rank || value === rank));
+    })) return [];
     if (classification) {
       const value = externalRank(row, classification);
       if (!value || (rank && value !== rank)) return [];

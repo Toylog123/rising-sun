@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { ArrowUpRight, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
-import DegreeProgramSelect from "@/components/DegreeProgramSelect";
+import VenueFilterSelect, { type FilterOption } from "@/components/VenueFilterSelect";
 import { venueGuides } from "@/data/degreeRequirements";
 import { FIELD_TAGS, VENUE_SOURCES, type FieldTag, type VenueKind } from "@/data/venueCatalog";
-import { GRADE_ORDER, type GradeId, type GradedVenue, type ProgramMeta } from "@/data/venueGrades";
+import { GRADE_ORDER, PROGRAMS, type GradeId, type GradedVenue, type ProgramMeta } from "@/data/venueGrades";
 import { CLASSIFICATIONS, filterVenues, referenceVenues, venueIdentity, type Classification } from "@/lib/venueSearch";
 
 const PAGE_SIZE = 20;
@@ -126,7 +126,8 @@ function GradeBasis({ row, program }: { row: GradedVenue; program: ProgramMeta }
   );
 }
 
-function VenueRow({ row, program }: { row: GradedVenue; program: ProgramMeta }) {
+function VenueRow({ row, program, selectedGrades }: { row: GradedVenue; program: ProgramMeta; selectedGrades: GradeId[] }) {
+  const otherSelectedGrades = row.matches.filter((grade) => grade && grade !== row.grade && selectedGrades.includes(grade));
   return (
     <details className="group bg-paper">
       <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_20px] items-start gap-x-3 gap-y-3 px-4 py-4 hover:bg-wash/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-line [&::-webkit-details-marker]:hidden sm:px-5 lg:grid-cols-[minmax(0,1fr)_220px_20px] lg:gap-x-8">
@@ -144,6 +145,7 @@ function VenueRow({ row, program }: { row: GradedVenue; program: ProgramMeta }) 
           <span className={`rounded-tag px-2 py-0.5 font-semibold ${row.grade ? "bg-accent-wash text-accent-deep" : "bg-wash text-muted"}`}>
             {row.grade || "认定待核"}
           </span>
+          {otherSelectedGrades.length > 0 && <span className="text-xs font-medium text-accent-deep">命中 {otherSelectedGrades.join("、")}</span>}
           {row.matches.length > 1 && <span className="text-xs text-muted">另有 {row.matches.length - 1} 条匹配</span>}
         </span>
         <ChevronDown aria-hidden="true" size={18} className="col-start-2 row-start-1 mt-1 justify-self-end text-muted transition-transform group-open:rotate-180 lg:col-start-3" />
@@ -159,32 +161,38 @@ export default function VenueReference({ program, query, onProgram, onQuery }: {
   onProgram: (id: string) => void;
   onQuery: (value: string) => void;
 }) {
-  const [kind, setKind] = useState<VenueKind | "">("");
-  const [grade, setGrade] = useState<GradeId | "all" | "pending">("all");
-  const [field, setField] = useState<FieldTag | "">("");
-  const [classification, setClassification] = useState<Classification | "">("");
-  const [rank, setRank] = useState("");
+  const [kind, setKind] = useState<VenueKind[]>([]);
+  const [grade, setGrade] = useState<GradeId[]>([]);
+  const [field, setField] = useState<FieldTag[]>([]);
+  const [external, setExternal] = useState<string[]>([]);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const rows = useMemo(() => referenceVenues(program.program), [program.program]);
-  const gradeOptions = useMemo(
-    () => GRADE_ORDER.filter((option) => rows.some((row) => row.matches.includes(option))),
-    [rows],
-  );
+  const gradeOptions = useMemo<FilterOption<GradeId>[]>(() => [
+    ...GRADE_ORDER.filter((option) => rows.some((row) => row.matches.includes(option))).map((value) => ({ value, label: value })),
+    { value: "", label: "认定待核" },
+  ], [rows]);
   const results = useMemo(() => filterVenues(rows, {
-    query, kind: kind || undefined, field: field || undefined,
-    grade: grade === "all" ? undefined : grade === "pending" ? "" : grade,
-    classification: classification || undefined, rank,
-  }), [rows, query, kind, field, grade, classification, rank]);
-  const activeFilters = Boolean(kind || field || classification || grade !== "all");
-  const knownWithoutFilters = !results.length && activeFilters && filterVenues(rows, { query }).length > 0;
-
+    query, kinds: kind, fields: field, grades: grade,
+    external: external.map((option) => {
+      const [classification, rank] = option.split(":");
+      return { classification: classification as Classification, rank: rank || undefined };
+    }),
+  }), [rows, query, kind, field, grade, external]);
+  const activeFilters = kind.length + field.length + grade.length + external.length;
+  const knownWithoutFilters = !results.length && activeFilters > 0 && filterVenues(rows, { query }).length > 0;
+  const change = <T,>(update: (value: T[]) => void) => (value: T[]) => { update(value); setLimit(PAGE_SIZE); };
+  const externalOptions = (Object.keys(CLASSIFICATIONS) as Classification[]).flatMap((classification) => {
+    const { label, ranks } = CLASSIFICATIONS[classification];
+    return [{ value: classification, label: label + "（全部等级）", group: label },
+      ...ranks.map((rank) => ({ value: classification + ":" + rank, label: label + " " + rank, group: label }))];
+  });
   const reset = () => {
-    setKind(""); setField(""); setGrade("all"); setClassification(""); setRank(""); setLimit(PAGE_SIZE);
+    setKind([]); setField([]); setGrade([]); setExternal([]); setLimit(PAGE_SIZE);
   };
 
   return (
     <section aria-labelledby="venue-heading" className="space-y-6">
-      <h2 id="venue-heading" className="font-serif text-3xl font-semibold tracking-tight text-ink">刊会等级</h2>
+      <h2 id="venue-heading" className="sr-only">刊会等级查询</h2>
       <div className="overflow-hidden rounded-card border border-line border-t-4 border-t-accent bg-paper">
         <div className="border-b border-line bg-accent-wash/35 px-4 py-5 sm:px-6 sm:py-6">
           <label htmlFor="venue-search" className="mb-2 block font-serif text-lg font-semibold text-ink">搜索刊会</label>
@@ -201,57 +209,29 @@ export default function VenueReference({ program, query, onProgram, onQuery }: {
           </span>
         </div>
         <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:px-6">
-          <DegreeProgramSelect program={program} onChange={(id) => { setGrade("all"); setLimit(PAGE_SIZE); onProgram(id); }} />
-          <label className="block min-w-0">
-            <span className="mb-1.5 block text-xs font-medium text-body-strong">类型</span>
-            <select className="field w-full" value={kind} onChange={(event) => { setKind(event.target.value as VenueKind | ""); setLimit(PAGE_SIZE); }}>
-              <option value="">期刊与会议</option>
-              <option>期刊</option>
-              <option>会议</option>
-            </select>
-          </label>
+          <VenueFilterSelect single label="学科" value={[program.id]}
+            options={PROGRAMS.map(({ id, name, code }) => ({ value: id, label: name + (id === "dz" ? "" : "（" + code + "）") }))}
+            onChange={([id]) => { if (id && id !== program.id) { setGrade([]); setLimit(PAGE_SIZE); onProgram(id); } }} />
+          <VenueFilterSelect<VenueKind> label="类型" placeholder="期刊与会议" value={kind}
+            options={[{ value: "期刊", label: "期刊" }, { value: "会议", label: "会议" }]} onChange={change(setKind)} />
         </div>
         <details className="group border-t border-line">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 hover:bg-wash/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-line [&::-webkit-details-marker]:hidden sm:px-6">
             <span className="flex items-center gap-2 text-sm font-medium text-body-strong">
-              <SlidersHorizontal aria-hidden="true" size={15} className="text-accent" /> 更多筛选
+              <SlidersHorizontal aria-hidden="true" size={15} className="text-accent" /> 更多筛选{activeFilters > kind.length && <span className="rounded-full bg-accent-wash px-1.5 text-xs text-accent-deep">{activeFilters - kind.length}</span>}
             </span>
             <ChevronDown aria-hidden="true" size={16} className="text-muted transition-transform group-open:rotate-180" />
           </summary>
           <div className="border-t border-line bg-wash/30 px-4 py-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="block min-w-0 text-xs font-medium text-body-strong">
-                研究方向
-                <select className="field mt-1.5 w-full" value={field} onChange={(event) => { setField(event.target.value as FieldTag | ""); setLimit(PAGE_SIZE); }}>
-                  <option value="">不限</option>
-                  {FIELD_TAGS.map((option) => <option key={option}>{option}</option>)}
-                </select>
-              </label>
-              <label className="block min-w-0 text-xs font-medium text-body-strong">
-                {program.id === "dz" ? "参考分级" : "学科认定档位"}
-                <select className="field mt-1.5 w-full" value={grade} onChange={(event) => { setGrade(event.target.value as typeof grade); setLimit(PAGE_SIZE); }}>
-                  <option value="all">不限</option>
-                  {gradeOptions.map((option) => <option key={option}>{option}</option>)}
-                  <option value="pending">认定待核</option>
-                </select>
-              </label>
-              <label className="block min-w-0 text-xs font-medium text-body-strong">
-                外部目录
-                <select className="field mt-1.5 w-full" value={classification}
-                  onChange={(event) => { setClassification(event.target.value as typeof classification); setRank(""); setLimit(PAGE_SIZE); }}>
-                  <option value="">不限</option>
-                  {Object.entries(CLASSIFICATIONS).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}
-                </select>
-              </label>
-              <label className="block min-w-0 text-xs font-medium text-body-strong">
-                外部等级
-                <select className="field mt-1.5 w-full disabled:opacity-60" value={rank} disabled={!classification}
-                  onChange={(event) => { setRank(event.target.value); setLimit(PAGE_SIZE); }}>
-                  <option value="">不限</option>
-                  {classification && CLASSIFICATIONS[classification].ranks.map((option) => <option key={option}>{option}</option>)}
-                </select>
-              </label>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <VenueFilterSelect label="研究方向" value={field}
+                options={FIELD_TAGS.map((value) => ({ value, label: value }))} onChange={change(setField)} />
+              <VenueFilterSelect label={program.id === "dz" ? "参考分级" : "学科认定档位"}
+                value={grade} options={gradeOptions} onChange={change(setGrade)} />
+              <VenueFilterSelect label="外部目录与等级" value={external}
+                options={externalOptions} onChange={change(setExternal)} />
             </div>
+            <p className="mt-3 text-xs leading-5 text-muted">同一筛选项可选多个，不同筛选项叠加。外部等级与所属目录一起选择。</p>
           </div>
         </details>
         {program.id === "dz" && (
@@ -267,7 +247,7 @@ export default function VenueReference({ program, query, onProgram, onQuery }: {
           <span className="ml-1.5">条结果</span>
           {results.length > limit && <span> · 显示前 {limit} 条</span>}
         </p>
-        {activeFilters && (
+        {activeFilters > 0 && (
           <button type="button" onClick={reset} className="inline-flex min-h-10 items-center gap-1.5 rounded-control border border-accent-line bg-accent-wash/40 px-3 text-xs font-medium text-accent-deep hover:bg-accent-wash">
             <X aria-hidden="true" size={13} /> 清除筛选
           </button>
@@ -281,7 +261,7 @@ export default function VenueReference({ program, query, onProgram, onQuery }: {
             <span />
           </div>
           <div className="divide-y divide-line">
-            {results.slice(0, limit).map((row) => <VenueRow key={venueIdentity(row)} row={row} program={program} />)}
+            {results.slice(0, limit).map((row) => <VenueRow key={venueIdentity(row)} row={row} program={program} selectedGrades={grade} />)}
           </div>
         </div>
       ) : (

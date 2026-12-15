@@ -555,10 +555,10 @@ export const CFP_ENTRIES: CfpEntry[] = [
     category: "测试与可靠性",
     edition: "2027 · 第 32 届 · 全文口头/短文海报",
     milestones: [
-      { type: "abstract", date: "2026-12-08", label: "摘要截止", required: true },
-      { type: "paper", date: "2026-12-15", label: "全文截稿" },
+      { type: "abstract", date: "2026-12-15", label: "摘要截止", required: true },
+      { type: "paper", date: "2026-12-22", label: "全文截稿" },
     ],
-    checkedAt: "2026-12-07",
+    checkedAt: "2026-12-15",
     ccf: "C",
     conferenceDate: "2027-05-24 ~ 05-28",
     location: "London, UK",
