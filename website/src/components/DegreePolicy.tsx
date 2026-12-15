@@ -81,7 +81,7 @@ export default function DegreePolicy({ program, degree, students, selectedStuden
   return (
     <div className="space-y-8">
       <section aria-labelledby="policy-heading" className="overflow-hidden rounded-card border border-line-strong border-t-4 border-t-accent bg-paper">
-        <div className="grid gap-5 border-b border-line bg-canvas px-4 py-5 sm:px-7 sm:py-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] lg:items-end">
+        <div className="grid gap-5 border-b border-line bg-paper px-4 py-5 sm:px-7 sm:py-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] lg:items-end">
           <div className="space-y-1">
             <h2 id="policy-heading" className="font-serif text-2xl font-semibold text-ink sm:text-3xl">成果要求</h2>
             <p className="text-sm leading-6 text-muted">按培养方案与学位层次查阅对应条款。</p>
@@ -105,9 +105,9 @@ export default function DegreePolicy({ program, degree, students, selectedStuden
           </section>
           {/* 公开评阅：默认收起。基本要求达成后才需要看这一段，默认展开会把页面撑长 */}
           <details className="group bg-accent-wash/30">
-            <summary className="grid cursor-pointer list-none grid-cols-[168px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-5 hover:bg-accent-wash/50 [&::-webkit-details-marker]:hidden sm:px-7 sm:py-6 md:gap-10">
+            <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center md:grid-cols-[168px_minmax(0,1fr)_auto] gap-3 px-4 py-5 hover:bg-accent-wash/50 [&::-webkit-details-marker]:hidden sm:px-7 sm:py-6 md:gap-10">
               <h3 className="font-serif text-lg font-semibold text-accent-deep md:border-r md:border-accent-line md:pr-6">公开评阅</h3>
-              <span className="text-sm text-muted">满足基本要求后适用</span>
+              <span className="col-span-2 row-start-2 text-sm text-muted md:col-span-1 md:row-auto">满足基本要求后适用</span>
               <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-accent-deep transition-transform group-open:rotate-180" />
             </summary>
             <div className="grid gap-3 border-t border-accent-line/60 px-4 pb-6 pt-4 sm:px-7 md:grid-cols-[168px_minmax(0,1fr)] md:gap-10">
@@ -135,14 +135,14 @@ export default function DegreePolicy({ program, degree, students, selectedStuden
           </details>
         )}
         {source && (
-          <details className="group border-t border-line bg-canvas">
+          <details className="group border-t border-line bg-wash/50">
             <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 [&::-webkit-details-marker]:hidden sm:px-7">
               <span className="flex h-8 w-8 items-center justify-center rounded-control border border-accent-line bg-accent-wash text-accent-deep">
                 <BookOpen aria-hidden="true" size={16} />
               </span>
               <span className="text-sm font-semibold text-ink">条款出处与适用说明</span>
               <span className="col-span-2 flex items-center justify-between gap-3 text-xs text-muted sm:col-span-1">
-                <span>条款整理于 {source.updatedAt}</span>
+                <span className="rounded-full border border-line bg-paper px-2 py-0.5 tabular-nums">条款整理于 {source.updatedAt}</span>
                 <ChevronDown aria-hidden="true" size={15} className="shrink-0 transition-transform group-open:rotate-180" />
               </span>
             </summary>
@@ -156,7 +156,7 @@ export default function DegreePolicy({ program, degree, students, selectedStuden
         )}
       </section>
 
-      <section aria-labelledby="student-heading" className="space-y-4 border-t border-line-strong pt-8">
+      <section aria-labelledby="student-heading" className="space-y-4 rounded-card border border-line bg-paper p-4 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="student-heading" className="font-serif text-2xl font-semibold text-ink">学生成果进度</h2>

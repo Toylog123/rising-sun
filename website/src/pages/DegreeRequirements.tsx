@@ -46,7 +46,7 @@ export default function DegreeRequirements() {
         }
       />
 
-      <nav aria-label="学位与投稿导航" className="mb-6 mt-5 grid grid-cols-3 gap-2 rounded-card border border-line bg-canvas p-2 sm:mb-7 sm:mt-6 sm:gap-3 sm:p-3">
+      <nav aria-label="学位与投稿导航" className="mb-6 mt-5 grid grid-cols-3 gap-1.5 rounded-card border border-line bg-paper p-1.5 sm:mb-7 sm:mt-6 sm:gap-2 sm:p-2">
         {sections.map(({ id, label, description, icon: Icon }) => {
           const next = new URLSearchParams(params);
           if (id === "requirements") next.delete("view");
@@ -54,14 +54,14 @@ export default function DegreeRequirements() {
           const selected = active === id;
           return (
             <Link key={id} to={{ search: next.toString() }} aria-current={selected ? "page" : undefined} preventScrollReset
-              className={`group flex min-w-0 flex-col rounded-control border p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-line sm:p-4 ${selected ? "border-accent bg-accent-wash" : "border-line bg-paper hover:border-line-strong"}`}>
+              className={`group flex min-w-0 flex-col rounded-control border px-2.5 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-line sm:px-4 sm:py-3 ${selected ? "border-accent-line bg-accent-wash" : "border-transparent bg-paper hover:bg-wash"}`}>
               <span className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control border transition-colors sm:h-9 sm:w-9 ${selected ? "border-accent-solid bg-accent-solid text-white" : "border-line bg-canvas text-muted group-hover:border-line-strong group-hover:text-ink"}`}>
                   <Icon size={16} aria-hidden="true" />
                 </span>
                 <span className={`whitespace-nowrap text-xs font-semibold sm:text-base ${selected ? "text-accent-deep" : "text-body-strong"}`}>{label}</span>
               </span>
-              <span className={`mt-3 hidden text-sm leading-6 sm:block ${selected ? "text-body-strong" : "text-muted"}`}>{description}</span>
+              <span className={`mt-1.5 hidden text-xs leading-5 sm:block sm:pl-12 ${selected ? "text-body-strong" : "text-muted"}`}>{description}</span>
             </Link>
           );
         })}

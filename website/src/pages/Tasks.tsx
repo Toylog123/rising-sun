@@ -54,7 +54,7 @@ export default function Tasks() {
 
   const visibleMembers = member === "全部" ? groups : [member];
 
-  const chipCls = (active: boolean) => `chip ${active ? "chip-active" : "chip-idle"}`;
+  const hasFilters = Boolean(q || member !== memberChips[0] || statusFilter !== STATUS_OPTIONS[0]);
 
   return (
     <div className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-12">
@@ -88,49 +88,55 @@ export default function Tasks() {
         }
       />
 
-      <div className="surface mb-8 p-4 sm:p-6">
-        <div className="relative">
-          <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" />
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="搜索任务标题或负责人..."
-            aria-label="搜索任务标题或负责人"
-            className="field w-full !py-2.5 !pl-10"
-          />
-        </div>
-        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-start sm:gap-4">
-          <span className="w-10 shrink-0 pt-1.5 text-xs font-semibold text-faint">状态</span>
-          <div className="flex flex-wrap items-center gap-2">
-            {STATUS_OPTIONS.map((c) => (
-              <button key={c} onClick={() => setStatusFilter(c)} aria-pressed={statusFilter === c} className={chipCls(statusFilter === c)}>{c}</button>
-            ))}
+      <section aria-label="任务筛选" className="mb-7 rounded-card border border-line bg-paper p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-ink">筛选任务</h2>
+          <div className="flex items-center gap-3">
+            <span aria-live="polite" className="text-xs tabular-nums text-muted">已显示 {visible.length} / {tasks.length} 项</span>
+            {hasFilters && (
+              <button type="button" className="text-xs font-semibold text-accent-deep hover:underline"
+                onClick={() => { setQ(""); setStatusFilter(STATUS_OPTIONS[0]); setMember(memberChips[0]); }}>清除筛选</button>
+            )}
           </div>
         </div>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-          <span className="w-10 shrink-0 pt-1.5 text-xs font-semibold text-faint">成员</span>
-          <div className="flex flex-wrap items-center gap-2">
-            {memberChips.map((c) => (
-              <button key={c} onClick={() => setMember(c)} aria-pressed={member === c} className={chipCls(member === c)}>{c}</button>
-            ))}
-          </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(120px,0.35fr)_minmax(120px,0.45fr)]">
+          <label className="col-span-2 min-w-0 sm:col-span-1">
+            <span className="mb-1.5 block text-xs font-medium text-muted">关键词</span>
+            <span className="relative block">
+              <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+              <input type="search" value={q} onChange={(event) => setQ(event.target.value)}
+                placeholder="搜索任务名称或成员" className="field w-full !pl-9" />
+            </span>
+          </label>
+          <label className="min-w-0">
+            <span className="mb-1.5 block text-xs font-medium text-muted">任务状态</span>
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="field w-full">
+              {STATUS_OPTIONS.map((item, index) => <option key={item} value={item}>{index === 0 ? "全部状态" : item}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0">
+            <span className="mb-1.5 block text-xs font-medium text-muted">成员</span>
+            <select value={member} onChange={(event) => setMember(event.target.value)} className="field w-full">
+              {!memberChips.includes(member) && <option value={member}>{member}</option>}
+              {memberChips.map((item, index) => <option key={item} value={item}>{index === 0 ? "全部成员" : item}</option>)}
+            </select>
+          </label>
         </div>
-      </div>
+      </section>
 
       {visible.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-muted">
+        <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-paper px-5 py-12 text-muted">
           <Search size={40} className="mb-4 opacity-20" />
           <p className="text-base">没有匹配的任务</p>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-7">
           {visibleMembers.map((name) => {
             const list = visible.filter((t) => t.assignees.includes(name));
             if (list.length === 0) return null;
             return (
               <div key={name}>
-                <div className="flex items-center gap-2 mb-4">
+                <div className="mb-3 flex items-center gap-2 border-b border-line pb-2.5">
                   <Users size={18} className="text-accent" />
                   <h2 className="font-serif text-xl font-bold text-ink">{name}</h2>
                   <span className="rounded-full bg-wash px-2 py-0.5 text-xs text-muted">{list.length} 项</span>
