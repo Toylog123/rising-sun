@@ -74,7 +74,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="font-sans">
+    <div className="font-sans lumicore-home">
       {hero === "split" ? <HeroSplit /> : <HeroEditorial />}
 
       <DirectionsSection />
@@ -103,11 +103,11 @@ function HeroEditorial() {
         <div className="lg:pr-64 xl:pr-80">
         <p className="mb-4 font-mono text-xs tracking-[0.17em] text-accent-deep" lang="en">LCRG / ELECTRONIC DESIGN AUTOMATION</p>
         <div className="rise-in" style={{ animationDelay: "100ms" }}>
-          <h1 className="font-serif text-[clamp(1.875rem,6vw,3.5rem)] font-black leading-[1.2] tracking-heading text-ink">
-            {groupIdentity.fullName}
-          </h1>
-          <p className="mt-2.5 font-serif text-xl font-semibold leading-snug text-muted sm:text-2xl" lang="en">
+          <h1 className="font-serif text-[clamp(1.875rem,6vw,3.5rem)] font-black leading-[1.2] tracking-heading text-ink" lang="en">
             {groupIdentity.englishName}
+          </h1>
+          <p className="mt-2.5 font-serif text-xl font-semibold leading-snug text-muted sm:text-2xl">
+            {groupIdentity.fullName}
           </p>
         </div>
         <div className="rise-in mt-8 flex items-center gap-3" style={{ animationDelay: "160ms" }}>

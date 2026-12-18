@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import { initAppearance } from './store/appearance'
 import './index.css'
+import './lumicore-white.css'
 
 // 在 React 挂载前把外观偏好写到 <html>，避免首帧用错配色再闪一下
 initAppearance()
