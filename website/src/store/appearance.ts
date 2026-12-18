@@ -36,12 +36,12 @@ export const DEFAULTS: Appearance = {
 
 /** 供切换面板展示的选项表 */
 export const THEME_OPTIONS: { id: ThemeId; label: string; swatch: string; note: string }[] = [
-  { id: "terracotta", label: "赤陶（推荐）", swatch: "#a34129", note: "原品牌色压深，正文对比 6.0:1" },
-  { id: "classic", label: "经典赤陶", swatch: "#a44c2f", note: "品牌原色相，压深至 AA（5.5:1）" },
-  { id: "ember", label: "余烬", swatch: "#9c4a2e", note: "更沉的砖红，对比 5.9:1" },
-  { id: "pine", label: "松绿", swatch: "#3f6f52", note: "冷静克制，对比 5.6:1" },
-  { id: "slate", label: "石板蓝", swatch: "#3f6a94", note: "偏理工，对比 5.4:1" },
-  { id: "plum", label: "梅紫", swatch: "#8a4a6b", note: "辨识度最高，对比 6.2:1" },
+  { id: "terracotta", label: "墨蓝（推荐）", swatch: "#254c77", note: "白底与墨蓝，清晰稳重" },
+  { id: "classic", label: "深灰蓝", swatch: "#2b3b52", note: "蓝黑之间的中性强调" },
+  { id: "ember", label: "雾钢蓝", swatch: "#3e526b", note: "低饱和灰蓝" },
+  { id: "pine", label: "冷海蓝", swatch: "#2f576f", note: "偏冷的海蓝" },
+  { id: "slate", label: "石板蓝", swatch: "#355d8d", note: "较明亮的灰蓝" },
+  { id: "plum", label: "深钴蓝", swatch: "#494978", note: "带一点紫调的冷蓝" },
 ];
 
 export const FONT_OPTIONS: { id: FontId; label: string; note: string }[] = [

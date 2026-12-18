@@ -1,49 +1,52 @@
 /* Scoped to the public homepage and its navigation. */
-body:has(main .lumicore-home) main section:has(h1) { background:#ffffff !important; background-image:none !important; }
-body:has(main .lumicore-home) main section:has(h1) img { opacity:.08 !important; filter:saturate(.7) !important; }
-body:has(main .lumicore-home) main section:has(h1) > div[class*="absolute"] { background:none !important; background-image:none !important; }
-body:has(main .lumicore-home) main section:has(h1) div[class*="max-w-"] { padding-top:clamp(2.6rem,6vw,4.8rem); padding-bottom:clamp(2.4rem,5vw,4.3rem); }
-body:has(main .lumicore-home) main h1, body:has(main .lumicore-home) main h1[lang="en"] + p { font-weight:700 !important; font-size:clamp(1.45rem,4vw,2.5rem) !important; letter-spacing:0 !important; line-height:1.26 !important; }
-body:has(main .lumicore-home) main h1[lang="en"] { font-size:clamp(1.55rem,4.4vw,3.05rem) !important; font-weight:700 !important; color:#213a55 !important; letter-spacing:-.025em !important; line-height:1.13 !important; }
-body:has(main .lumicore-home) main section:has(h1) p[class*="uppercase"] { letter-spacing:.10em !important; }
-body:has(main .lumicore-home) main [class*="rise-in"] { animation:none !important; transform:none !important; opacity:1 !important; }
-body:has(main .lumicore-home) nav.sticky { background:#ffffff !important; backdrop-filter:none !important; }
-body:has(main .lumicore-home) nav.sticky [class*="bg-gradient"], body:has(main .lumicore-home) main [class*="bg-gradient"] { background-image:none !important; }
-body:has(main .lumicore-home) main section:not(:has(h1)) { background-color:#ffffff !important; }
-body:has(main .lumicore-home) main section:not(:has(h1)) > div[class*="max-w-"] { padding-block:clamp(1.6rem,3.8vw,3.2rem); }
-body:has(main .lumicore-home) main h2 { color:#213a55 !important; font-size:clamp(1.43rem,3vw,2.02rem) !important; letter-spacing:0 !important; }
-body:has(main .lumicore-home) main h3 { letter-spacing:0 !important; }
-body:has(main .lumicore-home) main a[class*="rounded"], body:has(main .lumicore-home) main button[class*="rounded"], body:has(main .lumicore-home) nav button[class*="rounded"] { border-radius:5px !important; }
-body:has(main .lumicore-home) main article[class*="rounded"], body:has(main .lumicore-home) main section [class*="rounded-2xl"], body:has(main .lumicore-home) main section [class*="rounded-3xl"] { border-radius:6px !important; }
-body:has(main .lumicore-home) main section [class*="shadow"], body:has(main .lumicore-home) nav.sticky [class*="shadow"] { box-shadow:none !important; }
-body:has(main .lumicore-home) main details, body:has(main .lumicore-home) main dialog { color:inherit; }
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) { background:#ffffff !important; background-image:none !important; }
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) img { opacity:.08 !important; filter:saturate(.7) !important; }
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) > div[class*="absolute"] { background:none !important; background-image:none !important; }
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) div[class*="max-w-"] { padding-top:clamp(2.6rem,6vw,4.8rem); padding-bottom:clamp(2.4rem,5vw,4.3rem); }
+html:not(.dark) body:has(main .lumicore-home) main h1, html:not(.dark) body:has(main .lumicore-home) main h1[lang="en"] + p { font-weight:700 !important; font-size:clamp(1.45rem,4vw,2.5rem) !important; letter-spacing:0 !important; line-height:1.26 !important; }
+html:not(.dark) body:has(main .lumicore-home) main h1[lang="en"] { font-size:clamp(1.55rem,4.4vw,3.05rem) !important; font-weight:700 !important; color:#213a55 !important; letter-spacing:-.025em !important; line-height:1.13 !important; }
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) p[class*="uppercase"] { letter-spacing:.10em !important; }
+html:not(.dark) body:has(main .lumicore-home) main [class*="rise-in"] { animation:none !important; transform:none !important; opacity:1 !important; }
+html:not(.dark) body:has(main .lumicore-home) nav.sticky { background:#ffffff !important; backdrop-filter:none !important; }
+html:not(.dark) body:has(main .lumicore-home) nav.sticky [class*="bg-gradient"], html:not(.dark) body:has(main .lumicore-home) main [class*="bg-gradient"] { background-image:none !important; }
+html:not(.dark) body:has(main .lumicore-home) main section:not(:has(h1)) { background-color:#ffffff !important; }
+html:not(.dark) body:has(main .lumicore-home) main section:not(:has(h1)) > div[class*="max-w-"] { padding-block:clamp(1.6rem,3.8vw,3.2rem); }
+html:not(.dark) body:has(main .lumicore-home) main h2 { color:#213a55 !important; font-size:clamp(1.43rem,3vw,2.02rem) !important; letter-spacing:0 !important; }
+html:not(.dark) body:has(main .lumicore-home) main h3 { letter-spacing:0 !important; }
+html:not(.dark) body:has(main .lumicore-home) main a[class*="rounded"], html:not(.dark) body:has(main .lumicore-home) main button[class*="rounded"], html:not(.dark) body:has(main .lumicore-home) nav button[class*="rounded"] { border-radius:5px !important; }
+html:not(.dark) body:has(main .lumicore-home) main article[class*="rounded"], html:not(.dark) body:has(main .lumicore-home) main section [class*="rounded-2xl"], html:not(.dark) body:has(main .lumicore-home) main section [class*="rounded-3xl"] { border-radius:6px !important; }
+html:not(.dark) body:has(main .lumicore-home) main section [class*="shadow"], html:not(.dark) body:has(main .lumicore-home) nav.sticky [class*="shadow"] { box-shadow:none !important; }
+html:not(.dark) body:has(main .lumicore-home) main details, html:not(.dark) body:has(main .lumicore-home) main dialog { color:inherit; }
 @media(prefers-reduced-motion:reduce) {
-body:has(main .lumicore-home) main *, body:has(main .lumicore-home) nav.sticky * { transition-duration:0s !important; } }
-html:has(main .lumicore-home) { --paper:#fff; --canvas:#fff; --wash:#f4f6fa; --line:#d8e0e9; --ink:#182434; --muted:#526174; --accent:#254c77; --accent-deep:#183b61; --accent-solid:#254c77; --accent-solid-deep:#16375b; --accent-wash:#ecf3fa; }
-body:has(main .lumicore-home), body:has(main .lumicore-home) nav.sticky, body:has(main .lumicore-home) main section { background-color:#fff !important; }
-body:has(main .lumicore-home) nav.sticky, body:has(main .lumicore-home) main section { border-color:#d8e0e9 !important; }
-body:has(main .lumicore-home) main section:has(h1) div[class*="absolute"][class*="pointer-events-none"] { background:none !important; background-image:none !important; }
-body:has(main .lumicore-home) main section:has(h1) p[class*="uppercase"], body:has(main .lumicore-home) main h1[lang="en"], body:has(main .lumicore-home) main h2 { color:#213a55 !important; }
-body:has(main .lumicore-home) [class*="text-accent"]:not([class*="danger"]) { color:#254c77 !important; }
-body:has(main .lumicore-home) [class*="bg-accent-solid"]:not([class*="danger"]) { background-color:#254c77 !important; }
-body:has(main .lumicore-home) [class*="bg-accent-solid"]:not([class*="danger"]):hover { background-color:#16375b !important; }
-body:has(main .lumicore-home) [class*="bg-accent-wash"]:not([class*="bg-accent-solid"]), body:has(main .lumicore-home) [class*="bg-accent-soft"] { background-color:#ecf3fa !important; }
-body:has(main .lumicore-home) [class*="border-accent"] { border-color:#8ca9c5 !important; }
-body:has(main .lumicore-home) nav.sticky a[aria-current="page"], body:has(main .lumicore-home) nav.sticky [aria-expanded="true"] { color:#254c77 !important;background:#ecf3fa !important; }
-body:has(main .lumicore-home) nav.sticky a:not([aria-current="page"]) { color:#33465d; }
-body:has(main .lumicore-home) nav.sticky [class*="bg-accent"]:not([class*="bg-accent-wash"]):not([class*="bg-accent-solid"]) { background-color:#ecf3fa !important; }
-body:has(main .lumicore-home) .btn-primary, body:has(main .lumicore-home) .btn-accent { background-color:#254c77 !important; color:#fff !important; }
-body:has(main .lumicore-home) .btn-secondary { background-color:#fff !important; color:#254c77 !important; border-color:#b6c7d9 !important; }
-body:has(main .lumicore-home) .section-mark::before { background:#254c77 !important; }
-body:has(main .lumicore-home) main :focus-visible, body:has(main .lumicore-home) nav.sticky :focus-visible { outline-color:#254c77 !important; }
-html:has(main .lumicore-home), body:has(main .lumicore-home), body:has(main .lumicore-home) [class~="bg-paper"], body:has(main .lumicore-home) [class~="bg-canvas"], body:has(main .lumicore-home) [class*="bg-paper/"], body:has(main .lumicore-home) main section:has(h1) { background:#fff !important; color:#202b39; }
-body:has(main .lumicore-home) [class~="bg-wash"], body:has(main .lumicore-home) [class*="bg-wash/"], body:has(main .lumicore-home) main .team-teacher { background:#f5f7fa !important; }
-body:has(main .lumicore-home) main section:has(h1) > div.pointer-events-none { background:none !important; box-shadow:none !important; filter:none !important; }
-body:has(main .lumicore-home) main section .surface, body:has(main .lumicore-home) main section article { border-color:#d8e0e9 !important; }
-body:has(main .lumicore-home) main .team-teacher, body:has(main .lumicore-home) main .student-row { background-image:none !important; }
-body:has(main .lumicore-home) .link-action, body:has(main .lumicore-home) main summary, body:has(main .lumicore-home) nav.sticky button {color:#294e75 !important;}
-body:has(main .lumicore-home) nav.sticky button[class*="bg-accent-solid"] {color:white !important;}
-body:has(main .lumicore-home) [class~="text-muted"] {color:#4f5d70 !important;}
-body:has(main .lumicore-home) main section:has(h1) > img.pointer-events-none[src$="site-logo.webp"] { opacity:.13 !important; }
+html:not(.dark) body:has(main .lumicore-home) main *, html:not(.dark) body:has(main .lumicore-home) nav.sticky * { transition-duration:0s !important; } }
+html:not(.dark):has(main .lumicore-home) { --paper:#fff; --canvas:#fff; --wash:#f4f6fa; --line:#d8e0e9; --ink:#182434; --muted:#526174; --accent:#254c77; --accent-deep:#183b61; --accent-solid:#254c77; --accent-solid-deep:#16375b; --accent-wash:#ecf3fa; }
+html:not(.dark) body:has(main .lumicore-home), html:not(.dark) body:has(main .lumicore-home) nav.sticky, html:not(.dark) body:has(main .lumicore-home) main section { background-color:#fff !important; }
+html:not(.dark) body:has(main .lumicore-home) nav.sticky, html:not(.dark) body:has(main .lumicore-home) main section { border-color:#d8e0e9 !important; }
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) div[class*="absolute"][class*="pointer-events-none"] { background:none !important; background-image:none !important; }
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) p[class*="uppercase"], html:not(.dark) body:has(main .lumicore-home) main h1[lang="en"], html:not(.dark) body:has(main .lumicore-home) main h2 { color:#213a55 !important; }
+html:not(.dark) body:has(main .lumicore-home) [class*="text-accent"]:not([class*="danger"]) { color:#254c77 !important; }
+html:not(.dark) body:has(main .lumicore-home) [class*="bg-accent-solid"]:not([class*="danger"]) { background-color:#254c77 !important; }
+html:not(.dark) body:has(main .lumicore-home) [class*="bg-accent-solid"]:not([class*="danger"]):hover { background-color:#16375b !important; }
+html:not(.dark) body:has(main .lumicore-home) [class*="bg-accent-wash"]:not([class*="bg-accent-solid"]), html:not(.dark) body:has(main .lumicore-home) [class*="bg-accent-soft"] { background-color:#ecf3fa !important; }
+html:not(.dark) body:has(main .lumicore-home) [class*="border-accent"] { border-color:#8ca9c5 !important; }
+html:not(.dark) body:has(main .lumicore-home) nav.sticky a[aria-current="page"], html:not(.dark) body:has(main .lumicore-home) nav.sticky [aria-expanded="true"] { color:#254c77 !important;background:#ecf3fa !important; }
+html:not(.dark) body:has(main .lumicore-home) nav.sticky a:not([aria-current="page"]) { color:#33465d; }
+html:not(.dark) body:has(main .lumicore-home) nav.sticky [class*="bg-accent"]:not([class*="bg-accent-wash"]):not([class*="bg-accent-solid"]) { background-color:#ecf3fa !important; }
+html:not(.dark) body:has(main .lumicore-home) .btn-primary, html:not(.dark) body:has(main .lumicore-home) .btn-accent { background-color:#254c77 !important; color:#fff !important; }
+html:not(.dark) body:has(main .lumicore-home) .btn-secondary { background-color:#fff !important; color:#254c77 !important; border-color:#b6c7d9 !important; }
+html:not(.dark) body:has(main .lumicore-home) .section-mark::before { background:#254c77 !important; }
+html:not(.dark) body:has(main .lumicore-home) main :focus-visible, html:not(.dark) body:has(main .lumicore-home) nav.sticky :focus-visible { outline-color:#254c77 !important; }
+html:not(.dark):has(main .lumicore-home), html:not(.dark) body:has(main .lumicore-home), html:not(.dark) body:has(main .lumicore-home) [class~="bg-paper"], html:not(.dark) body:has(main .lumicore-home) [class~="bg-canvas"], html:not(.dark) body:has(main .lumicore-home) [class*="bg-paper/"], html:not(.dark) body:has(main .lumicore-home) main section:has(h1) { background:#fff !important; color:#202b39; }
+html:not(.dark) body:has(main .lumicore-home) [class~="bg-wash"], html:not(.dark) body:has(main .lumicore-home) [class*="bg-wash/"], html:not(.dark) body:has(main .lumicore-home) main .team-teacher { background:#f5f7fa !important; }
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) > div.pointer-events-none { background:none !important; box-shadow:none !important; filter:none !important; }
+html:not(.dark) body:has(main .lumicore-home) main section .surface, html:not(.dark) body:has(main .lumicore-home) main section article { border-color:#d8e0e9 !important; }
+html:not(.dark) body:has(main .lumicore-home) main .team-teacher, html:not(.dark) body:has(main .lumicore-home) main .student-row { background-image:none !important; }
+html:not(.dark) body:has(main .lumicore-home) .link-action, html:not(.dark) body:has(main .lumicore-home) main summary, html:not(.dark) body:has(main .lumicore-home) nav.sticky button {color:#294e75 !important;}
+html:not(.dark) body:has(main .lumicore-home) nav.sticky button[class*="bg-accent-solid"] {color:white !important;}
+html:not(.dark) body:has(main .lumicore-home) [class~="text-muted"] {color:#4f5d70 !important;}
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) > img.pointer-events-none[src$="site-logo.webp"] { opacity:.13 !important; }
 @media (min-width:1024px) {
-body:has(main .lumicore-home) main section:has(h1) > img.pointer-events-none[src$="site-logo.webp"] { opacity:.16 !important; } }
+html:not(.dark) body:has(main .lumicore-home) main section:has(h1) > img.pointer-events-none[src$="site-logo.webp"] { opacity:.16 !important; } }
+
+.dark .lumicore-home h1[lang="en"] { font-size:clamp(1.55rem,4.4vw,3.05rem); line-height:1.13; }
+.dark .lumicore-home h1[lang="en"] + p { font-size:clamp(1.45rem,4vw,2.5rem); }

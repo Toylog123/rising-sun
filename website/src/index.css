@@ -20,30 +20,30 @@
 
 :root,
 [data-theme="terracotta"] {
-  /* 强调色（文字/图标用）：默认赤陶已从 #c96442 压深到 #a34129 */
-  --c-accent: 163 65 41;
-  --c-accent-deep: 122 54 32;
-  --c-accent-wash: 246 230 222;
-  --c-accent-line: 227 188 174;
+  /* 强调色（文字/图标用）：默认使用墨蓝；状态色另行定义 */
+  --c-accent: 37 76 119;
+  --c-accent-deep: 28 59 92;
+  --c-accent-wash: 236 243 250;
+  --c-accent-line: 140 169 197;
   /* 强调色（实心按钮底色用）：白字 6.28:1 */
-  --c-accent-solid: 163 65 41;
-  --c-accent-solid-deep: 122 54 32;
+  --c-accent-solid: 37 76 119;
+  --c-accent-solid-deep: 28 59 92;
 
   /* 纸面层级 */
-  --c-paper: 251 250 247;
-  --c-canvas: 246 243 237;
-  --c-wash: 242 238 231;
+  --c-paper: 255 255 255;
+  --c-canvas: 255 255 255;
+  --c-wash: 245 247 250;
 
   /* 描边 */
-  --c-line: 231 226 216;
-  --c-line-strong: 207 200 189;
+  --c-line: 216 224 233;
+  --c-line-strong: 170 185 202;
 
   /* 墨色 */
-  --c-ink: 27 26 24;
-  --c-body-strong: 65 59 54;
-  --c-muted: 96 90 84;
+  --c-ink: 24 36 52;
+  --c-body-strong: 39 52 68;
+  --c-muted: 79 93 112;
   /* faint 从 #8b847d（纸面 3.53:1）压到 #6a635b（纸面 5.67:1） */
-  --c-faint: 106 99 91;
+  --c-faint: 90 105 124;
 
   /* 状态色 */
   --c-danger-wash: 253 242 238;
@@ -60,10 +60,10 @@
   --c-info-ink: 61 88 120;
 
   /* 阴影基色（暖调） */
-  --c-shadow: 80 50 30;
+  --c-shadow: 28 47 72;
 
   /* 成员卡身份栏底色 */
-  --c-team-id: 236 227 213;
+  --c-team-id: 233 240 248;
 
   --font-heading: "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Times New Roman", serif;
   --font-ui: "Source Sans 3", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
@@ -72,56 +72,56 @@
 
 /* —— 换强调色方案 —— */
 [data-theme="ember"] {
-  --c-accent: 156 74 46;
-  --c-accent-deep: 122 54 32;
-  --c-accent-wash: 246 228 220;
-  --c-accent-line: 224 182 166;
-  --c-accent-solid: 156 74 46;
-  --c-accent-solid-deep: 122 54 32;
-  --c-shadow: 90 45 30;
+  --c-accent: 62 82 107;
+  --c-accent-deep: 48 63 83;
+  --c-accent-wash: 235 240 247;
+  --c-accent-line: 162 178 199;
+  --c-accent-solid: 62 82 107;
+  --c-accent-solid-deep: 48 63 83;
+  --c-shadow: 28 47 72;
 }
 
 [data-theme="pine"] {
-  --c-accent: 63 111 82;
-  --c-accent-deep: 44 85 60;
-  --c-accent-wash: 230 239 233;
-  --c-accent-line: 188 213 198;
-  --c-accent-solid: 63 111 82;
-  --c-accent-solid-deep: 44 85 60;
-  --c-shadow: 35 60 45;
+  --c-accent: 47 87 111;
+  --c-accent-deep: 36 67 86;
+  --c-accent-wash: 234 243 247;
+  --c-accent-line: 150 182 199;
+  --c-accent-solid: 47 87 111;
+  --c-accent-solid-deep: 36 67 86;
+  --c-shadow: 28 47 72;
 }
 
 [data-theme="slate"] {
-  --c-accent: 63 106 148;
-  --c-accent-deep: 45 82 118;
-  --c-accent-wash: 230 237 245;
-  --c-accent-line: 188 207 226;
-  --c-accent-solid: 63 106 148;
-  --c-accent-solid-deep: 45 82 118;
-  --c-shadow: 35 50 70;
+  --c-accent: 53 93 141;
+  --c-accent-deep: 41 72 109;
+  --c-accent-wash: 233 241 251;
+  --c-accent-line: 148 177 210;
+  --c-accent-solid: 53 93 141;
+  --c-accent-solid-deep: 41 72 109;
+  --c-shadow: 28 47 72;
 }
 
 [data-theme="plum"] {
-  --c-accent: 138 74 107;
-  --c-accent-deep: 110 55 84;
-  --c-accent-wash: 244 232 238;
-  --c-accent-line: 223 192 208;
-  --c-accent-solid: 138 74 107;
-  --c-accent-solid-deep: 110 55 84;
-  --c-shadow: 70 40 55;
+  --c-accent: 73 73 120;
+  --c-accent-deep: 56 56 93;
+  --c-accent-wash: 238 239 249;
+  --c-accent-line: 172 175 205;
+  --c-accent-solid: 73 73 120;
+  --c-accent-solid-deep: 56 56 93;
+  --c-shadow: 28 47 72;
 }
 
 /* 经典赤陶：保留品牌原色 #c96442 的色相与饱和度，
    明度压深到 #a44c2f，使小字强调色在四种纸面底上全部 ≥4.5:1。
    （原色 #c96442 在纸面上只有 3.74:1，只够大标题/图标用。） */
 [data-theme="classic"] {
-  --c-accent: 164 76 47;
-  --c-accent-deep: 131 61 37;
-  --c-accent-wash: 251 237 230;
-  --c-accent-line: 240 207 192;
-  --c-accent-solid: 163 65 41;
-  --c-accent-solid-deep: 122 54 32;
-  --c-shadow: 80 50 30;
+  --c-accent: 43 59 82;
+  --c-accent-deep: 33 46 63;
+  --c-accent-wash: 234 239 245;
+  --c-accent-line: 161 178 198;
+  --c-accent-solid: 43 59 82;
+  --c-accent-solid-deep: 33 46 63;
+  --c-shadow: 28 47 72;
 }
 
 /* ==========================================================================
@@ -129,23 +129,23 @@
    强调色只给「文字/图标」用；实心按钮仍走 accent-solid（深底白字）。
    ========================================================================== */
 .dark {
-  --c-paper: 33 31 29;
-  --c-canvas: 24 23 21;
-  --c-wash: 42 40 37;
-  --c-line: 58 55 51;
-  --c-line-strong: 82 78 72;
-  --c-ink: 244 241 234;
-  --c-body-strong: 222 218 209;
-  --c-muted: 179 173 162;
-  --c-faint: 150 144 133;
+  --c-paper: 29 40 54;
+  --c-canvas: 21 30 42;
+  --c-wash: 39 53 69;
+  --c-line: 53 70 89;
+  --c-line-strong: 77 98 122;
+  --c-ink: 244 248 253;
+  --c-body-strong: 220 230 242;
+  --c-muted: 174 191 211;
+  --c-faint: 161 179 201;
   --c-shadow: 0 0 0;
 
-  --c-accent: 232 145 111;
-  --c-accent-deep: 243 171 141;
-  --c-accent-wash: 58 41 34;
-  --c-accent-line: 94 61 48;
-  --c-accent-solid: 163 65 41;
-  --c-accent-solid-deep: 122 54 32;
+  --c-accent: 163 180 198;
+  --c-accent-deep: 186 203 221;
+  --c-accent-wash: 28 42 57;
+  --c-accent-line: 59 82 108;
+  --c-accent-solid: 37 76 119;
+  --c-accent-solid-deep: 28 59 92;
 
   --c-danger-wash: 58 35 30;
   --c-danger-line: 107 58 46;
@@ -160,37 +160,54 @@
   --c-info-line: 58 74 96;
   --c-info-ink: 164 192 224;
 
-  --c-team-id: 44 40 35;
+  --c-team-id: 38 55 73;
 }
 
 .dark[data-theme="pine"] {
-  --c-accent: 127 184 148;
-  --c-accent-deep: 154 208 172;
-  --c-accent-wash: 31 46 37;
-  --c-accent-line: 52 79 62;
-  --c-accent-solid: 63 111 82;
-  --c-accent-solid-deep: 44 85 60;
+  --c-accent: 168 184 195;
+  --c-accent-deep: 191 207 218;
+  --c-accent-wash: 28 42 57;
+  --c-accent-line: 59 82 108;
+  --c-accent-solid: 47 87 111;
+  --c-accent-solid-deep: 36 67 86;
 }
 
 .dark[data-theme="slate"] {
-  --c-accent: 134 174 214;
-  --c-accent-deep: 163 196 230;
-  --c-accent-wash: 30 40 52;
-  --c-accent-line: 50 68 90;
-  --c-accent-solid: 63 106 148;
-  --c-accent-solid-deep: 45 82 118;
+  --c-accent: 170 187 207;
+  --c-accent-deep: 193 210 230;
+  --c-accent-wash: 28 42 57;
+  --c-accent-line: 59 82 108;
+  --c-accent-solid: 53 93 141;
+  --c-accent-solid-deep: 41 72 109;
 }
 
 .dark[data-theme="plum"] {
-  --c-accent: 209 140 176;
-  --c-accent-deep: 227 168 198;
-  --c-accent-wash: 50 34 43;
-  --c-accent-line: 82 56 70;
-  --c-accent-solid: 138 74 107;
-  --c-accent-solid-deep: 110 55 84;
+  --c-accent: 179 179 198;
+  --c-accent-deep: 202 202 221;
+  --c-accent-wash: 28 42 57;
+  --c-accent-line: 59 82 108;
+  --c-accent-solid: 73 73 120;
+  --c-accent-solid-deep: 56 56 93;
 }
 
 /* —— 字体方案：system = 中文走系统字体，只保留西文字族（首屏字体请求 26 → 5）—— */
+/* Keep older saved palette IDs functional in dark mode. */
+.dark[data-theme="ember"] {
+  --c-accent: 174 182 193;
+  --c-accent-deep: 197 205 216;
+  --c-accent-wash: 28 42 57;
+  --c-accent-line: 59 82 108;
+  --c-accent-solid: 62 82 107;
+  --c-accent-solid-deep: 48 63 83;
+}
+.dark[data-theme="classic"] {
+  --c-accent: 166 173 182;
+  --c-accent-deep: 189 196 205;
+  --c-accent-wash: 28 42 57;
+  --c-accent-line: 59 82 108;
+  --c-accent-solid: 43 59 82;
+  --c-accent-solid-deep: 33 46 63;
+}
 [data-font="system"] {
   --font-heading: "Source Serif 4", "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Times New Roman", serif;
   --font-ui: "Source Sans 3", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
